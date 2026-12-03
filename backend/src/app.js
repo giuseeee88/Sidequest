@@ -4,6 +4,4 @@ const router = require('./routes');
 
 app.use(express.json());
 
-
-
 module.exports = app;
