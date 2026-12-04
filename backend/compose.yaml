@@ -14,9 +14,16 @@ services:
     env_file:
       - .env
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
     ports:
       - 3000:3000
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./src
+          target: /usr/src/app/src
+        - action: rebuild
+          path: package.json
 
 # The commented out section below is an example of how to define a PostgreSQL
 # database that your application can use. `depends_on` tells Docker Compose to

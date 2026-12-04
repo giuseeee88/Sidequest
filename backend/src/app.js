@@ -4,4 +4,8 @@ const router = require('./routes');
 
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.send('Api test!');
+});
+
 module.exports = app;
