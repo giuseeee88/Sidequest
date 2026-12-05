@@ -1,11 +1,12 @@
-const express = require('express');
+import express from 'express';
+import * as router from './routes/index.js';
+
 const app = express();
-const router = require('./routes');
 
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.send('Api test!');
-});
+  res.status(404).json({ message: 'Api di prova' });
+}); 
 
-module.exports = app;
+export default app;
