@@ -1,10 +1,10 @@
+import app from './app.js';
+
 try {
   process.loadEnvFile();
 } catch (err) {
-  if (err.code !== 'ENOENT') throw err;
+  if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
 }
-
-const app = require('./app');
 
 const PORT = process.env.PORT || 3000;
 
