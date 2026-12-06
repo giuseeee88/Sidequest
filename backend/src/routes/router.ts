@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import missioniRouter from './missioni.ts';
-import autenticazioneRouter from './autenticazione.ts';
+import routerAuthentication from './auth.ts';
 
 const router = Router();
 
@@ -9,6 +9,6 @@ router.get('/', (req: Request, res: Response) => {
 });
 
 router.use('/missioni', missioniRouter);
-router.use('/autenticazione', autenticazioneRouter);
+router.use('/auth', routerAuthentication);
 
 export default router;

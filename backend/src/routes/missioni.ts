@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-const router = Router();
+const routerMissioni = Router();
 
 /**
  * @swagger
@@ -11,9 +11,8 @@ const router = Router();
  *         description: Lista delle missioni recuperata con successo!!!
  */
 
-
-router.get('/', (req: Request, res: Response) => {
+routerMissioni.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lista delle missioni recuperata con successo!!!' });
 });
 
-export default router;
+export default routerMissioni;
