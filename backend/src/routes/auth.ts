@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { loginController } from '../controllers/loginController.ts';
+import { loginController } from '../controllers/authController.ts';
 
 const routerAuthentication = Router();
 
