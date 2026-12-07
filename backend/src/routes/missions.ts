@@ -1,19 +1,127 @@
 import { Router, type Request, type Response } from 'express';
-
-const missionsRouter = Router();
-
+import checkAuth from '../middlewares/userAuth.ts';
+import { missionsMethod } from '../middlewares/checkMethod.ts';
+const missionsRouter: Router = Router();
 /**
  * @swagger
- * /missioni:
+ * /missions:
  *   get:
  *     description: Restituisce tutte le missioni
  *     responses:
  *       200:
- *         description: Lista delle missioni recuperata con successo!!!
+ *         description: Lista delle missioni recuperata con successo!
+ *       500:
+ *         description: Errore interno del server.
  */
 
-missionsRouter.get('/missions', (req: Request, res: Response) => {
+missionsRouter.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lista delle missioni recuperata con successo!!!' });
 });
+/**
+ * @swagger
+ * /missions/:id:
+ *   get:
+ *     description: Restituisce una missione specifica
+ *     responses:
+ *       200:
+ *         description: Missione recuperata con successo!
+ *       404:
+ *         description: Missione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ */
+missionsRouter.get('/:id', (req: Request, res: Response) => {
+  const { id } = req.params;
+  res.status(200).json({ message: `Missione con ID ${id} recuperata con successo!` });
+});
+/**
+ * @swagger
+ * /missions:
+ *   post:
+ *     description: Crea una nuova missione
+ *     responses:
+ *       201:
+ *         description: Missione creata con successo!
+ *       400:
+ *         description: Dati non validi.
+ *       401:
+ *         description: Non autorizzato.
+ *       404:
+ *         description: Missione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ */
+missionsRouter.post('/', checkAuth, (req: Request, res: Response) => {
+  /*if (!req.body.name || !req.body.description) {
+    return res.status(400).json({ message: 'Dati non validi.' });
+  }*/
+  res.status(201).json({ message: 'Missione creata con successo!' });
+});
+
+/**
+ * @swagger
+ * /missions/:id:
+ *   patch:
+ *     description: Aggiorna una missione esistente
+ *     responses:
+ *       200:
+ *         description: Missione aggiornata con successo!
+ *       400:
+ *         description: Dati non validi.
+ *       401:
+ *         description: Non autorizzato.
+ *       404:
+ *         description: Missione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ */
+missionsRouter.patch('/:id', checkAuth, (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!req.body.name && !req.body.description) {
+    return res.status(400).json({ message: 'Dati non validi.' });
+  }
+  if(req === undefined) {
+    return res.status(404).json({ message: 'Missione non trovata.' });
+  }
+  res.status(200).json({ message: `Missione con ID ${id} aggiornata con successo!` });
+});
+
+/**
+ * @swagger
+ * /missions/:id:
+ *   delete:
+ *     description: Elimina una missione esistente
+ *     responses:
+ *       200:
+ *         description: Missione eliminata con successo!
+ *       400:
+ *         description: Dati non validi.
+ *       401:
+ *         description: Non autorizzato.
+ *       404:
+ *         description: Missione non trovata.
+ */
+missionsRouter.delete('/:id', checkAuth, (req: Request, res: Response) => {
+  const { id } = req.params;
+  if(req === undefined) {
+    return res.status(404).json({ message: 'Missione non trovata.' });
+  }
+  res.status(200).json({ message: `Missione con ID ${id} eliminata con successo!` });
+});
+
+/**
+ * @swagger
+ * /missions/:id:
+ *   put:
+ *     description: Aggiorna completamente una missione esistente
+ *     responses:
+ *       405:
+ *         description: Metodo non consentito.
+ */
+missionsRouter.put('/:id', (req: Request, res: Response) => {
+  res.status(405).json({ message: 'Metodo non consentito.' });
+});
+
+
 
 export default missionsRouter;

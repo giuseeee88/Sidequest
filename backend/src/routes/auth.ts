@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import { authController } from '../controllers/authController.ts';
 
-const routerAuthentication = Router();
+const routerAuthentication:Router = Router();
 
 /**
  * @swagger
