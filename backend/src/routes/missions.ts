@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import checkAuth from '../middlewares/userAuth.ts';
-import { missionsMethod } from '../middlewares/checkMethod.ts';
+import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
 const missionsRouter: Router = Router();
 /**
  * @swagger
@@ -13,6 +13,9 @@ const missionsRouter: Router = Router();
  *       500:
  *         description: Errore interno del server.
  */
+missionsRouter.all('/', missionsMethod);
+missionsRouter.all('/:id', missionsIdMethod);
+
 
 missionsRouter.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lista delle missioni recuperata con successo!!!' });
@@ -77,7 +80,7 @@ missionsRouter.post('/', checkAuth, (req: Request, res: Response) => {
  */
 missionsRouter.patch('/:id', checkAuth, (req: Request, res: Response) => {
   const { id } = req.params;
-  if (!req.body.name && !req.body.description) {
+  if (!req.body?.name && !req.body?.description) {
     return res.status(400).json({ message: 'Dati non validi.' });
   }
   if(req === undefined) {
@@ -118,7 +121,7 @@ missionsRouter.delete('/:id', checkAuth, (req: Request, res: Response) => {
  *       405:
  *         description: Metodo non consentito.
  */
-missionsRouter.put('/:id', (req: Request, res: Response) => {
+missionsRouter.put('/:id', checkAuth, (req: Request, res: Response) => {
   res.status(405).json({ message: 'Metodo non consentito.' });
 });
 

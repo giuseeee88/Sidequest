@@ -31,7 +31,7 @@ services:
         condition: service_healthy
     develop:
       watch:
-        - action: sync
+        - action: sync+restart
           path: ./src
           target: /usr/src/app/src
         - action: rebuild
