@@ -12,7 +12,7 @@ const missionsRouter = Router();
  *         description: Lista delle missioni recuperata con successo!!!
  */
 
-missionsRouter.get('/', (req: Request, res: Response) => {
+missionsRouter.get('/missions', (req: Request, res: Response) => {
   res.status(200).json({ message: 'Lista delle missioni recuperata con successo!!!' });
 });
 
