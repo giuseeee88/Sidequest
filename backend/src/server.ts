@@ -1,4 +1,5 @@
 import app from './app.ts';
+import { initDatabase } from './models/Database.ts';
 
 try {
   process.loadEnvFile();
@@ -8,6 +9,8 @@ try {
 
 const PORT = process.env.PORT || 3000;
 
-const server = app.listen(PORT, () => {
+await initDatabase();
+
+app.listen(PORT, () => {
   console.log(`Server in ascolto sulla porta ${PORT}`);
 });

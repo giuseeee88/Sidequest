@@ -1,4 +1,20 @@
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sidequest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sidequest}
+      POSTGRES_DB: ${POSTGRES_DB:-sidequest}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sidequest} -d ${POSTGRES_DB:-sidequest}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   server:
     build:
       context: .
@@ -6,8 +22,13 @@ services:
       - .env
     environment:
       NODE_ENV: development
+      DB_CONNECTION_URI: postgres://${POSTGRES_USER:-sidequest}:${POSTGRES_PASSWORD:-sidequest}@db:5432/${POSTGRES_DB:-sidequest}
+      DIALECT: postgres
     ports:
       - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
     develop:
       watch:
         - action: sync
@@ -15,3 +36,6 @@ services:
           target: /usr/src/app/src
         - action: rebuild
           path: package.json
+
+volumes:
+  postgres_data:

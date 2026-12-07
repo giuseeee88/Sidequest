@@ -1,4 +1,6 @@
 import { Router, type Request, type Response } from 'express';
+import { loginController } from '../controllers/loginController.ts';
+
 const routerAuthentication = Router();
 
 /**
@@ -8,14 +10,30 @@ const routerAuthentication = Router();
  *     tags:
  *       - Auth
  *     summary: Effettua il login
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, password]
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: mario@esempio.it
+ *               password:
+ *                 type: string
+ *                 example: segreta123
  *     responses:
  *       200:
  *         description: Login effettuato con successo
+ *       400:
+ *         description: Dati mancanti o non validi
+ *       401:
+ *         description: Credenziali errate
  */
 
-routerAuthentication.post('/login', (req: Request, res: Response) => {
-  res.status(200).json({ message: 'Login' });
-});
+routerAuthentication.post("/login", loginController.login);
 
 /**
  * @swagger
