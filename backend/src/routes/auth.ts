@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { loginController } from '../controllers/authController.ts';
+import { authController } from '../controllers/authController.ts';
 
 const routerAuthentication = Router();
 
@@ -33,7 +33,7 @@ const routerAuthentication = Router();
  *         description: Credenziali errate
  */
 
-routerAuthentication.post("/login", loginController.login);
+routerAuthentication.post("/login", authController.login);
 
 /**
  * @swagger
