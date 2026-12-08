@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import checkAuth from '../middlewares/userAuth.ts';
 import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
-import { Mission } from '../models/Mission.ts';
+import { createMissionController, getAllMissionsController} from '../controllers/missionsController.ts';
 
 //todo! assolutamente delegare la creazione poi ai controller per maggiore coesione e meno coupling
 const missionsRouter: Router = Router();
@@ -16,14 +16,12 @@ const missionsRouter: Router = Router();
  *       500:
  *         description: Errore interno del server.
  */
+
 missionsRouter.all('/', missionsMethod);
 missionsRouter.all('/:id', missionsIdMethod);
 
 
-missionsRouter.get('/', async (req: Request, res: Response) => {
-  const missions = await Mission.findAll();
-  res.status(200).json(missions);
-});
+missionsRouter.get('/', getAllMissionsController);
 /**
  * @swagger
  * /missions/:id:
@@ -58,17 +56,7 @@ missionsRouter.get('/:id', (req: Request, res: Response) => {
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.post('/', checkAuth, async (req: Request, res: Response) => {
-  /*if (!req.body.name || !req.body.description) {
-    return res.status(400).json({ message: 'Dati non validi.' });
-  }*/
-    let name:string = req.body.name;
-    let description:string = req.body.description;
-    const created = await Mission.create({ name, description });
-    res.status(201).json(created);
-
-});
-
+missionsRouter.post('/', checkAuth, createMissionController);
 /**
  * @swagger
  * /missions/:id:

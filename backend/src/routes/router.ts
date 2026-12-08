@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 import missionsRouter from './missions.ts';
 import routerAuthentication from './auth.ts';
-import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
+
 const router: Router = Router();
 
 
