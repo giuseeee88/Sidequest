@@ -19,7 +19,23 @@ export const authService = {
 
   async login(email: string, password: string): Promise<string | null> {
     const isValid = await this.checkCredentials(email, password);
-    if (!isValid) return null;
+    if (!isValid){
+      console.log("Credenziali non valide per l'email:", email, " e password:", password);  
+      return null;
+    }
+    
     return this.issueToken(email);
   },
-};
+  
+  async signUp(email: string, password: string): Promise<User | null> {
+    const existingUser = await User.findOne({ where: { email } });
+    if (existingUser) return null;
+      return await User.create({ email, password: password });
+  },
+  async deleteAccount(email: string): Promise<User | null> {
+    const user = await User.findOne({ where: { email } });
+    if (!user) return null;
+    await user.destroy();
+    return user;
+  }
+}

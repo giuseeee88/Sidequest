@@ -33,7 +33,15 @@ const routerAuthentication:Router = Router();
  *         description: Credenziali errate
  */
 
+
+
+
+routerAuthentication.post('/sign-up', authController.signUp);
+
+
 routerAuthentication.post("/login", authController.login);
+
+routerAuthentication.delete('/login', authController.deleteAccount);
 
 /**
  * @swagger
