@@ -1,5 +1,7 @@
 import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
+import { Mission } from "./Mission.ts";
+
 
 try {
   process.loadEnvFile();
@@ -20,12 +22,12 @@ export const database = new Sequelize(connectionUri, {
 });
 
 User.createModel(database);
+Mission.createModel(database);
 
-// Associazioni tra modelli
-// User.hasMany(Missione);
-// Missione.belongsTo(User);
+User.hasMany(Mission);
+Mission.belongsTo(User);
 
-export { User };
+export { User, Mission };
 
 export async function initDatabase(): Promise<void> {
   try {

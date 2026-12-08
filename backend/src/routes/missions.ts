@@ -1,6 +1,9 @@
 import { Router, type Request, type Response } from 'express';
 import checkAuth from '../middlewares/userAuth.ts';
 import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
+import { Mission } from '../models/Mission.ts';
+
+//todo! assolutamente delegare la creazione poi ai controller per maggiore coesione e meno coupling
 const missionsRouter: Router = Router();
 /**
  * @swagger
@@ -17,8 +20,9 @@ missionsRouter.all('/', missionsMethod);
 missionsRouter.all('/:id', missionsIdMethod);
 
 
-missionsRouter.get('/', (req: Request, res: Response) => {
-  res.status(200).json({ message: 'Lista delle missioni recuperata con successo!!!' });
+missionsRouter.get('/', async (req: Request, res: Response) => {
+  const missions = await Mission.findAll();
+  res.status(200).json(missions);
 });
 /**
  * @swagger
@@ -54,11 +58,15 @@ missionsRouter.get('/:id', (req: Request, res: Response) => {
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.post('/', checkAuth, (req: Request, res: Response) => {
+missionsRouter.post('/', checkAuth, async (req: Request, res: Response) => {
   /*if (!req.body.name || !req.body.description) {
     return res.status(400).json({ message: 'Dati non validi.' });
   }*/
-  res.status(201).json({ message: 'Missione creata con successo!' });
+    let name:string = req.body.name;
+    let description:string = req.body.description;
+    const created = await Mission.create({ name, description });
+    res.status(201).json(created);
+
 });
 
 /**
