@@ -7,18 +7,20 @@ const app = express();
 
 app.use(express.json());
 
-const swaggerSpec = swaggerJSDoc({
-  definition: {
-    openapi: '3.1.0',
-    info: {
-      title: 'Sidequest API',
-      version: '1.0.0',
+if (process.env.NODE_ENV === 'development') {
+  const swaggerSpec = swaggerJSDoc({
+    definition: {
+      openapi: '3.1.0',
+      info: {
+        title: 'Sidequest API',
+        version: '1.0.0',
+        description: 'API per la gestione delle missioni di Sidequest',
+      },
     },
-  },
-  apis: ['./src/routes/*.ts'], 
-});
-app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec));
-
+    apis: ['./src/routes/*.ts'], 
+  });
+  app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec));
+}
 app.use(router);
 
 export default app;
