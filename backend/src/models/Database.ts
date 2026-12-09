@@ -9,6 +9,7 @@ try {
   if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
 }
 
+
 const connectionUri = process.env.DB_CONNECTION_URI;
 if (!connectionUri) {
   throw new Error("Variabile d'ambiente DB_CONNECTION_URI non definita.");

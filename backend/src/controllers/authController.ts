@@ -33,7 +33,9 @@ export const authController = {
   
   async signUp(req: Request, res: Response): Promise<void> {
     const { email, password } = req.body ?? {};
-    const user = await authService.signUp(email, password);
+    const isAdmin = req.body?.isAdmin ?? false;
+    const newUser = { email, password, isAdmin };
+    const user = await authService.signUp(newUser);
     if (!user) {
       res.status(400).json({ error: "Email già utilizzata." });
       return;

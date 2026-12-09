@@ -21,6 +21,24 @@ const routerAuthentication: Router = Router();
  *           type: string
  *           format: password
  *           example: segreta123
+ *     SignUpRequest:
+ *       type: object
+ *       required:
+ *         - email
+ *         - password
+ *       properties:
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario@esempio.it
+ *         password:
+ *           type: string
+ *           format: password
+ *           example: segreta123
+ *         isAdmin:
+ *           type: boolean
+ *           default: false
+ *           example: false
  *     MessageResponse:
  *       type: object
  *       properties:
@@ -158,13 +176,13 @@ routerAuthentication.post('/logout', authController.logout);
  *     tags:
  *       - Auth
  *     summary: Registra un nuovo utente
- *     description: Crea un nuovo account utente nel database usando email e password.
+ *     description: Crea un nuovo account utente nel database usando email, password e opzionalmente isAdmin (default false).
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/AuthCredentials'
+ *             $ref: '#/components/schemas/SignUpRequest'
  *     responses:
  *       201:
  *         description: Utente registrato con successo.

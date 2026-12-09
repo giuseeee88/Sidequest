@@ -2,6 +2,7 @@ import express, { type Request, type Response } from 'express';
 import swaggerUI from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import router from './routes/router.ts';
+import { errorHandler } from './middlewares/errorHandler.ts';
 
 const app = express();
 
@@ -22,5 +23,6 @@ if (process.env.NODE_ENV === 'development') {
   app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec));
 }
 app.use(router);
+app.use(errorHandler);
 
 export default app;

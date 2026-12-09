@@ -27,11 +27,16 @@ export const authService = {
     return this.issueToken(email);
   },
   
-  async signUp(email: string, password: string): Promise<User | null> {
-    const existingUser = await User.findOne({ where: { email } });
+  async signUp(newUser: { email: string, password: string, isAdmin: boolean }): Promise<User | null> {
+    const existingUser = await User.findOne({ where: { email: newUser.email } });
     if (existingUser) return null;
-      return await User.create({ email, password: password });
+      return await User.create({
+        email: newUser.email,
+        password: newUser.password,
+        isAdmin: newUser.isAdmin
+      });
   },
+  
   async deleteAccount(email: string): Promise<User | null> {
     const user = await User.findOne({ where: { email } });
     if (!user) return null;
