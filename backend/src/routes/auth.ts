@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authController } from '../controllers/authController.ts';
+import { authMethod , authIdMethod } from '../middlewares/checkMethod.ts';
 
 const routerAuthentication: Router = Router();
 
@@ -50,6 +51,9 @@ const routerAuthentication: Router = Router();
  *         error:
  *           type: string
  */
+
+routerAuthentication.all('/', authMethod);
+routerAuthentication.all('/:id', authIdMethod);
 
 /**
  * @swagger
@@ -204,5 +208,9 @@ routerAuthentication.post('/logout', authController.logout);
  *         description: Errore interno del server.
  */
 routerAuthentication.post('/sign-up', authController.signUp);
+
+routerAuthentication.get('/:id', async (req, res) => {
+    res.status(200).json({ message: `Richiesta GET ricevuta per l'ID: ${req.params.id}` });
+});
 
 export default routerAuthentication;
