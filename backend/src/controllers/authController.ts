@@ -1,6 +1,12 @@
 import type { Request, Response } from "express";
 import { authService } from "../services/authService.ts";
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict" as const,
+};
+
 export const authController = {
   async login(req: Request, res: Response): Promise<void> {
     const { email, password } = req.body ?? {};
@@ -16,31 +22,42 @@ export const authController = {
       res.status(401).json({ error: "Credenziali non valide." });
       return;
     }
-    res.status(200).json({ token });
+
+    res.cookie("token", token, {
+      ...cookieOptions,
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+    
+    res.status(200).json({ message: "Login effettuato con successo." });
   },
-    async signUp(req: Request, res: Response): Promise<void> {
-      const { email, password } = req.body ?? {};
-      const user = await authService.signUp(email, password);
-      if (!user) {
-        res.status(400).json({ error: "Email già utilizzata." });
-        return;
-      }
-      res.status(201).json({ message: "Utente registrato con successo." });
-    },
-    async deleteAccount(req: Request, res: Response): Promise<void> {
-      const { email, password } = req.body ?? {};
-      const isValid = await authService.checkCredentials(email, password);
-      if (!isValid) {
-        res.status(401).json({ error: "Credenziali non valide." });
-        return;
-      }
-      const user = await authService.deleteAccount(email);
-      if (!user) {
-        res.status(404).json({ error: "Utente non trovato." });
-        return;
-      }
-      res.status(200).json({ message: "Utente eliminato con successo." });
+  
+  async signUp(req: Request, res: Response): Promise<void> {
+    const { email, password } = req.body ?? {};
+    const user = await authService.signUp(email, password);
+    if (!user) {
+      res.status(400).json({ error: "Email già utilizzata." });
+      return;
     }
+    res.status(201).json({ message: "Utente registrato con successo." });
+  },
+
+  async deleteAccount(req: Request, res: Response): Promise<void> {
+    const { email, password } = req.body ?? {};
+    const isValid = await authService.checkCredentials(email, password);
+    if (!isValid) {
+      res.status(401).json({ error: "Credenziali non valide." });
+      return;
+    }
+    const user = await authService.deleteAccount(email);
+    if (!user) {
+      res.status(404).json({ error: "Utente non trovato." });
+      return;
+    }
+    res.status(200).json({ message: "Utente eliminato con successo." });
+  },
+
+  async logout(req: Request, res: Response): Promise<void> {
+    res.clearCookie("token", cookieOptions);
+    res.status(200).json({ message: 'Logout effettuato con successo.' });  
+  }
 };
-
-

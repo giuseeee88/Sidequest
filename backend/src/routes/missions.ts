@@ -1,13 +1,7 @@
 import { Router } from 'express';
 import checkAuth from '../middlewares/userAuth.ts';
 import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
-import {
-  createMissionController,
-  getAllMissionsController,
-  patchMissionController,
-  deleteMissionController,
-  getSingleMissionController,
-} from '../controllers/missionsController.ts';
+import * as missionController from '../controllers/missionsController.ts';
 
 const missionsRouter: Router = Router();
 
@@ -52,7 +46,7 @@ missionsRouter.all('/:id', missionsIdMethod);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.get('/', getAllMissionsController);
+missionsRouter.get('/', missionController.getAllMissionsController);
 
 /**
  * @swagger
@@ -81,7 +75,7 @@ missionsRouter.get('/', getAllMissionsController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.get('/:id', getSingleMissionController);
+missionsRouter.get('/:id', missionController.getSingleMissionController);
 
 /**
  * @swagger
@@ -121,7 +115,7 @@ missionsRouter.get('/:id', getSingleMissionController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.post('/', checkAuth, createMissionController);
+missionsRouter.post('/', checkAuth, missionController.createMissionController);
 
 /**
  * @swagger
@@ -167,7 +161,7 @@ missionsRouter.post('/', checkAuth, createMissionController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.patch('/:id', checkAuth, patchMissionController);
+missionsRouter.patch('/:id', checkAuth, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -194,7 +188,7 @@ missionsRouter.patch('/:id', checkAuth, patchMissionController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.delete('/:id', checkAuth, deleteMissionController);
+missionsRouter.delete('/:id', checkAuth, missionController.deleteMissionController);
 
 /**
  * @swagger
