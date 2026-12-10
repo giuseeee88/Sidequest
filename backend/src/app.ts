@@ -1,11 +1,12 @@
-import express, { type Request, type Response } from 'express';
+import express from 'express';
+import cookieParser from "cookie-parser";
 import swaggerUI from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import router from './routes/router.ts';
 import { errorHandler } from './middlewares/errorHandler.ts';
 
 const app = express();
-
+app.use(cookieParser());
 app.use(express.json());
 
 if (process.env.NODE_ENV === 'development') {

@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { User } from "../models/Database.ts";
 
 export const authService = {
@@ -14,7 +14,8 @@ export const authService = {
 
   issueToken(email: string): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
-    return jwt.sign({ email }, secret, { expiresIn: "24h" });
+    const token = jwt.sign({ email }, secret, { expiresIn: "24h" });
+    return token;
   },
 
   async login(email: string, password: string): Promise<string | null> {
@@ -42,5 +43,14 @@ export const authService = {
     if (!user) return null;
     await user.destroy();
     return user;
+  },
+  checkToken(token: string): string | JwtPayload | null {
+    const secret = process.env.JWT_SECRET ?? "dev-secret";
+    try{
+      return jwt.verify(token, secret);
+    }
+    catch (error) {
+      throw new Error("Token non valido o scaduto.");
+    }
   }
 }

@@ -23,8 +23,10 @@ export const authController = {
       return;
     }
 
-    res.cookie("token", token, {
-      ...cookieOptions,
+    res.cookie("access_token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       maxAge: 24 * 60 * 60 * 1000,
     });
     
@@ -59,7 +61,7 @@ export const authController = {
   },
 
   async logout(req: Request, res: Response): Promise<void> {
-    res.clearCookie("token", cookieOptions);
+    res.clearCookie("access_token", cookieOptions);
     res.status(200).json({ message: 'Logout effettuato con successo.' });  
   }
 };
