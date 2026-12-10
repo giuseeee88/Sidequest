@@ -27,14 +27,28 @@ export const authService = {
     return this.issueToken(email);
   },
   
-  async signUp(newUser: { email: string, password: string, isAdmin: boolean }): Promise<User | null> {
-    const existingUser = await User.findOne({ where: { email: newUser.email } });
-    if (existingUser) return null;
-      return await User.create({
-        email: newUser.email,
-        password: newUser.password,
-        isAdmin: newUser.isAdmin
-      });
+  async signUp(newUser: {
+    email: string;
+    nickname: string;
+    password: string;
+    isAdmin?: boolean;
+    isActive?: boolean;
+    dataSuspended?: string | null;
+  }): Promise<User | null> {
+    const existingEmail = await User.findOne({ where: { email: newUser.email } });
+    if (existingEmail) return null;
+
+    const existingNickname = await User.findOne({ where: { nickname: newUser.nickname } });
+    if (existingNickname) return null;
+
+    return await User.create({
+      email: newUser.email,
+      nickname: newUser.nickname,
+      password: newUser.password,
+      isAdmin: newUser.isAdmin ?? false,
+      isActive: newUser.isActive ?? true,
+      dataSuspended: newUser.dataSuspended ?? null,
+    });
   },
   
   async deleteAccount(email: string): Promise<User | null> {

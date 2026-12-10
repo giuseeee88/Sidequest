@@ -73,21 +73,13 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   }
 }
 
-/* ESEMPIO DI UTENTE PER PROVARLO SU BRUNO
-
+/*
 {
-  "email": "mario.rossi@esempio.it",
-  "nickname": "mariorossi99",
-  "password": "Password123!"
-}
-
-{
-  "email": "mario.rossi@esempio.it",
-  "nickname": "mariorossi99",
+  "email": "mario.rossi@sidequest.it",
+  "nickname": "mariorossi",
   "password": "Password123!",
   "isAdmin": false,
   "isActive": true,
   "dataSuspended": null
 }
-
 */

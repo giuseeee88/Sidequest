@@ -27,20 +27,34 @@ const routerAuthentication: Router = Router();
  *       type: object
  *       required:
  *         - email
+ *         - nickname
  *         - password
  *       properties:
  *         email:
  *           type: string
  *           format: email
- *           example: mario@esempio.it
+ *           example: mario.rossi@sidequest.it
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
  *         password:
  *           type: string
  *           format: password
- *           example: segreta123
+ *           example: Password123!
  *         isAdmin:
  *           type: boolean
  *           default: false
  *           example: false
+ *         isActive:
+ *           type: boolean
+ *           default: true
+ *           example: true
+ *         dataSuspended:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           default: null
+ *           example: null
  *     MessageResponse:
  *       type: object
  *       properties:

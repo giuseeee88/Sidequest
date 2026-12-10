@@ -3,14 +3,15 @@ import type { Request, Response } from 'express';
 
   
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description } = req.body ?? {};
-    if (!name || !description) {
+    const { name, description, FkUserId } = req.body ?? {};
+    if (!name || !description || typeof FkUserId !== 'number') {
         res.status(400).json({ message: 'Dati non validi.' });
         return;
     }
-    const mission = await missionService.createMission(name, description)
+    const mission = await missionService.createMission({ name, description, FkUserId });
     res.status(201).json(mission);
 }
+
 export async function getAllMissionsController(req: Request, res: Response): Promise<void> {
     const missions = await missionService.getAllMissions();
     res.status(200).json(missions);

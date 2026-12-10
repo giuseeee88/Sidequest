@@ -47,3 +47,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
     );
   }
 }
+
+/*
+{
+  "name": "Esplora la foresta",
+  "description": "Trova il tempio nascosto nella foresta e scatta una foto all'altare.",
+  "FkUserId": 1
+}
+*/

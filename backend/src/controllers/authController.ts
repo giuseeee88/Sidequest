@@ -34,12 +34,30 @@ export const authController = {
   },
   
   async signUp(req: Request, res: Response): Promise<void> {
-    const { email, password } = req.body ?? {};
-    const isAdmin = req.body?.isAdmin ?? false;
-    const newUser = { email, password, isAdmin };
-    const user = await authService.signUp(newUser);
+    const { email, nickname, password, isAdmin, isActive, dataSuspended } = req.body ?? {};
+
+    if (
+      typeof email !== "string" ||
+      typeof nickname !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !nickname.trim() ||
+      !password
+    ) {
+      res.status(400).json({ error: "Email, nickname e password sono obbligatori." });
+      return;
+    }
+
+    const user = await authService.signUp({
+      email,
+      nickname,
+      password,
+      isAdmin,
+      isActive,
+      dataSuspended,
+    });
     if (!user) {
-      res.status(400).json({ error: "Email già utilizzata." });
+      res.status(400).json({ error: "Email o nickname già utilizzati." });
       return;
     }
     res.status(201).json({ message: "Utente registrato con successo." });
