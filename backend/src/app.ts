@@ -4,10 +4,18 @@ import swaggerUI from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import router from './routes/router.ts';
 import { errorHandler } from './middlewares/errorHandler.ts';
+import { rateLimit } from 'express-rate-limit'
+
+const rateLimiter = rateLimit({
+  windowMs: 30 * 60 * 1000, 
+  limit: 150, 
+  message: { error: "Troppe richieste, riprova più tardi." },
+});
 
 const app = express();
 app.use(cookieParser());
 app.use(express.json());
+app.use(rateLimiter);
 
 if (process.env.NODE_ENV === 'development') {
   const swaggerSpec = swaggerJSDoc({
@@ -23,6 +31,7 @@ if (process.env.NODE_ENV === 'development') {
   });
   app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec));
 }
+
 app.use(router);
 app.use(errorHandler);
 
