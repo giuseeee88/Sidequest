@@ -11,8 +11,11 @@ import { createHash } from "crypto";
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<number>;
   declare email: string;
+  declare nickname: string;
   declare password: string;
   declare isAdmin: CreationOptional<boolean>;
+  declare isActive: CreationOptional<boolean>;
+  declare dataSuspended: CreationOptional<string | null>;
 
   static hashPassword(password: string): string {
     return createHash("sha256").update(password).digest("hex");
@@ -34,6 +37,11 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
             isEmail: true,
           },
         },
+        nickname: {
+          type: DataTypes.STRING,
+          allowNull: false,
+          unique: true,
+        },
         password: {
           type: DataTypes.STRING,
           allowNull: false,
@@ -46,6 +54,16 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           allowNull: false,
           defaultValue: false,
         },
+        isActive: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: true,
+        },
+        dataSuspended: {
+          type: DataTypes.DATEONLY,
+          allowNull: true,
+          defaultValue: null,
+        }
       },
       {
         sequelize: database,
@@ -54,3 +72,22 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     );
   }
 }
+
+/* ESEMPIO DI UTENTE PER PROVARLO SU BRUNO
+
+{
+  "email": "mario.rossi@esempio.it",
+  "nickname": "mariorossi99",
+  "password": "Password123!"
+}
+
+{
+  "email": "mario.rossi@esempio.it",
+  "nickname": "mariorossi99",
+  "password": "Password123!",
+  "isAdmin": false,
+  "isActive": true,
+  "dataSuspended": null
+}
+
+*/

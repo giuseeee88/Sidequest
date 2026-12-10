@@ -3,14 +3,17 @@ import {
   Model,
   Sequelize,
   type CreationOptional,
+  type ForeignKey,
   type InferAttributes,
   type InferCreationAttributes,
 } from "sequelize";
+import type { User } from "./User.ts";
 
 export class Mission extends Model<InferAttributes<Mission>, InferCreationAttributes<Mission>> {
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string;
+  declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
 
   static createModel(database: Sequelize) {
     return Mission.init(
@@ -27,6 +30,14 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
         description: {
           type: DataTypes.TEXT,
           allowNull: false,
+        },
+        FkUserId: {
+          type: DataTypes.INTEGER,
+          allowNull: false,
+          references: {
+            model: "Users",
+            key: "id",
+          },
         },
       },
       {

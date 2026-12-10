@@ -1,14 +1,13 @@
 import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
-
+import { UserMissions } from "./UserMissions.ts";
 
 try {
   process.loadEnvFile();
 } catch (err) {
   if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
 }
-
 
 const connectionUri = process.env.DB_CONNECTION_URI;
 if (!connectionUri) {
@@ -24,11 +23,43 @@ export const database = new Sequelize(connectionUri, {
 
 User.createModel(database);
 Mission.createModel(database);
+UserMissions.createModel(database);
 
-User.hasMany(Mission);
-Mission.belongsTo(User);
+User.hasMany(Mission, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "createdMissions",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
 
-export { User, Mission };
+Mission.belongsTo(User, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "creator",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+User.belongsToMany(Mission, {
+  through: UserMissions,
+  foreignKey: "FkUserId",
+  otherKey: "FkMissionId",
+  as: "participatedMissions",
+});
+
+Mission.belongsToMany(User, {
+  through: UserMissions,
+  foreignKey: "FkMissionId",
+  otherKey: "FkUserId",
+  as: "participants",
+});
+
+export { User, Mission, UserMissions };
 
 export async function initDatabase(): Promise<void> {
   try {

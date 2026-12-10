@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { authController } from '../controllers/authController.ts';
-import { authMethod, authIdMethod, authLoginMethod, authLogoutMethod, authSignUpMethod } from '../middlewares/checkMethod.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
 import { checkAuth } from '../middlewares/userAuth.ts';
+
 const routerAuthentication: Router = Router();
 
 /**
@@ -52,10 +53,10 @@ const routerAuthentication: Router = Router();
  *           type: string
  */
 
-routerAuthentication.all('/', authMethod);
-routerAuthentication.all('/login', authLoginMethod);
-routerAuthentication.all('/logout', authLogoutMethod);
-routerAuthentication.all('/sign-up', authSignUpMethod);
+routerAuthentication.all('/', checkMethod.authMethod);
+routerAuthentication.all('/login', checkMethod.authLoginMethod);
+routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
+routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
 
 /**
  * @swagger
@@ -142,7 +143,7 @@ routerAuthentication.post('/login', authController.login);
  */
 routerAuthentication.post('/sign-up', authController.signUp);
 
-routerAuthentication.all('/:id', authIdMethod);
+routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
 
 
