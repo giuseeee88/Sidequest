@@ -56,6 +56,7 @@ export const authController = {
     if (!user) {
       res.status(404).json({ error: "Utente non trovato." });
       return;
+      
     }
     res.status(200).json({ message: "Utente eliminato con successo." });
   },

@@ -20,10 +20,9 @@ export const authService = {
 
   async login(email: string, password: string): Promise<string | null> {
     const isValid = await this.checkCredentials(email, password);
-    if (!isValid){
-      console.log("Credenziali non valide per l'email:", email, " e password:", password);  
-      return null;
-    }
+    if (!isValid)
+        return null;
+    
     
     return this.issueToken(email);
   },

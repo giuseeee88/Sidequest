@@ -17,15 +17,31 @@ export function missionsIdMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function allowMethods(allowed: string[]) {
-    return (req: Request, res: Response, next: Function) => {
-        if (allowed.includes(req.method)) {
-            next();
-        } else {
-            res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
-            return;
-        }
-    };
+export function authLoginMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function authLogoutMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function authSignUpMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
 }
 
 export function authMethod(req: Request, res: Response, next: Function) {

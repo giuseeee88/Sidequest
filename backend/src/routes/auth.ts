@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authController } from '../controllers/authController.ts';
-import { allowMethods, authMethod, authIdMethod } from '../middlewares/checkMethod.ts';
+import { authMethod, authIdMethod, authLoginMethod, authLogoutMethod, authSignUpMethod } from '../middlewares/checkMethod.ts';
 import { checkAuth } from '../middlewares/userAuth.ts';
 const routerAuthentication: Router = Router();
 
@@ -53,9 +53,9 @@ const routerAuthentication: Router = Router();
  */
 
 routerAuthentication.all('/', authMethod);
-routerAuthentication.all('/login', allowMethods(['POST', 'DELETE', 'OPTIONS', 'HEAD']));
-routerAuthentication.all('/logout', allowMethods(['POST', 'OPTIONS', 'HEAD']));
-routerAuthentication.all('/sign-up', allowMethods(['POST', 'OPTIONS', 'HEAD']));
+routerAuthentication.all('/login', authLoginMethod);
+routerAuthentication.all('/logout', authLogoutMethod);
+routerAuthentication.all('/sign-up', authSignUpMethod);
 
 /**
  * @swagger
@@ -148,7 +148,7 @@ routerAuthentication.post("/login", authController.login);
  *       500:
  *         description: Errore interno del server.
  */
-routerAuthentication.delete('/login', checkAuth, authController.deleteAccount);
+routerAuthentication.delete('/:id', checkAuth, authController.deleteAccount);
 
 /**
  * @swagger
@@ -173,7 +173,7 @@ routerAuthentication.delete('/login', checkAuth, authController.deleteAccount);
  *             example:
  *               message: Logout effettuato con successo.
  */
-routerAuthentication.post('/logout', checkAuth, authController.logout);
+routerAuthentication.post('/:id', checkAuth, authController.logout);
 
 /**
  * @swagger
