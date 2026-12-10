@@ -7,8 +7,7 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
-  console.error(err);
-
+  
   if (err instanceof ConnectionError) {
     res.status(500).json({ error: "Connessione al database fallita." });
     return;

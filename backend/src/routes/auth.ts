@@ -104,76 +104,7 @@ routerAuthentication.all('/sign-up', authSignUpMethod);
  *       500:
  *         description: Errore interno del server.
  */
-routerAuthentication.post("/login", authController.login);
-
-/**
- * @swagger
- * /auth/login:
- *   delete:
- *     tags:
- *       - Auth
- *     summary: Elimina un account utente
- *     description: Verifica le credenziali (email e password) nel body JSON e, se valide, elimina l'account corrispondente.
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/AuthCredentials'
- *     responses:
- *       200:
- *         description: Utente eliminato con successo.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
- *             example:
- *               message: Utente eliminato con successo.
- *       401:
- *         description: Credenziali non valide.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               error: Credenziali non valide.
- *       404:
- *         description: Utente non trovato.
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- *             example:
- *               error: Utente non trovato.
- *       500:
- *         description: Errore interno del server.
- */
-routerAuthentication.delete('/:id', checkAuth, authController.deleteAccount);
-
-/**
- * @swagger
- * /auth/logout:
- *   post:
- *     tags:
- *       - Auth
- *     summary: Effettua il logout
- *     description: Cancella il cookie HttpOnly `token` effettuando il logout dell'utente.
- *     responses:
- *       200:
- *         description: Logout effettuato con successo.
- *         headers:
- *           Set-Cookie:
- *             description: Rimozione del JWT token salvato nel cookie durante la login.
- *             schema:
- *               type: string
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
- *             example:
- *               message: Logout effettuato con successo.
- */
-routerAuthentication.post('/:id', checkAuth, authController.logout);
+routerAuthentication.post('/login', authController.login);
 
 /**
  * @swagger
@@ -212,7 +143,90 @@ routerAuthentication.post('/:id', checkAuth, authController.logout);
 routerAuthentication.post('/sign-up', authController.signUp);
 
 routerAuthentication.all('/:id', authIdMethod);
-routerAuthentication.get('/:id', async (req, res) => {
-});
+
+
+
+/**
+ * @swagger
+ * /auth/{id}:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Effettua il logout
+ *     description: Cancella il cookie HttpOnly `token` effettuando il logout dell'utente.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID dell'utente
+ *     responses:
+ *       200:
+ *         description: Logout effettuato con successo.
+ *         headers:
+ *           Set-Cookie:
+ *             description: Rimozione del JWT token salvato nel cookie durante la login.
+ *             schema:
+ *               type: string
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Logout effettuato con successo.
+ */
+routerAuthentication.post('/:id', checkAuth, authController.logout);
+
+/**
+ * @swagger
+ * /auth/{id}:
+ *   delete:
+ *     tags:
+ *       - Auth
+ *     summary: Elimina un account utente
+ *     description: Verifica le credenziali (email e password) nel body JSON e, se valide, elimina l'account corrispondente.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID dell'utente da eliminare
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AuthCredentials'
+ *     responses:
+ *       200:
+ *         description: Utente eliminato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Utente eliminato con successo.
+ *       401:
+ *         description: Credenziali non valide.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Credenziali non valide.
+ *       404:
+ *         description: Utente non trovato.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Utente non trovato.
+ *       500:
+ *         description: Errore interno del server.
+ */
+routerAuthentication.delete('/:id', checkAuth, authController.deleteAccount);
 
 export default routerAuthentication;

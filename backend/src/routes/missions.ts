@@ -23,8 +23,8 @@ const missionsRouter: Router = Router();
  *           example: Trova il tempio nascosto nella foresta
  */
 
+// Rotte statiche
 missionsRouter.all('/', missionsMethod);
-missionsRouter.all('/:id', missionsIdMethod);
 
 /**
  * @swagger
@@ -47,35 +47,6 @@ missionsRouter.all('/:id', missionsIdMethod);
  *         description: Errore interno del server.
  */
 missionsRouter.get('/', missionController.getAllMissionsController);
-
-/**
- * @swagger
- * /missions/{id}:
- *   get:
- *     tags:
- *       - Missions
- *     summary: Restituisce una missione specifica
- *     description: Recupera una singola missione tramite il suo ID.
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID della missione da recuperare
- *     responses:
- *       200:
- *         description: Missione recuperata con successo!
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Mission'
- *       404:
- *         description: Missione non trovata.
- *       500:
- *         description: Errore interno del server.
- */
-missionsRouter.get('/:id', missionController.getSingleMissionController);
 
 /**
  * @swagger
@@ -116,6 +87,38 @@ missionsRouter.get('/:id', missionController.getSingleMissionController);
  *         description: Errore interno del server.
  */
 missionsRouter.post('/', checkAuth, missionController.createMissionController);
+
+// Rotte parametriche
+missionsRouter.all('/:id', missionsIdMethod);
+
+/**
+ * @swagger
+ * /missions/{id}:
+ *   get:
+ *     tags:
+ *       - Missions
+ *     summary: Restituisce una missione specifica
+ *     description: Recupera una singola missione tramite il suo ID.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione da recuperare
+ *     responses:
+ *       200:
+ *         description: Missione recuperata con successo!
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Mission'
+ *       404:
+ *         description: Missione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ */
+missionsRouter.get('/:id', missionController.getSingleMissionController);
 
 /**
  * @swagger
