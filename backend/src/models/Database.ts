@@ -2,6 +2,7 @@ import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
 import { UserMissions } from "./UserMissions.ts";
+import { Appeal } from "./Appeal.ts";
 
 try {
   process.loadEnvFile();
@@ -24,6 +25,7 @@ export const database = new Sequelize(connectionUri, {
 User.createModel(database);
 Mission.createModel(database);
 UserMissions.createModel(database);
+Appeal.createModel(database);
 
 User.hasMany(Mission, {
   foreignKey: {
@@ -59,7 +61,27 @@ Mission.belongsToMany(User, {
   as: "participants",
 });
 
-export { User, Mission, UserMissions };
+User.hasOne(Appeal, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "appeal",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Appeal.belongsTo(User, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "user",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+export { User, Mission, UserMissions, Appeal };
 
 export async function initDatabase(): Promise<void> {
   try {
