@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import checkAuth from '../middlewares/userAuth.ts';
-import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
-import * as missionController from '../controllers/missionsController.ts';
+import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
+import * as missionController from '../controllers/missionController.ts';
 
-const missionsRouter: Router = Router();
+const missionRouter: Router = Router();
 
 /**
  * @swagger
@@ -24,7 +24,7 @@ const missionsRouter: Router = Router();
  */
 
 // Rotte statiche
-missionsRouter.all('/', missionsMethod);
+missionRouter.all('/', missionMethod);
 
 /**
  * @swagger
@@ -46,7 +46,7 @@ missionsRouter.all('/', missionsMethod);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.get('/', missionController.getAllMissionsController);
+missionRouter.get('/', missionController.getAllMissionsController);
 
 /**
  * @swagger
@@ -86,10 +86,10 @@ missionsRouter.get('/', missionController.getAllMissionsController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.post('/', checkAuth, missionController.createMissionController);
+missionRouter.post('/', checkAuth, missionController.createMissionController);
 
 // Rotte parametriche
-missionsRouter.all('/:id', missionsIdMethod);
+missionRouter.all('/:id', missionIdMethod);
 
 /**
  * @swagger
@@ -118,7 +118,7 @@ missionsRouter.all('/:id', missionsIdMethod);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.get('/:id', missionController.getSingleMissionController);
+missionRouter.get('/:id', missionController.getSingleMissionController);
 
 /**
  * @swagger
@@ -164,7 +164,7 @@ missionsRouter.get('/:id', missionController.getSingleMissionController);
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.patch('/:id', checkAuth, missionController.patchMissionController);
+missionRouter.patch('/:id', checkAuth, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -191,7 +191,7 @@ missionsRouter.patch('/:id', checkAuth, missionController.patchMissionController
  *       500:
  *         description: Errore interno del server.
  */
-missionsRouter.delete('/:id', checkAuth, missionController.deleteMissionController);
+missionRouter.delete('/:id', checkAuth, missionController.deleteMissionController);
 
 /**
  * @swagger
@@ -212,4 +212,4 @@ missionsRouter.delete('/:id', checkAuth, missionController.deleteMissionControll
  *         description: Metodo non consentito.
  */
 
-export default missionsRouter;
+export default missionRouter;
