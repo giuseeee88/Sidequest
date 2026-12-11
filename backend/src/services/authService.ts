@@ -1,6 +1,7 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { User } from "../models/Database.ts";
 
+
 export const authService = {
   async checkCredentials(email: string, password: string): Promise<boolean> {
     const found = await User.findOne({
@@ -12,19 +13,19 @@ export const authService = {
     return found !== null;
   },
 
-  issueToken(email: string): string {
+  issueToken(id: number): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
-    const token = jwt.sign({ email }, secret, { expiresIn: "24h" });
+    const token = jwt.sign({ id }, secret, { expiresIn: "24h" });
     return token;
   },
 
-  async login(email: string, password: string): Promise<string | null> {
+  async login(id: number, email: string, password: string): Promise<string | null> {
     const isValid = await this.checkCredentials(email, password);
     if (!isValid)
         return null;
     
     
-    return this.issueToken(email);
+    return this.issueToken(id);
   },
   
   async signUp(newUser: {
@@ -65,5 +66,11 @@ export const authService = {
     catch (error) {
       throw new Error("Token non valido o scaduto.");
     }
+  },
+  async getUserIdByEmail(email: string): Promise<number | null> {
+    const user = await User.findOne({ where: { email } });
+    if (!user) 
+      return null;
+    return user.id;
   }
 }

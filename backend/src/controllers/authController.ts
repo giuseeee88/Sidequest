@@ -15,8 +15,13 @@ export const authController = {
       res.status(400).json({ error: "Email e password sono obbligatorie." });
       return;
     }
-
-    const token = await authService.login(email, password);
+    const id = await authService.getUserIdByEmail(email);
+    
+    if (id === null) {
+      res.status(401).json({ error: "Credenziali non valide." });
+      return;
+    }
+    const token = await authService.login(id, email, password);
 
     if (!token) {
       res.status(401).json({ error: "Credenziali non valide." });
