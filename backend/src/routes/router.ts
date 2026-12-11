@@ -6,8 +6,8 @@ import appealRouter from './appeal.ts';
 const router: Router = Router();
 
 router.use('/auth', routerAuthentication);
-router.use('/mission', missionRouter);
-router.use('/appeal', appealRouter);
+router.use('/missions', missionRouter);
+router.use('/appeals', appealRouter);
 
 router.get('/', (req: Request, res: Response) => {
   res.status(200).json({ message: 'sono il router principale!!!' });

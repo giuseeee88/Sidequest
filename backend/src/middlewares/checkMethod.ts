@@ -18,7 +18,7 @@ export function missionIdMethod(req: Request, res: Response, next: Function) {
 }
 
 export function authLoginMethod(req: Request, res: Response, next: Function) {
-    if(req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
+    if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
         res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
@@ -55,7 +55,7 @@ export function authMethod(req: Request, res: Response, next: Function) {
 }
 
 export function authIdMethod(req: Request, res: Response, next: Function) {
-    if(req.method === "GET" || req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "PATCH" || req.method === "DELETE")
+    if(req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
         res.status(405).json({ message: `Metodo ${req.method} non consentito.` });

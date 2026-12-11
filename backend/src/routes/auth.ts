@@ -8,6 +8,11 @@ const routerAuthentication: Router = Router();
 /**
  * @swagger
  * components:
+ *   securitySchemes:
+ *     cookieAuth:
+ *       type: apiKey
+ *       in: cookie
+ *       name: access_token
  *   schemas:
  *     AuthCredentials:
  *       type: object
@@ -18,11 +23,11 @@ const routerAuthentication: Router = Router();
  *         email:
  *           type: string
  *           format: email
- *           example: mario@esempio.it
+ *           example: mario.rossi@sidequest.it
  *         password:
  *           type: string
  *           format: password
- *           example: segreta123
+ *           example: Password123!
  *     SignUpRequest:
  *       type: object
  *       required:
@@ -67,7 +72,6 @@ const routerAuthentication: Router = Router();
  *           type: string
  */
 
-routerAuthentication.all('/', checkMethod.authMethod);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
@@ -79,7 +83,7 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *     tags:
  *       - Auth
  *     summary: Effettua il login
- *     description: Verifica le credenziali (email e password) e imposta un cookie HttpOnly contenente il token JWT valido per 24 ore.
+ *     description: Verifica le credenziali (email e password) e imposta il cookie HttpOnly `access_token` contenente il JWT valido per 24 ore.
  *     requestBody:
  *       required: true
  *       content:
@@ -91,7 +95,7 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *         description: Login effettuato con successo.
  *         headers:
  *           Set-Cookie:
- *             description: Cookie HttpOnly `token` contenente il JWT di autenticazione.
+ *             description: Cookie HttpOnly `access_token` contenente il JWT di autenticazione.
  *             schema:
  *               type: string
  *         content:
@@ -116,8 +120,22 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               error: Credenziali non valide.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
  *       500:
  *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
 routerAuthentication.post('/login', routerLimiterAuth, authController.login);
 
@@ -128,7 +146,7 @@ routerAuthentication.post('/login', routerLimiterAuth, authController.login);
  *     tags:
  *       - Auth
  *     summary: Registra un nuovo utente
- *     description: Crea un nuovo account utente nel database usando email, password e opzionalmente isAdmin (default false).
+ *     description: Crea un nuovo account utente nel database usando email, nickname e password (più eventuali campi opzionali).
  *     requestBody:
  *       required: true
  *       content:
@@ -145,43 +163,48 @@ routerAuthentication.post('/login', routerLimiterAuth, authController.login);
  *             example:
  *               message: Utente registrato con successo.
  *       400:
- *         description: Email già utilizzata.
+ *         description: Dati mancanti/non validi oppure email o nickname già utilizzati.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: Email già utilizzata.
+ *               error: Email o nickname già utilizzati.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
  *       500:
  *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
 routerAuthentication.post('/sign-up', routerLimiterAuth, authController.signUp);
 
-routerAuthentication.all('/:id', checkMethod.authIdMethod);
-
-
-
 /**
  * @swagger
- * /auth/{id}:
+ * /auth/logout:
  *   post:
  *     tags:
  *       - Auth
  *     summary: Effettua il logout
- *     description: Cancella il cookie HttpOnly `token` effettuando il logout dell'utente.
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID dell'utente
+ *     description: Cancella il cookie HttpOnly `access_token` terminando la sessione autenticata dell'utente.
+ *     security:
+ *       - cookieAuth: []
  *     responses:
  *       200:
  *         description: Logout effettuato con successo.
  *         headers:
  *           Set-Cookie:
- *             description: Rimozione del JWT token salvato nel cookie durante la login.
+ *             description: Rimozione del cookie HttpOnly `access_token`.
  *             schema:
  *               type: string
  *         content:
@@ -190,8 +213,34 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Logout effettuato con successo.
+ *       401:
+ *         description: Token mancante, non valido o scaduto.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
-routerAuthentication.post('/:id', checkAuth, routerLimiterAuth, authController.logout);
+routerAuthentication.post('/logout', checkAuth, routerLimiterAuth, authController.logout);
+
+routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
 /**
  * @swagger
@@ -200,7 +249,9 @@ routerAuthentication.post('/:id', checkAuth, routerLimiterAuth, authController.l
  *     tags:
  *       - Auth
  *     summary: Elimina un account utente
- *     description: Verifica le credenziali (email e password) nel body JSON e, se valide, elimina l'account corrispondente.
+ *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON ed elimina l'account corrispondente.
+ *     security:
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -224,7 +275,7 @@ routerAuthentication.post('/:id', checkAuth, routerLimiterAuth, authController.l
  *             example:
  *               message: Utente eliminato con successo.
  *       401:
- *         description: Credenziali non valide.
+ *         description: Token mancante/non valido oppure credenziali errate.
  *         content:
  *           application/json:
  *             schema:
@@ -239,8 +290,22 @@ routerAuthentication.post('/:id', checkAuth, routerLimiterAuth, authController.l
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               error: Utente non trovato.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
  *       500:
  *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
 routerAuthentication.delete('/:id', checkAuth, routerLimiterAuth, authController.deleteAccount);
 
