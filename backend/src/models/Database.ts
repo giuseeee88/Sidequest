@@ -61,12 +61,12 @@ Mission.belongsToMany(User, {
   as: "participants",
 });
 
-User.hasOne(Appeal, {
+User.hasMany(Appeal, {
   foreignKey: {
     name: "FkUserId",
     allowNull: false,
   },
-  as: "appeal",
+  as: "appeals",
   onDelete: "CASCADE",
   onUpdate: "CASCADE",
 });
@@ -77,6 +77,26 @@ Appeal.belongsTo(User, {
     allowNull: false,
   },
   as: "user",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Mission.hasMany(Appeal, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "appeals",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Appeal.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "mission",
   onDelete: "CASCADE",
   onUpdate: "CASCADE",
 });

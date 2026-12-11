@@ -9,11 +9,48 @@ export const userAuth = {
             return;
         }
         try {
-            authService.checkToken(token);
+            const payload = authService.checkToken(token);
+            if (!payload || typeof payload === "string" || typeof payload.id !== "number") {
+                res.status(401).json({ message: "Token non valido." });
+                return;
+            }
+            res.locals.userId = payload.id;
         } catch (error) {
             res.status(401).json({ message: "Token non valido o scaduto." });
             return;
         }
         next();
+    },
+
+    checkIsAdmin: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const isAdmin = await authService.checkIsAdmin(userId);
+        if (!isAdmin) {
+            res.status(403).json({ message: "L'utente non è un admin." });
+            return;
+        }
+
+        next();
+    },
+
+    checkIsNotAdmin: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const isAdmin = await authService.checkIsAdmin(userId);
+        if (isAdmin) {
+            res.status(403).json({ message: "L'utente è un admin." });
+            return;
+        }
+
+        next();
     }
-}
+};

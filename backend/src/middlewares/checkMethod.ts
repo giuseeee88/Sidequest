@@ -69,7 +69,7 @@ export function authIdMethod(req: Request, res: Response, next: Function) {
 }
 
 export function appealMethod(req: Request, res: Response, next: Function) {
-    if(req.method === "GET" || req.method === "POST" || req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
+    if(req.method === "GET" || req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
         res.status(405).json({ message: `Metodo ${req.method} non consentito.` });

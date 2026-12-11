@@ -78,8 +78,7 @@ export const authController = {
     const user = await authService.deleteAccount(email);
     if (!user) {
       res.status(404).json({ error: "Utente non trovato." });
-      return;
-      
+      return; 
     }
     res.status(200).json({ message: "Utente eliminato con successo." });
   },

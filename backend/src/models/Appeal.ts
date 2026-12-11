@@ -8,12 +8,14 @@ import {
   type InferCreationAttributes,
 } from "sequelize";
 import type { User } from "./User.ts";
+import type { Mission } from "./Mission.ts";
 
 export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttributes<Appeal>> {
   declare id: CreationOptional<number>;
   declare description: string;
   declare isApproved: CreationOptional<boolean>;
   declare FkUserId: ForeignKey<User["id"]>;
+  declare FkMissionId: CreationOptional<ForeignKey<Mission["id"]> | null>;
 
   static createModel(database: Sequelize) {
     return Appeal.init(
@@ -35,9 +37,21 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
         FkUserId: {
           type: DataTypes.INTEGER,
           allowNull: false,
-          unique: true,
+          unique: "unique_user_mission_appeal",
           references: {
             model: "Users",
+            key: "id",
+          },
+          onDelete: "CASCADE",
+          onUpdate: "CASCADE",
+        },
+        FkMissionId: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: null,
+          unique: "unique_user_mission_appeal",
+          references: {
+            model: "Missions",
             key: "id",
           },
           onDelete: "CASCADE",

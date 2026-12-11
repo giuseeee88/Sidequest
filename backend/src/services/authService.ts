@@ -1,4 +1,4 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import { User } from "../models/Database.ts";
 
 
@@ -23,8 +23,6 @@ export const authService = {
     const isValid = await this.checkCredentials(email, password);
     if (!isValid)
         return null;
-    
-    
     return this.issueToken(id);
   },
   
@@ -72,5 +70,10 @@ export const authService = {
     if (!user) 
       return null;
     return user.id;
+  },
+
+  async checkIsAdmin(id: number): Promise<boolean> {
+    const user = await User.findByPk(id);
+    return Boolean(user?.isAdmin);
   }
 }

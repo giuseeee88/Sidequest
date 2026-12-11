@@ -11,6 +11,11 @@ const missionRouter: Router = Router();
  *   schemas:
  *     Mission:
  *       type: object
+ *       required:
+ *         - id
+ *         - name
+ *         - description
+ *         - FkUserId
  *       properties:
  *         id:
  *           type: integer

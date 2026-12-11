@@ -15,6 +15,44 @@ const routerAuthentication: Router = Router();
  *       in: cookie
  *       name: access_token
  *   schemas:
+ *     User:
+ *       type: object
+ *       required:
+ *         - id
+ *         - email
+ *         - nickname
+ *         - password
+ *         - isAdmin
+ *         - isActive
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
+ *         password:
+ *           type: string
+ *           format: password
+ *           example: Password123!
+ *         isAdmin:
+ *           type: boolean
+ *           default: false
+ *           example: false
+ *         isActive:
+ *           type: boolean
+ *           default: true
+ *           example: true
+ *         dataSuspended:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           default: null
+ *           example: null
  *     AuthCredentials:
  *       type: object
  *       required:
@@ -63,11 +101,15 @@ const routerAuthentication: Router = Router();
  *           example: null
  *     MessageResponse:
  *       type: object
+ *       required:
+ *         - message
  *       properties:
  *         message:
  *           type: string
  *     ErrorResponse:
  *       type: object
+ *       required:
+ *         - error
  *       properties:
  *         error:
  *           type: string
