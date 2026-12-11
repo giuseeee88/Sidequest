@@ -17,6 +17,11 @@ export function missionIdMethod(req: Request, res: Response, next: Function) {
     }
 }
 
+export function authAllMethod(req: Request, res: Response, next: Function) {
+    res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+}
+    
+
 export function authLoginMethod(req: Request, res: Response, next: Function) {
     if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();

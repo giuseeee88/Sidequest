@@ -1,7 +1,6 @@
 import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
 
-  
 export async function createMissionController(req: Request, res: Response): Promise<void> {
     const { name, description, FkUserId } = req.body ?? {};
     if (!name || !description || typeof FkUserId !== 'number') {

@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { authController } from '../controllers/authController.ts';
 import * as checkMethod from '../middlewares/checkMethod.ts';
-import { checkAuth } from '../middlewares/userAuth.ts';
-import {routerLimiterAuth} from "../middlewares/rateLimiterAuth.ts";
+import { userAuth } from '../middlewares/userAuth.ts';
+import { authRateLimiter } from "../middlewares/rateLimiterAuth.ts";
+
 const routerAuthentication: Router = Router();
 
 /**
@@ -72,6 +73,7 @@ const routerAuthentication: Router = Router();
  *           type: string
  */
 
+routerAuthentication.all('/', checkMethod.authAllMethod);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
@@ -137,7 +139,7 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/login', routerLimiterAuth, authController.login);
+routerAuthentication.post('/login', authRateLimiter, authController.login);
 
 /**
  * @swagger
@@ -187,7 +189,7 @@ routerAuthentication.post('/login', routerLimiterAuth, authController.login);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/sign-up', routerLimiterAuth, authController.signUp);
+routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
 
 /**
  * @swagger
@@ -238,7 +240,7 @@ routerAuthentication.post('/sign-up', routerLimiterAuth, authController.signUp);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/logout', checkAuth, routerLimiterAuth, authController.logout);
+routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
 
 routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
@@ -307,6 +309,6 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', checkAuth, routerLimiterAuth, authController.deleteAccount);
+routerAuthentication.delete('/:id', userAuth.checkAuth, authRateLimiter, authController.deleteAccount);
 
 export default routerAuthentication;

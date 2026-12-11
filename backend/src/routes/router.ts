@@ -6,7 +6,7 @@ import appealRouter from './appeal.ts';
 const router: Router = Router();
 
 router.use('/auth', routerAuthentication);
-router.use('/missions', missionRouter);
+router.use('/mission', missionRouter);
 router.use('/appeals', appealRouter);
 
 router.get('/', (req: Request, res: Response) => {

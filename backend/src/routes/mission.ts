@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import checkAuth from '../middlewares/userAuth.ts';
+import { userAuth } from '../middlewares/userAuth.ts';
 import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
 import * as missionController from '../controllers/missionController.ts';
 
@@ -130,7 +130,7 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.post('/', checkAuth, missionController.createMissionController);
+missionRouter.post('/', userAuth.checkAuth, missionController.createMissionController);
 
 // Rotte parametriche
 missionRouter.all('/:id', missionIdMethod);
@@ -239,7 +239,7 @@ missionRouter.get('/:id', missionController.getSingleMissionController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.patch('/:id', checkAuth, missionController.patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -292,6 +292,6 @@ missionRouter.patch('/:id', checkAuth, missionController.patchMissionController)
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.delete('/:id', checkAuth, missionController.deleteMissionController);
+missionRouter.delete('/:id', userAuth.checkAuth, missionController.deleteMissionController);
 
 export default missionRouter;
