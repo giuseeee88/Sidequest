@@ -299,4 +299,5 @@ missionRouter.patch('/:id', userAuth.checkAuth, missionController.patchMissionCo
  */
 missionRouter.delete('/:id', userAuth.checkAuth, missionController.deleteMissionController);
 
+
 export default missionRouter;

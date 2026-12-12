@@ -3,7 +3,7 @@ import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
 import { UserMissions } from "./UserMissions.ts";
 import { Appeal } from "./Appeal.ts";
-
+import Participation from "./Participation.ts";
 try {
   process.loadEnvFile();
 } catch (err) {
@@ -26,6 +26,7 @@ User.createModel(database);
 Mission.createModel(database);
 UserMissions.createModel(database);
 Appeal.createModel(database);
+Participation.createModel(database);
 
 User.hasMany(Mission, {
   foreignKey: {
@@ -101,12 +102,12 @@ Appeal.belongsTo(Mission, {
   onUpdate: "CASCADE",
 });
 
-export { User, Mission, UserMissions, Appeal };
+export { User, Mission, UserMissions, Appeal, Participation };
 
 export async function initDatabase(): Promise<void> {
   try {
     await database.authenticate();
-    await database.sync();
+    await database.sync({alter: true});
     console.log("Database sincronizzato correttamente.");
   } catch (err) {
     console.error("Errore durante la sincronizzazione del database:", err);
