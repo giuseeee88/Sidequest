@@ -15,11 +15,12 @@ export const userAuth = {
                 return;
             }
             res.locals.userId = payload.id;
+            next();
+
         } catch (error) {
             res.status(401).json({ message: "Token non valido o scaduto." });
             return;
         }
-        next();
     },
 
     checkIsAdmin: async (req: Request, res: Response, next: NextFunction) => {

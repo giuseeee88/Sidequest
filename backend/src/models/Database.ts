@@ -107,7 +107,7 @@ export { User, Mission, UserMissions, Appeal, Participation };
 export async function initDatabase(): Promise<void> {
   try {
     await database.authenticate();
-    await database.sync({alter: true});
+    await database.sync();
     console.log("Database sincronizzato correttamente.");
   } catch (err) {
     console.error("Errore durante la sincronizzazione del database:", err);

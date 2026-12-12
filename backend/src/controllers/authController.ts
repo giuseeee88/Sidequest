@@ -4,7 +4,7 @@ import { authService } from "../services/authService.ts";
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "strict" as const,
+  sameSite: "lax" as const,
 };
 
 export const authController = {
@@ -68,23 +68,43 @@ export const authController = {
     res.status(201).json({ message: "Utente registrato con successo." });
   },
 
-  async deleteAccount(req: Request, res: Response): Promise<void> {
-    const { email, password } = req.body ?? {};
-    const isValid = await authService.checkCredentials(email, password);
-    if (!isValid) {
-      res.status(401).json({ error: "Credenziali non valide." });
-      return;
-    }
-    const user = await authService.deleteAccount(email);
-    if (!user) {
-      res.status(404).json({ error: "Utente non trovato." });
-      return; 
-    }
-    res.status(200).json({ message: "Utente eliminato con successo." });
-  },
+  async deleteAccount(req: Request<{ id: string }>, res: Response): Promise<void> {
+  const targetId = Number(req.params.id);
+  const authenticatedUserId = res.locals.userId as number | undefined;
+
+  if (authenticatedUserId !== targetId) {
+    res.status(403).json({ error: "Non sei autorizzato a eliminare questo account." });
+    return;
+  }
+
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+    res.status(400).json({ error: "Email e password sono obbligatorie." });
+    return;
+  }
+
+  const isValid = await authService.checkCredentialsById(targetId, email, password);
+  if (!isValid) {
+    res.status(401).json({ error: "Credenziali non valide." });
+    return;
+  }
+
+  const deleted = await authService.deleteAccount(targetId);
+  if (!deleted) {
+    res.status(404).json({ error: "Utente non trovato." });
+    return;
+  }
+
+  res.clearCookie("access_token", cookieOptions);
+  res.status(200).json({ message: "Utente eliminato con successo." });
+},
 
   async logout(req: Request, res: Response): Promise<void> {
     res.clearCookie("access_token", cookieOptions);
     res.status(200).json({ message: 'Logout effettuato con successo.' });  
-  }
+  },
+ async getAllUsers(_req: Request, res: Response): Promise<void> {
+  const users = await authService.getAllUsers();
+  res.status(200).json(users);
+} 
 };

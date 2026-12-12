@@ -12,6 +12,17 @@ export const authService = {
     });
     return found !== null;
   },
+  
+  async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
+  const found = await User.findOne({
+    where: {
+      id,
+      email,
+      password: User.hashPassword(password),
+    },
+  });
+  return found !== null;
+},
 
   issueToken(id: number): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
@@ -50,12 +61,12 @@ export const authService = {
     });
   },
   
-  async deleteAccount(email: string): Promise<User | null> {
-    const user = await User.findOne({ where: { email } });
-    if (!user) return null;
+  async deleteAccount(id: number): Promise<boolean> {
+    const user = await User.findByPk(id);
+    if (!user) return false;
     await user.destroy();
-    return user;
-  },
+    return true;
+},
   checkToken(token: string): string | JwtPayload | null {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
     try{
@@ -75,5 +86,11 @@ export const authService = {
   async checkIsAdmin(id: number): Promise<boolean> {
     const user = await User.findByPk(id);
     return Boolean(user?.isAdmin);
-  }
+  },
+  async getAllUsers(): Promise<User[]> {
+  return User.findAll({
+    attributes: { exclude: ["password"] },
+  });
+}
+
 }

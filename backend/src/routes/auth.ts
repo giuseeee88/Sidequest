@@ -116,6 +116,7 @@ const routerAuthentication: Router = Router();
  */
 
 routerAuthentication.all('/', checkMethod.authAllMethod);
+routerAuthentication.get('/users', authController.getAllUsers);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
@@ -352,5 +353,6 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *               error: Errore interno del server.
  */
 routerAuthentication.delete('/:id', userAuth.checkAuth, authRateLimiter, authController.deleteAccount);
+
 
 export default routerAuthentication;

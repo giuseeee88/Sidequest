@@ -4,6 +4,7 @@ import swaggerUI from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import router from './routes/router.ts';
 import morgan from 'morgan';
+import cors from 'cors';
 import { errorHandler } from './middlewares/errorHandler.ts';
 import { rateLimit } from 'express-rate-limit'
 
@@ -14,9 +15,10 @@ const rateLimiter = rateLimit({
 });
 
 const app = express();
+app.use(morgan('dev'));
+app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
-app.use(morgan('dev'));
 app.use(rateLimiter);
 
 if (process.env.NODE_ENV === 'development') {
