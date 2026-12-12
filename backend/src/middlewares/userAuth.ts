@@ -3,6 +3,7 @@ import { authService } from "../services/authService.ts";
 
 export const userAuth = {
     checkAuth: (req: Request, res: Response, next: NextFunction) => {
+        console.log("checkAuth middleware called");
         const token = req.cookies?.access_token;
         if (!token) {
             res.status(401).json({ message: "Token mancante." });

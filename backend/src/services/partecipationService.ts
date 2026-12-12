@@ -1,1 +1,0 @@
-import {Participation} from "../models/Database.ts";

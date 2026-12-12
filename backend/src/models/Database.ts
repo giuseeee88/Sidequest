@@ -1,7 +1,6 @@
 import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
-import { UserMissions } from "./UserMissions.ts";
 import { Appeal } from "./Appeal.ts";
 import Participation from "./Participation.ts";
 try {
@@ -24,7 +23,6 @@ export const database = new Sequelize(connectionUri, {
 
 User.createModel(database);
 Mission.createModel(database);
-UserMissions.createModel(database);
 Appeal.createModel(database);
 Participation.createModel(database);
 
@@ -49,14 +47,14 @@ Mission.belongsTo(User, {
 });
 
 User.belongsToMany(Mission, {
-  through: UserMissions,
+  through: Participation,
   foreignKey: "FkUserId",
   otherKey: "FkMissionId",
   as: "participatedMissions",
 });
 
 Mission.belongsToMany(User, {
-  through: UserMissions,
+  through: Participation,
   foreignKey: "FkMissionId",
   otherKey: "FkUserId",
   as: "participants",
@@ -102,7 +100,7 @@ Appeal.belongsTo(Mission, {
   onUpdate: "CASCADE",
 });
 
-export { User, Mission, UserMissions, Appeal, Participation };
+export { User, Mission, Appeal, Participation };
 
 export async function initDatabase(): Promise<void> {
   try {

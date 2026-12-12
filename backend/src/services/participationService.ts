@@ -1,0 +1,48 @@
+import {Participation} from "../models/Database.ts";
+const participationService = {
+    getAllSelfParticipations: async (userId: number) : Promise<Participation[]> => {
+        try {
+            const participations = await Participation.findAll({
+                where: { FkUserId: userId },
+            });
+            return participations;
+        } catch (error) {
+            console.error("Errore durante il recupero delle partecipazioni:", error);
+            throw new Error("Errore durante il recupero delle partecipazioni.");
+        }
+    },
+    participateInMission: async (userId: number, missionId: number) : Promise<Participation> => {
+        
+        try {
+            const participation = await Participation.create({
+                FkUserId: userId,
+                FkMissionId: missionId,
+            });
+            return participation;
+        } catch (error) {
+            console.error("Errore durante la partecipazione alla missione:", error);
+            throw new Error("Errore durante la partecipazione alla missione.");
+        }
+    },
+    deleteParticipation: async (userId: number, missionId: number) : Promise<boolean> => {
+        try {
+            const participation = await Participation.findOne({
+                where: {
+                    FkUserId: userId,
+                    FkMissionId: missionId,
+                },
+            });
+            if (!participation) {
+                return false;
+            }
+            await participation.destroy();
+                return true;
+        } catch (error) {
+            console.error("Errore durante l'eliminazione della partecipazione:", error);
+            throw new Error("Errore durante l'eliminazione della partecipazione.");
+        }
+    },
+}
+
+
+export default participationService; 
