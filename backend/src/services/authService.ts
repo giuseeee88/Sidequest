@@ -91,6 +91,15 @@ export const authService = {
   return User.findAll({
     attributes: { exclude: ["password"] },
   });
-}
+},
+  async checkIsBanned(id: number): Promise<Date | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    if (user.dataSuspended!=null && new Date(user.dataSuspended) > new Date()) {
+      let suspensionDate = new Date(user.dataSuspended);
+      return suspensionDate;
+    }
+    return null;
+  }
 
 }

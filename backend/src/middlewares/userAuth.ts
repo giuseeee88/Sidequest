@@ -23,7 +23,19 @@ export const userAuth = {
             return;
         }
     },
-
+    checkNotBanned: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+        const isBanned = await authService.checkIsBanned(userId);
+        if (isBanned) {
+            res.status(403).json({ message: "Mi dispiace, L'account è temporaneamente bloccato fino al " + isBanned.toLocaleDateString() + "." });
+            return;
+        }
+        next();
+    },
     checkIsAdmin: async (req: Request, res: Response, next: NextFunction) => {
         const userId = res.locals.userId as number | undefined;
         if (typeof userId !== "number") {

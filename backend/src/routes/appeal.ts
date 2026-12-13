@@ -77,7 +77,12 @@ appealRouter.all('/', appealMethod);
  *             example:
  *               error: Errore interno del server
  */
-appealRouter.get('/', appealController.getAllAppeals);
+
+
+
+appealRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealController.getAllOwnedAppeals);
+appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, appealController.getAllAppeals);
+
 
 /**
  * @swagger
@@ -144,5 +149,9 @@ appealRouter.get('/', appealController.getAllAppeals);
  *               error: Errore interno del server
  */
 appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealController.createAppeal);
+
+
+
+appealRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, appealController.updateAppealStatus);
 
 export default appealRouter;

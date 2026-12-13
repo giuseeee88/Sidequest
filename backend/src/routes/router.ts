@@ -10,8 +10,8 @@ router.use('/auth', routerAuthentication);
 router.use('/missions', missionRouter);
 router.use('/participations', participationRouter);
 router.use('/appeals', appealRouter);
-router.get('/', (req: Request, res: Response) => {
-  res.status(200).json({ message: 'sono il router principale!!!' });
+router.use('/', (req: Request, res: Response) => {
+  res.status(404).json({ message: 'Non esiste alcuna risorsa per l\'URL richiesto' });
 });
 
 export default router;

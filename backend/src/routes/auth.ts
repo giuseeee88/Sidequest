@@ -352,7 +352,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, authRateLimiter, authController.deleteAccount);
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
 
 
 export default routerAuthentication;

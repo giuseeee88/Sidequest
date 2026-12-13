@@ -2,6 +2,7 @@ import {
   DataTypes,
   Model,
   Sequelize,
+  Op,
   type CreationOptional,
   type ForeignKey,
   type InferAttributes,
@@ -13,7 +14,7 @@ import type { Mission } from "./Mission.ts";
 export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttributes<Appeal>> {
   declare id: CreationOptional<number>;
   declare description: string;
-  declare isApproved: CreationOptional<boolean>;
+  declare status: CreationOptional<"pending" | "approved" | "rejected">;
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: CreationOptional<ForeignKey<Mission["id"]> | null>;
 
@@ -29,15 +30,14 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
           type: DataTypes.TEXT,
           allowNull: false,
         },
-        isApproved: {
-          type: DataTypes.BOOLEAN,
+        status: {
+          type: DataTypes.ENUM("pending", "approved", "rejected"),
           allowNull: false,
-          defaultValue: false,
+          defaultValue: "pending",
         },
         FkUserId: {
           type: DataTypes.INTEGER,
           allowNull: false,
-          unique: "unique_user_mission_appeal",
           references: {
             model: "Users",
             key: "id",
@@ -49,7 +49,6 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
           type: DataTypes.INTEGER,
           allowNull: true,
           defaultValue: null,
-          unique: "unique_user_mission_appeal",
           references: {
             model: "Missions",
             key: "id",
@@ -58,10 +57,32 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
           onUpdate: "CASCADE",
         },
       },
-      {
-        sequelize: database,
-        modelName: "Appeal",
-      }
+         {
+     sequelize: database,
+     modelName: "Appeal",
+     indexes: [
+       {
+         name: "unique_user_mission_appeal",
+         unique: true,
+         fields: ["FkUserId", "FkMissionId"],
+         where: {
+           FkMissionId: {
+             [Op.ne]: null,
+           },
+         },
+       },
+       {
+         name: "unique_user_ban_appeal",
+         unique: true,
+         fields: ["FkUserId"],
+         where: {
+           FkMissionId: {
+             [Op.is]: null,
+           },
+         },
+       },
+     ],
+   }
     );
   }
 }
