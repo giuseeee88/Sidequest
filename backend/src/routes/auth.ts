@@ -319,6 +319,14 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Utente eliminato con successo.
+ *       400:
+ *         description: ID non valido o email e password mancanti.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Email e password sono obbligatorie.
  *       401:
  *         description: Token mancante/non valido oppure credenziali errate.
  *         content:
@@ -327,6 +335,14 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               error: Credenziali non valide.
+ *       403:
+ *         description: Accesso negato (tentativo di eliminare l'account di un altro utente).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
@@ -352,7 +368,6 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
-
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
 
 export default routerAuthentication;

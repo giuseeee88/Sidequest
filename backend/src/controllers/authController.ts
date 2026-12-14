@@ -29,9 +29,7 @@ const authController = {
     }
 
     res.cookie("access_token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      ...cookieOptions,
       maxAge: 24 * 60 * 60 * 1000,
     });
     
@@ -69,27 +67,21 @@ const authController = {
   },
 
   async deleteAccount(req: Request<{ id: string }>, res: Response): Promise<void> {
-  const targetId = Number(req.params.id);
-  const authenticatedUserId = res.locals.userId as number | undefined;
+    const targetId = Number(req.params.id);
 
-  if (authenticatedUserId !== targetId) {
-    res.status(403).json({ error: "Non sei autorizzato a eliminare questo account." });
-    return;
-  }
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+      res.status(400).json({ error: "Email e password sono obbligatorie." });
+      return;
+    }
 
-  const { email, password } = req.body ?? {};
-  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
-    res.status(400).json({ error: "Email e password sono obbligatorie." });
-    return;
-  }
+    const isValid = await authService.checkCredentialsById(targetId, email, password);
+    if (!isValid) {
+      res.status(401).json({ error: "Credenziali non valide." });
+      return;
+    }
 
-  const isValid = await authService.checkCredentialsById(targetId, email, password);
-  if (!isValid) {
-    res.status(401).json({ error: "Credenziali non valide." });
-    return;
-  }
-
-  const deleted = await authService.deleteAccount(targetId);
+    const deleted = await authService.deleteAccount(targetId);
     if (!deleted) {
       res.status(404).json({ error: "Utente non trovato." });
       return;
