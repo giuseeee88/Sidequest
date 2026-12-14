@@ -15,6 +15,7 @@ const missionRouter: Router = Router();
  *         - id
  *         - name
  *         - description
+ *         - isVisible
  *         - FkUserId
  *       properties:
  *         id:
@@ -26,6 +27,10 @@ const missionRouter: Router = Router();
  *         description:
  *           type: string
  *           example: Trova il tempio nascosto nella foresta
+ *         isVisible:
+ *           type: boolean
+ *           default: true
+ *           example: true
  *         FkUserId:
  *           type: integer
  *           example: 1
@@ -126,6 +131,14 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (un amministratore non può creare una missione)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       500:
  *         description: Errore interno del server
  *         content:
@@ -181,7 +194,72 @@ missionRouter.all('/:id', missionIdMethod);
  */
 missionRouter.get('/:id', missionController.getSingleMissionController);
 
-missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibilityController);
+/**
+ * @swagger
+ * /missions/{id}/visibility:
+ *   patch:
+ *     tags:
+ *       - Missions
+ *     summary: Inverti la visibilità di una missione
+ *     description: Inverti il campo `isVisible` di una missione esistente tramite il suo ID. Riservato agli amministratori.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione di cui cambiare la visibilità
+ *     responses:
+ *       200:
+ *         description: Visibilità della missione aggiornata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Mission'
+ *       400:
+ *         description: ID della missione non valido.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: ID della missione non valido.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (riservato agli amministratori).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       404:
+ *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibilityController);
 
 /**
  * @swagger
@@ -190,7 +268,7 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, missionCo
  *     tags:
  *       - Missions
  *     summary: Aggiorna parzialmente una missione esistente
- *     description: Aggiorna parzialmente una missione esistente tramite il suo ID (almeno uno tra name e description)
+ *     description: Aggiorna parzialmente una missione esistente tramite il suo ID (almeno uno tra name e description). Non consentito agli amministratori.
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -229,6 +307,14 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, missionCo
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante
+ *       403:
+ *         description: Accesso negato (un amministratore non può modificare nome o descrizione della missione)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       404:
  *         description: Missione non trovata.
  *         content:
