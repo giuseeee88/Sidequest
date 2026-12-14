@@ -132,7 +132,7 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (un amministratore non può creare una missione)
+ *         description: Accesso negato (account bannato/sospeso oppure utente amministratore)
  *         content:
  *           application/json:
  *             schema:
@@ -148,7 +148,7 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.createMissionController);
+missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, missionController.createMissionController);
 
 // Rotte parametriche
 missionRouter.all('/:id', missionIdMethod);
@@ -308,7 +308,7 @@ missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin
  *             example:
  *               message: Token mancante
  *       403:
- *         description: Accesso negato (un amministratore non può modificare nome o descrizione della missione)
+ *         description: Accesso negato (account bannato/sospeso oppure utente amministratore)
  *         content:
  *           application/json:
  *             schema:
@@ -332,7 +332,7 @@ missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -368,6 +368,14 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, missio
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante
+ *       403:
+ *         description: Accesso negato (account bannato o temporaneamente sospeso)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Mi dispiace, l'account è stato bannato permanentemente.
  *       404:
  *         description: Missione non trovata
  *         content:
@@ -385,6 +393,6 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, missio
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.delete('/:id', userAuth.checkAuth, missionController.deleteMissionController);
+missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkNotBanned, missionController.deleteMissionController);
 
 export default missionRouter;

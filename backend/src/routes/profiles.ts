@@ -17,6 +17,7 @@ const profileRouter: Router = Router();
  *         - nickname
  *         - isAdmin
  *         - isActive
+ *         - isBanned
  *       properties:
  *         id:
  *           type: integer
@@ -39,6 +40,10 @@ const profileRouter: Router = Router();
  *           format: date
  *           nullable: true
  *           example: null
+ *         isBanned:
+ *           type: boolean
+ *           default: false
+ *           example: false
  *     UpdateProfileRequest:
  *       type: object
  *       properties:
@@ -53,7 +58,88 @@ const profileRouter: Router = Router();
  *           type: string
  *           format: password
  *           example: NuovaPassword123!
+ *     UpdateSuspensionRequest:
+ *       type: object
+ *       required:
+ *         - userId
+ *         - dataSuspended
+ *       properties:
+ *         userId:
+ *           type: integer
+ *           example: 2
+ *           description: ID dell'utente da sospendere o sbannare.
+ *         dataSuspended:
+ *           type: string
+ *           nullable: true
+ *           example: "2026-12-20"
+ *           description: Data di fine sospensione (YYYY-MM-DD oppure DD-MM-YYYY, successiva a oggi), "ban" per ban permanente (isBanned = true), oppure null per rimuovere sospensione e ban.
  */
+
+/**
+ * @swagger
+ * /profiles/suspension:
+ *   patch:
+ *     tags:
+ *       - Profiles
+ *     summary: Sospende, banna permanentemente o riattiva un utente
+ *     description: Imposta una sospensione temporanea (`YYYY-MM-DD` o `DD-MM-YYYY`), applica un ban permanente (`"ban"` -> `isBanned = true`, `dataSuspended = null`) oppure riattiva l'utente (`null` -> `isBanned = false`, `dataSuspended = null`). Riservato agli amministratori.
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateSuspensionRequest'
+ *     responses:
+ *       200:
+ *         description: Stato di sospensione dell'utente aggiornato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserProfile'
+ *       400:
+ *         description: ID utente non valido o data di sospensione non valida/non futura.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: La data di fine sospensione deve essere successiva a oggi (oppure null per sbannare).
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente non amministratore oppure tentativo di sospendere un amministratore).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Non puoi sospendere un amministratore.
+ *       404:
+ *         description: Utente non trovato.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Utente non trovato.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+profileRouter.patch('/suspension', userAuth.checkAuth, userAuth.checkIsAdmin, profileController.handleBanUser);
 
 profileRouter.all('/:id', profileMethod);
 
@@ -171,7 +257,7 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (tentativo di modificare il profilo di un altro utente).
+ *         description: Accesso negato (utente amministratore oppure tentativo di modificare il profilo di un altro utente).
  *         content:
  *           application/json:
  *             schema:
@@ -203,6 +289,6 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             example:
  *               error: Errore interno del server.
  */
-profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkSelf, profileController.patchUserProfile);
+profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkSelf, profileController.patchUserProfile);
 
 export default profileRouter;

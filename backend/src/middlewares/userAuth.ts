@@ -30,8 +30,12 @@ export const userAuth = {
             return;
         }
         const isBanned = await authService.checkIsBanned(userId);
+        if (isBanned === "permanent") {
+            res.status(403).json({ message: "Mi dispiace, l'account è stato bannato permanentemente." });
+            return;
+        }
         if (isBanned) {
-            res.status(403).json({ message: "Mi dispiace, L'account è temporaneamente bloccato fino al " + isBanned.toLocaleDateString() + "." });
+            res.status(403).json({ message: "Mi dispiace, l'account è temporaneamente bloccato fino al " + isBanned.toLocaleDateString() + "." });
             return;
         }
         next();
