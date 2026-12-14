@@ -1,8 +1,5 @@
 import { Router } from "express";
-import {
-  handleForwardGeocode,
-  handleReverseGeocode,
-} from "../controllers/mapsControllers.ts";
+import { handleForwardGeocode, handleReverseGeocode } from "../controllers/mapsControllers.ts";
 
 const geocodingRouter = Router();
 

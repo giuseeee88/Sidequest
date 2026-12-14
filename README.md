@@ -43,7 +43,7 @@ File `backend/.env`:
 | `DB_CONNECTION_URI` | **Sì** (In assenza di Docker) | — | Seleziona il database con cui parla la web-app |
 | `DIALECT` | No | `postgres` | Dialetto del database usato da Sequelize. |
 | `JWT_SECRET` | Consigliata (dai 32 ai 128 caratteri) | `dev-secret` | Chiave segreta per firmare i token JWT. |
-
+| `NOMINATIM_USER_AGENT` | Si | — | User agent necessario per poter utilizzare OpenStreetMap |
 
 
 ## Principali funzionalità
