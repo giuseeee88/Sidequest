@@ -135,7 +135,7 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.post('/', userAuth.checkAuth, missionController.createMissionController);
+missionRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.createMissionController);
 
 // Rotte parametriche
 missionRouter.all('/:id', missionIdMethod);
@@ -180,6 +180,8 @@ missionRouter.all('/:id', missionIdMethod);
  *               error: Errore interno del server
  */
 missionRouter.get('/:id', missionController.getSingleMissionController);
+
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibilityController);
 
 /**
  * @swagger
@@ -244,7 +246,7 @@ missionRouter.get('/:id', missionController.getSingleMissionController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.patch('/:id', userAuth.checkAuth, missionController.patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -298,8 +300,5 @@ missionRouter.patch('/:id', userAuth.checkAuth, missionController.patchMissionCo
  *               error: Errore interno del server
  */
 missionRouter.delete('/:id', userAuth.checkAuth, missionController.deleteMissionController);
-
-
-
 
 export default missionRouter;

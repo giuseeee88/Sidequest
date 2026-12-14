@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import routerAuthentication from './auth.ts';
-import missionRouter from './mission.ts';
+import missionRouter from './missions.ts';
 import appealRouter from './appeal.ts';
 import participationRouter from './participation.ts';
 import profileRouter from './profiles.ts';

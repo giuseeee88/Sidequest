@@ -1,5 +1,6 @@
 import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
+import { parseId } from '../utils/parseId.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
     const { name, description, FkUserId } = req.body ?? {};
@@ -53,4 +54,23 @@ export async function getSingleMissionController(req: Request<{ id: string }>, r
     }
     const singleMission = await missionService.getSingleMission(id);
     res.status(200).json(singleMission);
+}
+
+export async function updateMissionVisibilityController(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const missionId = parseId(req.params.id);
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+
+    const mission = await missionService.findMissionById(String(missionId));
+
+    if (!mission) {
+        res.status(404).json({ message: 'Missione non trovata.' });
+        return;
+    }
+
+    const updatedMission = await missionService.updateMissionVisibility(mission, !mission.isVisible);
+
+    res.status(200).json(updatedMission);
 }

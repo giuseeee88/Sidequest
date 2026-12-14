@@ -13,6 +13,7 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string;
+  declare isVisible: CreationOptional<boolean>;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
 
   static createModel(database: Sequelize) {
@@ -30,6 +31,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
         description: {
           type: DataTypes.TEXT,
           allowNull: false,
+        },
+        isVisible: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: true,
         },
         FkUserId: {
           type: DataTypes.INTEGER,

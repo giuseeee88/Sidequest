@@ -5,7 +5,6 @@ import * as appealController from '../controllers/appealController.ts';
 
 const appealRouter: Router = Router();
 
-// Rotte statiche
 /**
  * @swagger
  * components:
@@ -15,7 +14,7 @@ const appealRouter: Router = Router();
  *       required:
  *         - id
  *         - description
- *         - isApproved
+ *         - status
  *         - FkUserId
  *       properties:
  *         id:
@@ -24,9 +23,14 @@ const appealRouter: Router = Router();
  *         description:
  *           type: string
  *           example: Richiedo la riattivazione del mio account
- *         isApproved:
- *           type: boolean
- *           example: false
+ *         status:
+ *           type: string
+ *           enum:
+ *             - pending
+ *             - approved
+ *             - rejected
+ *           default: pending
+ *           example: pending
  *         FkUserId:
  *           type: integer
  *           example: 1
@@ -48,50 +52,121 @@ const appealRouter: Router = Router();
  *           default: null
  *           example: null
  *           description: ID della missione oggetto del ricorso (null o omesso per un ricorso di ban)
+ *     UpdateAppealStatusRequest:
+ *       type: object
+ *       required:
+ *         - status
+ *       properties:
+ *         status:
+ *           type: string
+ *           enum:
+ *             - approved
+ *             - rejected
+ *           example: approved
  */
+
 appealRouter.all('/', appealMethod);
 
 /**
  * @swagger
- * /appeal:
+ * /appeals/owned:
  *   get:
  *     tags:
- *       - Appeal
- *     summary: Restituisce tutti i ricorsi
- *     description: Recupera la lista completa di tutti i ricorsi presenti nel database
+ *       - Appeals
+ *     summary: Restituisce tutti i ricorsi dell'utente autenticato
+ *     description: Recupera la lista di tutti i ricorsi inviati dall'utente autenticato (solo utenti non amministratori).
+ *     security:
+ *       - cookieAuth: []
  *     responses:
  *       200:
- *         description: Lista dei ricorsi recuperata con successo
+ *         description: Lista dei propri ricorsi recuperata con successo.
  *         content:
  *           application/json:
  *             schema:
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/Appeal'
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (gli amministratori non possono accedere a questo endpoint).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       500:
- *         description: Errore interno del server
+ *         description: Errore interno del server.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: Errore interno del server
+ *               error: Errore interno del server.
  */
-
-
-
 appealRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealController.getAllOwnedAppeals);
-appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, appealController.getAllAppeals);
-
 
 /**
  * @swagger
- * /appeal:
+ * /appeals:
+ *   get:
+ *     tags:
+ *       - Appeals
+ *     summary: Restituisce tutti i ricorsi
+ *     description: Recupera la lista completa di tutti i ricorsi presenti nel database. Riservato agli amministratori attivi.
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista dei ricorsi recuperata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Appeal'
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente bannato o non amministratore).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, appealController.getAllAppeals);
+
+/**
+ * @swagger
+ * /appeals:
  *   post:
  *     tags:
- *       - Appeal
+ *       - Appeals
  *     summary: Crea un nuovo ricorso
- *     description: Crea un nuovo ricorso per l'utente autenticato. Gli amministratori non possono creare ricorsi e ogni utente può avere al massimo un ricorso.
+ *     description: Crea un nuovo ricorso di ban (se bannato e FkMissionId è null/omesso) o relativo a una missione (se non bannato e FkMissionId è valorizzato). Non consentito agli amministratori.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -108,15 +183,15 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *             schema:
  *               $ref: '#/components/schemas/Appeal'
  *       400:
- *         description: Descrizione mancante o non valida
+ *         description: Descrizione mancante, FkMissionId non valido o tentativo di inviare un ricorso di ban senza essere bannati.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: La descrizione del ricorso è obbligatoria
+ *               error: La descrizione del ricorso è obbligatoria.
  *       401:
- *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
  *         content:
  *           application/json:
  *             schema:
@@ -124,34 +199,111 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (un amministratore non può creare un ricorso)
+ *         description: Accesso negato (utente amministratore oppure account sospeso che tenta di inviare un ricorso su una missione).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: "Account sospeso: puoi inviare solo un ricorso di ban."
+ *       404:
+ *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Missione non trovata.
+ *       409:
+ *         description: Esiste già un ricorso per questa missione o un ricorso di ban per questo utente.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Esiste già un ricorso di ban per questo utente.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealController.createAppeal);
+
+/**
+ * @swagger
+ * /appeals/{id}:
+ *   patch:
+ *     tags:
+ *       - Appeals
+ *     summary: Aggiorna lo stato di un ricorso
+ *     description: Approva o rifiuta un ricorso esistente tramite il suo ID. Riservato agli amministratori attivi. Se un ricorso di ban (FkMissionId null) viene approvato, l'utente viene automaticamente riattivato.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID del ricorso da aggiornare
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateAppealStatusRequest'
+ *     responses:
+ *       200:
+ *         description: Stato del ricorso aggiornato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Appeal'
+ *       400:
+ *         description: ID del ricorso non valido o stato non valido (ammessi approved o rejected).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Stato del ricorso non valido. Deve essere 'approved', 'rejected' o 'pending'.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Un amministratore non può creare un ricorso
- *       409:
- *         description: L'utente ha già un ricorso attivo
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente bannato o non amministratore).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       404:
+ *         description: Ricorso non trovato.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: Esiste già un ricorso per questo utente
+ *               error: Ricorso non trovato.
  *       500:
- *         description: Errore interno del server
+ *         description: Errore interno del server.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: Errore interno del server
+ *               error: Errore interno del server.
  */
-appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealController.createAppeal);
-
-
-
-appealRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, appealController.updateAppealStatus);
+appealRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, appealController.updateAppealStatus);
 
 export default appealRouter;
