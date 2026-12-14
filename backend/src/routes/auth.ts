@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authController } from '../controllers/authController.ts';
+import authController from '../controllers/authController.ts';
 import * as checkMethod from '../middlewares/checkMethod.ts';
 import { userAuth } from '../middlewares/userAuth.ts';
 import { authRateLimiter } from "../middlewares/rateLimiterAuth.ts";

@@ -3,6 +3,7 @@ import * as appealService from '../services/appealService.ts';
 import { parseId } from '../utils/parseId.ts';
 import {authService} from "../services/authService.ts";
 import {getSingleMission} from "../services/missionService.ts";
+
 export async function getAllAppeals(req: Request, res: Response): Promise<void> {
     const appeals = await appealService.getAllAppeals();
     res.status(200).json(appeals);
@@ -23,15 +24,13 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         return;
     }
 
-    if (
-    FkMissionId !== undefined &&
-    FkMissionId !== null &&
-    (typeof FkMissionId !== "number" || !Number.isInteger(FkMissionId) || FkMissionId <= 0)
-) {
-    res.status(400).json({ error: "FkMissionId deve essere un intero positivo valido o null." });
-    return;
-}
-        const missionId: number | null = FkMissionId ?? null;
+    if (FkMissionId !== undefined && FkMissionId !== null &&
+        (typeof FkMissionId !== "number" || !Number.isInteger(FkMissionId) || FkMissionId <= 0)){
+        res.status(400).json({ error: "FkMissionId deve essere un intero positivo valido o null." });
+        return;
+    }
+    
+    const missionId: number | null = FkMissionId ?? null;
     const isBanned = await authService.checkIsBanned(userId);
 
     if (missionId === null && !isBanned) {
@@ -64,6 +63,7 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
     
     res.status(201).json(appeal);
 }
+
 export async function updateAppealStatus(req: Request<{ id: string }>, res: Response): Promise<void> {
     const appealId = parseId(req.params.id);
     if (appealId === null) {

@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import participationService  from '../services/participationService.ts';
 import { getCreatorId } from '../services/missionService.ts';
+
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
         const id = res.locals.userId;
@@ -15,7 +16,7 @@ const participationController = {
 
     participateInMission: async (req: Request, res: Response) => {
         const userId = res.locals.userId;
-        const { missionId } = req.body.missionId ?? {};
+        const { missionId } = req.body ?? {};
         try{
             const creatorId = await getCreatorId(missionId);
             if (userId === creatorId) {

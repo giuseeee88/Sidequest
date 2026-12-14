@@ -66,5 +66,28 @@ export const userAuth = {
         }
 
         next();
+    },
+
+    checkSelf: (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const paramId = Number(req.params.id);
+
+        if (!Number.isInteger(paramId) || paramId <= 0) {
+            res.status(400).json({ error: "ID utente non valido." });
+            return;
+        }
+
+        if (userId !== paramId) {
+            res.status(403).json({ message: "Non puoi accedere al profilo di un altro utente." });
+            return;
+        }
+
+        next();
     }
 };

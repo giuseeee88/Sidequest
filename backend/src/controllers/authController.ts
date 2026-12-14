@@ -7,7 +7,7 @@ const cookieOptions = {
   sameSite: "lax" as const,
 };
 
-export const authController = {
+const authController = {
   async login(req: Request, res: Response): Promise<void> {
     const { email, password } = req.body ?? {};
 
@@ -90,21 +90,24 @@ export const authController = {
   }
 
   const deleted = await authService.deleteAccount(targetId);
-  if (!deleted) {
-    res.status(404).json({ error: "Utente non trovato." });
-    return;
-  }
+    if (!deleted) {
+      res.status(404).json({ error: "Utente non trovato." });
+      return;
+    }
 
-  res.clearCookie("access_token", cookieOptions);
-  res.status(200).json({ message: "Utente eliminato con successo." });
-},
+    res.clearCookie("access_token", cookieOptions);
+    res.status(200).json({ message: "Utente eliminato con successo." });
+  },
 
   async logout(req: Request, res: Response): Promise<void> {
     res.clearCookie("access_token", cookieOptions);
     res.status(200).json({ message: 'Logout effettuato con successo.' });  
   },
- async getAllUsers(_req: Request, res: Response): Promise<void> {
-  const users = await authService.getAllUsers();
-  res.status(200).json(users);
-} 
+  
+  async getAllUsers(_req: Request, res: Response): Promise<void> {
+    const users = await authService.getAllUsers();
+    res.status(200).json(users);
+  }
 };
+
+export default authController;

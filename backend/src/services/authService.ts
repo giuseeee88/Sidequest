@@ -1,7 +1,6 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { User } from "../models/Database.ts";
 
-
 export const authService = {
   async checkCredentials(email: string, password: string): Promise<boolean> {
     const found = await User.findOne({
@@ -14,15 +13,15 @@ export const authService = {
   },
   
   async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
-  const found = await User.findOne({
-    where: {
-      id,
-      email,
-      password: User.hashPassword(password),
-    },
-  });
-  return found !== null;
-},
+    const found = await User.findOne({
+      where: {
+        id,
+        email,
+        password: User.hashPassword(password),
+      },
+    });
+    return found !== null;
+  },
 
   issueToken(id: number): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
@@ -66,7 +65,8 @@ export const authService = {
     if (!user) return false;
     await user.destroy();
     return true;
-},
+  },
+
   checkToken(token: string): string | JwtPayload | null {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
     try{
@@ -76,6 +76,7 @@ export const authService = {
       throw new Error("Token non valido o scaduto.");
     }
   },
+  
   async getUserIdByEmail(email: string): Promise<number | null> {
     const user = await User.findOne({ where: { email } });
     if (!user) 
@@ -83,15 +84,23 @@ export const authService = {
     return user.id;
   },
 
+  async getUserById(id: number): Promise<User | null> {
+    return User.findByPk(id, {
+      attributes: { exclude: ["password"] },
+    });
+  },
+
   async checkIsAdmin(id: number): Promise<boolean> {
     const user = await User.findByPk(id);
     return Boolean(user?.isAdmin);
   },
-  async getAllUsers(): Promise<User[]> {
-  return User.findAll({
-    attributes: { exclude: ["password"] },
-  });
-},
+
+    async getAllUsers(): Promise<User[]> {
+    return User.findAll({
+      attributes: { exclude: ["password"] },
+    });
+  },
+
   async checkIsBanned(id: number): Promise<Date | null> {
     const user = await User.findByPk(id);
     if (!user) return null;
@@ -100,6 +109,23 @@ export const authService = {
       return suspensionDate;
     }
     return null;
-  }
+  },
 
+  async updateUser(id: number, updates: { email?: string; nickname?: string; password?: string }): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+
+    if (updates.email && updates.email !== user.email) {
+      const existingEmail = await User.findOne({ where: { email: updates.email } });
+      if (existingEmail) return null;
+    }
+
+    if (updates.nickname && updates.nickname !== user.nickname) {
+      const existingNickname = await User.findOne({ where: { nickname: updates.nickname } });
+      if (existingNickname) return null;
+    }
+
+    await user.update(updates);
+    return this.getUserById(id);
+  }
 }
