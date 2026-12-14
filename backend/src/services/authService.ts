@@ -101,13 +101,19 @@ export const authService = {
     });
   },
 
-  async checkIsBanned(id: number): Promise<Date | null> {
+  async checkIsBanned(id: number): Promise<Date | "permanent" | null> {
     const user = await User.findByPk(id);
     if (!user) return null;
-    if (user.dataSuspended!=null && new Date(user.dataSuspended) > new Date()) {
-      let suspensionDate = new Date(user.dataSuspended);
-      return suspensionDate;
+
+    if (user.isBanned) return "permanent";
+
+    if (user.dataSuspended) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (user.dataSuspended > today) {
+        return new Date(`${user.dataSuspended}T00:00:00.000Z`);
+      }
     }
+
     return null;
   },
 
@@ -126,6 +132,20 @@ export const authService = {
     }
 
     await user.update(updates);
+    return this.getUserById(id);
+  },
+
+  async updateSuspendedUser(id: number, newSuspendedData: string | null): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    await user.update({ dataSuspended: newSuspendedData, isBanned: false });
+    return this.getUserById(id);
+  },
+
+  async updateBanStatus(id: number): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    await user.update({ dataSuspended: null, isBanned: true });
     return this.getUserById(id);
   }
 }

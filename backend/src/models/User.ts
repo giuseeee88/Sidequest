@@ -16,6 +16,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare isAdmin: CreationOptional<boolean>;
   declare isActive: CreationOptional<boolean>;
   declare dataSuspended: CreationOptional<string | null>;
+  declare isBanned: CreationOptional<boolean>;
 
   static hashPassword(password: string): string {
     return createHash("sha256").update(password).digest("hex");
@@ -63,7 +64,12 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           type: DataTypes.DATEONLY,
           allowNull: true,
           defaultValue: null,
-        }
+        },
+        isBanned: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
       },
       {
         sequelize: database,

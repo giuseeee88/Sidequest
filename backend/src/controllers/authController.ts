@@ -39,14 +39,8 @@ const authController = {
   async signUp(req: Request, res: Response): Promise<void> {
     const { email, nickname, password, isAdmin, isActive, dataSuspended } = req.body ?? {};
 
-    if (
-      typeof email !== "string" ||
-      typeof nickname !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !nickname.trim() ||
-      !password
-    ) {
+    if (typeof email !== "string" || typeof nickname !== "string" || typeof password !== "string" ||
+    !email.trim() || !nickname.trim() || !password) {
       res.status(400).json({ error: "Email, nickname e password sono obbligatori." });
       return;
     }
@@ -59,6 +53,7 @@ const authController = {
       isActive,
       dataSuspended,
     });
+    
     if (!user) {
       res.status(400).json({ error: "Email o nickname già utilizzati." });
       return;

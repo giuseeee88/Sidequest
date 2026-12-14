@@ -24,6 +24,7 @@ const routerAuthentication: Router = Router();
  *         - password
  *         - isAdmin
  *         - isActive
+ *         - isBanned
  *       properties:
  *         id:
  *           type: integer
@@ -53,6 +54,10 @@ const routerAuthentication: Router = Router();
  *           nullable: true
  *           default: null
  *           example: null
+ *         isBanned:
+ *           type: boolean
+ *           default: false
+ *           example: false
  *     AuthCredentials:
  *       type: object
  *       required:

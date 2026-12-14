@@ -3,9 +3,7 @@ import type { User } from '../models/User.ts';
 import { authService } from '../services/authService.ts';
 
 const profileController = {
-    findExistingUser: async (req: Request<{ id: string }>, res: Response): Promise<User | null> => {
-        const id = Number(req.params.id);
-
+    findExistingUserById: async (id: number, res: Response): Promise<User | null> => {
         if (!Number.isInteger(id) || id <= 0) {
             res.status(400).json({ error: 'ID utente non valido.' });
             return null;
@@ -19,6 +17,10 @@ const profileController = {
         }
 
         return user;
+    },
+
+    findExistingUser: async (req: Request<{ id: string }>, res: Response): Promise<User | null> => {
+        return profileController.findExistingUserById(Number(req.params.id), res);
     },
 
     getProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {
@@ -69,6 +71,66 @@ const profileController = {
 
         if (!updatedUser) {
             res.status(409).json({ error: 'Email o nickname già utilizzati.' });
+            return;
+        }
+
+        res.status(200).json(updatedUser);
+    },
+
+    handleBanUser: async (req: Request, res: Response): Promise<void> => {
+        const { userId, dataSuspended } = req.body ?? {};
+
+        if (typeof userId !== 'number') {
+            res.status(400).json({ error: 'ID utente non valido.' });
+            return;
+        }
+
+        const user = await profileController.findExistingUserById(userId, res);
+        if (!user) return;
+
+        if (user.isAdmin) {
+            res.status(403).json({ error: 'Non puoi sospendere un amministratore.' });
+            return;
+        }
+
+        if (dataSuspended === undefined) {
+            res.status(400).json({ error: 'Il campo dataSuspended è obbligatorio (ban, YYYY-MM-DD, DD-MM-YYYY oppure null).' });
+            return;
+        }
+
+        let updatedUser: User | null;
+
+        if (dataSuspended === 'ban') updatedUser = await authService.updateBanStatus(user.id);
+        else if (dataSuspended === null) updatedUser = await authService.updateSuspendedUser(user.id, null);
+        else {
+            if (typeof dataSuspended !== 'string') {
+                res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
+                return;
+            }
+
+            let isoDate: string;
+            
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dataSuspended)) {
+                isoDate = dataSuspended;
+            } else if (/^\d{2}-\d{2}-\d{4}$/.test(dataSuspended)) {
+                const [day, month, year] = dataSuspended.split('-');
+                isoDate = `${year}-${month}-${day}`;
+            } else {
+                res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
+                return;
+            }
+
+            const today = new Date().toISOString().slice(0, 10);
+            if (isoDate <= today) {
+                res.status(400).json({ error: 'La data di fine sospensione deve essere successiva a oggi (oppure null per sbannare).' });
+                return;
+            }
+
+            updatedUser = await authService.updateSuspendedUser(user.id, isoDate);
+        }
+
+        if (!updatedUser) {
+            res.status(404).json({ error: 'Utente non trovato.' });
             return;
         }
 
