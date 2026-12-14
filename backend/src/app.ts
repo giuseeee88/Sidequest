@@ -33,6 +33,9 @@ if (process.env.NODE_ENV === 'development') {
     },
     apis: ['./src/routes/*.ts'], 
   });
+  app.get('/api-docs.json', (req, res) => {
+    res.json(swaggerSpec);
+  });
   app.use('/api-docs', swaggerUI.serve, swaggerUI.setup(swaggerSpec));
 }
 
