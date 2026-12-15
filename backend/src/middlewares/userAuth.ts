@@ -23,6 +23,7 @@ export const userAuth = {
             return;
         }
     },
+    
     checkNotBanned: async (req: Request, res: Response, next: NextFunction) => {
         const userId = res.locals.userId as number | undefined;
         if (typeof userId !== "number") {
@@ -40,6 +41,7 @@ export const userAuth = {
         }
         next();
     },
+    
     checkIsAdmin: async (req: Request, res: Response, next: NextFunction) => {
         const userId = res.locals.userId as number | undefined;
         if (typeof userId !== "number") {

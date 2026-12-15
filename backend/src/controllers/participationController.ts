@@ -1,6 +1,5 @@
-import {Request, Response} from 'express';
-import participationService  from '../services/participationService.ts';
-import { getCreatorId } from '../services/missionService.ts';
+import type { Request, Response } from 'express';
+import participationService from '../services/participationService.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
@@ -17,12 +16,7 @@ const participationController = {
     participateInMission: async (req: Request, res: Response) => {
         const userId = res.locals.userId;
         const { missionId } = req.body ?? {};
-        try{
-            const creatorId = await getCreatorId(missionId);
-            if (userId === creatorId) {
-                res.status(400).json({ error: "Non puoi partecipare alla tua missione." });
-                return;
-            }
+        try {
             const participation = await participationService.participateInMission(userId, missionId);
             res.status(201).json(participation);
         } catch (error) {
@@ -33,7 +27,7 @@ const participationController = {
 
     deleteParticipation: async (req: Request, res: Response) => {
         const userId = res.locals.userId;
-        const { missionId } = req.body.missionId ?? {};
+        const { missionId } = req.body ?? {};
         try {
             const participation = await participationService.deleteParticipation(userId, missionId);
             if (!participation) {

@@ -1,4 +1,5 @@
-import {Participation} from "../models/Database.ts";
+import { Participation } from "../models/Database.ts";
+
 const participationService = {
     getAllSelfParticipations: async (userId: number) : Promise<Participation[]> => {
         try {

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import participationController from '../controllers/participationController.ts';
+import { checkParticipation } from '../middlewares/checkParticipation.ts';
 
 const participationRouter: Router = Router();
 
@@ -30,7 +31,7 @@ const participationRouter: Router = Router();
  *           example: 2
  */
 
-participationRouter.use('/', userAuth.checkAuth);
+participationRouter.all('/', userAuth.checkAuth, userAuth.checkIsNotAdmin);
 
 /**
  * @swagger
@@ -59,6 +60,14 @@ participationRouter.use('/', userAuth.checkAuth);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (gli amministratori non possono accedere alle partecipazioni).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       500:
  *         description: Errore interno del server.
  *         content:
@@ -94,7 +103,7 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *             schema:
  *               $ref: '#/components/schemas/Participation'
  *       400:
- *         description: Richiesta non valida (es. l'utente tenta di partecipare alla propria missione).
+ *         description: Richiesta non valida (missionId non valido, missione chiusa o creata dall'utente stesso).
  *         content:
  *           application/json:
  *             schema:
@@ -109,6 +118,30 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (un amministratore non può partecipare alle missioni).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
+ *       404:
+ *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Missione non trovata.
+ *       409:
+ *         description: L'utente ha già partecipato a questa missione.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Hai già partecipato a questa missione.
  *       500:
  *         description: Errore interno del server.
  *         content:
@@ -118,7 +151,7 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *             example:
  *               error: Errore durante la partecipazione alla missione.
  */
-participationRouter.post('/', participationController.participateInMission);
+participationRouter.post('/', checkParticipation.checkValidParticipation, participationController.participateInMission);
 
 /**
  * @swagger
@@ -153,6 +186,14 @@ participationRouter.post('/', participationController.participateInMission);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (gli amministratori non possono accedere alle partecipazioni).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       404:
  *         description: Partecipazione non trovata.
  *         content:

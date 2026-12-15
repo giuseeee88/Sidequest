@@ -1,4 +1,4 @@
-import { Mission } from '../models/Database.ts';
+import { Mission, Participation } from '../models/Database.ts';
 
 export async function createMission(newMission: {name: string; description: string; FkUserId: number;}): Promise<Mission> {
   return Mission.create(newMission);
@@ -24,10 +24,6 @@ export async function getSingleMission(id: string): Promise<Mission | null> {
     return Mission.findByPk(id);
 }
 
-/* todo! richiamare questa funzione nel controller per ottenere l'id del creatore della missione
-    per verificare che l'utente non stia partecipando alla propria missione
-*/
-
 export async function getCreatorId(missionId: number): Promise<number | null> {
     const mission = await Mission.findByPk(missionId);
     if (!mission) {
@@ -38,4 +34,11 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
 
 export async function updateMissionVisibility(mission: Mission, visibility: boolean): Promise<Mission> {
     return mission.update({ isVisible: visibility });
+}
+
+export async function checkIfAlreadyParticipated(userId: number, missionId: number): Promise<boolean> {
+    const existing = await Participation.findOne({
+    where: { FkUserId: userId, FkMissionId: missionId },
+    });
+    return existing !== null;
 }
