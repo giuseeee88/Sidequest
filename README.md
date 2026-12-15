@@ -1,4 +1,4 @@
-# SideQuest
+# Sidequest
 Sidequest è una web-app che permette alle persone di tutto il mondo di connettersi attraverso la pubblicazione di sfide (che possono essere segrete a tempo o meno).
 
 ## Prerequisiti & Comandi di avvio

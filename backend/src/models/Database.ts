@@ -3,6 +3,8 @@ import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
 import { Appeal } from "./Appeal.ts";
 import Participation from "./Participation.ts";
+import { Task } from "./Task.ts";
+
 try {
   process.loadEnvFile();
 } catch (err) {
@@ -25,6 +27,7 @@ User.createModel(database);
 Mission.createModel(database);
 Appeal.createModel(database);
 Participation.createModel(database);
+Task.createModel(database);
 
 User.hasMany(Mission, {
   foreignKey: {
@@ -100,7 +103,27 @@ Appeal.belongsTo(Mission, {
   onUpdate: "CASCADE",
 });
 
-export { User, Mission, Appeal, Participation };
+Mission.hasMany(Task, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "tasks",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Task.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "mission",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+export { User, Mission, Appeal, Participation, Task };
 
 export async function initDatabase(): Promise<void> {
   try {
