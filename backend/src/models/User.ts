@@ -1,4 +1,5 @@
 import {
+  type CreationOptional,
   DataTypes,
   Model,
   Sequelize,
@@ -8,8 +9,14 @@ import {
 import { createHash } from "crypto";
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
+  declare id: CreationOptional<number>;
   declare email: string;
+  declare nickname: string;
   declare password: string;
+  declare isAdmin: CreationOptional<boolean>;
+  declare isActive: CreationOptional<boolean>;
+  declare dataSuspended: CreationOptional<string | null>;
+  declare isBanned: CreationOptional<boolean>;
 
   static hashPassword(password: string): string {
     return createHash("sha256").update(password).digest("hex");
@@ -18,13 +25,23 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   static createModel(database: Sequelize) {
     return User.init(
       {
+        id:{
+          type: DataTypes.INTEGER,
+          autoIncrement: true,
+          primaryKey: true,
+        },
         email: {
           type: DataTypes.STRING,
           allowNull: false,
-          primaryKey: true,
+          unique: true,
           validate: {
             isEmail: true,
           },
+        },
+        nickname: {
+          type: DataTypes.STRING,
+          allowNull: false,
+          unique: true,
         },
         password: {
           type: DataTypes.STRING,
@@ -32,6 +49,26 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           set(value: string) {
             this.setDataValue("password", User.hashPassword(value));
           },
+        },
+        isAdmin: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
+        },
+        isActive: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: true,
+        },
+        dataSuspended: {
+          type: DataTypes.DATEONLY,
+          allowNull: true,
+          defaultValue: null,
+        },
+        isBanned: {
+          type: DataTypes.BOOLEAN,
+          allowNull: false,
+          defaultValue: false,
         },
       },
       {
@@ -41,3 +78,14 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     );
   }
 }
+
+/*
+{
+  "email": "mario.rossi@sidequest.it",
+  "nickname": "mariorossi",
+  "password": "Password123!",
+  "isAdmin": false,
+  "isActive": true,
+  "dataSuspended": null
+}
+*/

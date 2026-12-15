@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import { User } from "../models/Database.ts";
 
 export const authService = {
@@ -11,31 +11,141 @@ export const authService = {
     });
     return found !== null;
   },
-
-  issueToken(email: string): string {
-    const secret = process.env.JWT_SECRET ?? "dev-secret";
-    return jwt.sign({ email }, secret, { expiresIn: "24h" });
+  
+  async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
+    const found = await User.findOne({
+      where: {
+        id,
+        email,
+        password: User.hashPassword(password),
+      },
+    });
+    return found !== null;
   },
 
-  async login(email: string, password: string): Promise<string | null> {
+  issueToken(id: number): string {
+    const secret = process.env.JWT_SECRET ?? "dev-secret";
+    const token = jwt.sign({ id }, secret, { expiresIn: "24h" });
+    return token;
+  },
+
+  async login(id: number, email: string, password: string): Promise<string | null> {
     const isValid = await this.checkCredentials(email, password);
-    if (!isValid){
-      console.log("Credenziali non valide per l'email:", email, " e password:", password);  
-      return null;
-    }
-    
-    return this.issueToken(email);
+    if (!isValid)
+        return null;
+    return this.issueToken(id);
   },
   
-  async signUp(email: string, password: string): Promise<User | null> {
-    const existingUser = await User.findOne({ where: { email } });
-    if (existingUser) return null;
-      return await User.create({ email, password: password });
+  async signUp(newUser: {
+    email: string;
+    nickname: string;
+    password: string;
+    isAdmin?: boolean;
+    isActive?: boolean;
+    dataSuspended?: string | null;
+  }): Promise<User | null> {
+    const existingEmail = await User.findOne({ where: { email: newUser.email } });
+    if (existingEmail) return null;
+
+    const existingNickname = await User.findOne({ where: { nickname: newUser.nickname } });
+    if (existingNickname) return null;
+
+    return await User.create({
+      email: newUser.email,
+      nickname: newUser.nickname,
+      password: newUser.password,
+      isAdmin: newUser.isAdmin ?? false,
+      isActive: newUser.isActive ?? true,
+      dataSuspended: newUser.dataSuspended ?? null,
+    });
   },
-  async deleteAccount(email: string): Promise<User | null> {
-    const user = await User.findOne({ where: { email } });
-    if (!user) return null;
+  
+  async deleteAccount(id: number): Promise<boolean> {
+    const user = await User.findByPk(id);
+    if (!user) return false;
     await user.destroy();
-    return user;
+    return true;
+  },
+
+  checkToken(token: string): string | JwtPayload | null {
+    const secret = process.env.JWT_SECRET ?? "dev-secret";
+    try{
+      return jwt.verify(token, secret);
+    }
+    catch (error) {
+      throw new Error("Token non valido o scaduto.");
+    }
+  },
+  
+  async getUserIdByEmail(email: string): Promise<number | null> {
+    const user = await User.findOne({ where: { email } });
+    if (!user) 
+      return null;
+    return user.id;
+  },
+
+  async getUserById(id: number): Promise<User | null> {
+    return User.findByPk(id, {
+      attributes: { exclude: ["password"] },
+    });
+  },
+
+  async checkIsAdmin(id: number): Promise<boolean> {
+    const user = await User.findByPk(id);
+    return Boolean(user?.isAdmin);
+  },
+
+    async getAllUsers(): Promise<User[]> {
+    return User.findAll({
+      attributes: { exclude: ["password"] },
+    });
+  },
+
+  async checkIsBanned(id: number): Promise<Date | "permanent" | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+
+    if (user.isBanned) return "permanent";
+
+    if (user.dataSuspended) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (user.dataSuspended > today) {
+        return new Date(`${user.dataSuspended}T00:00:00.000Z`);
+      }
+    }
+
+    return null;
+  },
+
+  async updateUser(id: number, updates: { email?: string; nickname?: string; password?: string }): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+
+    if (updates.email && updates.email !== user.email) {
+      const existingEmail = await User.findOne({ where: { email: updates.email } });
+      if (existingEmail) return null;
+    }
+
+    if (updates.nickname && updates.nickname !== user.nickname) {
+      const existingNickname = await User.findOne({ where: { nickname: updates.nickname } });
+      if (existingNickname) return null;
+    }
+
+    await user.update(updates);
+    return this.getUserById(id);
+  },
+
+  async updateSuspendedUser(id: number, newSuspendedData: string | null): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    await user.update({ dataSuspended: newSuspendedData, isBanned: false });
+    return this.getUserById(id);
+  },
+
+  async updateBanStatus(id: number): Promise<User | null> {
+    const user = await User.findByPk(id);
+    if (!user) return null;
+    await user.update({ dataSuspended: null, isBanned: true });
+    return this.getUserById(id);
   }
 }

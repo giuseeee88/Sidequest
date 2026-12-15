@@ -36,6 +36,5 @@ services:
           target: /usr/src/app/src
         - action: rebuild
           path: package.json
-
 volumes:
   postgres_data:

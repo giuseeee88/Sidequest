@@ -1,24 +1,25 @@
-import { createMission, getAllMissions, findMissionById, updateMission, deleteMission, getSingleMission } from '../services/missionsService.ts';
+import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
+import { parseId } from '../utils/parseId.ts';
 
-  
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description } = req.body ?? {};
-    if (!name || !description) {
+    const { name, description, FkUserId } = req.body ?? {};
+    if (!name || !description || typeof FkUserId !== 'number') {
         res.status(400).json({ message: 'Dati non validi.' });
         return;
     }
-    const mission = await createMission(name, description)
+    const mission = await missionService.createMission({ name, description, FkUserId });
     res.status(201).json(mission);
 }
+
 export async function getAllMissionsController(req: Request, res: Response): Promise<void> {
-    const missions = await getAllMissions();
+    const missions = await missionService.getAllMissions();
     res.status(200).json(missions);
 }
 
 export async function patchMissionController(req: Request<{ id: string }>, res: Response): Promise<void> {
     const { id } = req.params;
-    const mission = await findMissionById(id);
+    const mission = await missionService.findMissionById(id);
     if (!mission) {
         res.status(404).json({ message: 'Missione non trovata.' });
         return;
@@ -28,29 +29,48 @@ export async function patchMissionController(req: Request<{ id: string }>, res: 
         res.status(400).json({ message: 'Dati non validi.' });
         return;
     }
-    const updatedMission = await updateMission(name, description, mission);
+    const updatedMission = await missionService.updateMission(name, description, mission);
     res.status(200).json(updatedMission);
     
 }
 
 export async function deleteMissionController(req: Request<{ id: string }>, res: Response): Promise<void> {
     const { id } = req.params;
-    const mission = await findMissionById(id);
+    const mission = await missionService.findMissionById(id);
     if (!mission) {
         res.status(404).json({ message: 'Missione non trovata.' });
         return;
     }
-    await deleteMission(mission);
+    await missionService.deleteMission(mission);
     res.status(200).json({ message: `Missione con ID ${id} eliminata con successo!` });
 }
 
 export async function getSingleMissionController(req: Request<{ id: string }>, res: Response): Promise<void> {
     const { id } = req.params;
-    const mission = await findMissionById(id);
+    const mission = await missionService.findMissionById(id);
     if (!mission) {
         res.status(404).json({ message: 'Missione non trovata.' });
         return;
     }
-    const singleMission = await getSingleMission(id);
+    const singleMission = await missionService.getSingleMission(id);
     res.status(200).json(singleMission);
+}
+
+export async function updateMissionVisibilityController(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const missionId = parseId(req.params.id);
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+
+    const mission = await missionService.findMissionById(String(missionId));
+
+    if (!mission) {
+        res.status(404).json({ message: 'Missione non trovata.' });
+        return;
+    }
+
+    const updatedMission = await missionService.updateMissionVisibility(mission, !mission.isVisible);
+
+    res.status(200).json(updatedMission);
 }

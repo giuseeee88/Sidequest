@@ -1,7 +1,130 @@
-import { Router, type Request, type Response } from 'express';
-import { authController } from '../controllers/authController.ts';
+import { Router } from 'express';
+import authController from '../controllers/authController.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
+import { userAuth } from '../middlewares/userAuth.ts';
+import { authRateLimiter } from "../middlewares/rateLimiterAuth.ts";
 
-const routerAuthentication:Router = Router();
+const routerAuthentication: Router = Router();
+
+/**
+ * @swagger
+ * components:
+ *   securitySchemes:
+ *     cookieAuth:
+ *       type: apiKey
+ *       in: cookie
+ *       name: access_token
+ *   schemas:
+ *     User:
+ *       type: object
+ *       required:
+ *         - id
+ *         - email
+ *         - nickname
+ *         - password
+ *         - isAdmin
+ *         - isActive
+ *         - isBanned
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
+ *         password:
+ *           type: string
+ *           format: password
+ *           example: Password123!
+ *         isAdmin:
+ *           type: boolean
+ *           default: false
+ *           example: false
+ *         isActive:
+ *           type: boolean
+ *           default: true
+ *           example: true
+ *         dataSuspended:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           default: null
+ *           example: null
+ *         isBanned:
+ *           type: boolean
+ *           default: false
+ *           example: false
+ *     AuthCredentials:
+ *       type: object
+ *       required:
+ *         - email
+ *         - password
+ *       properties:
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *         password:
+ *           type: string
+ *           format: password
+ *           example: Password123!
+ *     SignUpRequest:
+ *       type: object
+ *       required:
+ *         - email
+ *         - nickname
+ *         - password
+ *       properties:
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
+ *         password:
+ *           type: string
+ *           format: password
+ *           example: Password123!
+ *         isAdmin:
+ *           type: boolean
+ *           default: false
+ *           example: false
+ *         isActive:
+ *           type: boolean
+ *           default: true
+ *           example: true
+ *         dataSuspended:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           default: null
+ *           example: null
+ *     MessageResponse:
+ *       type: object
+ *       required:
+ *         - message
+ *       properties:
+ *         message:
+ *           type: string
+ *     ErrorResponse:
+ *       type: object
+ *       required:
+ *         - error
+ *       properties:
+ *         error:
+ *           type: string
+ */
+
+routerAuthentication.all('/', checkMethod.authAllMethod);
+routerAuthentication.get('/users', authController.getAllUsers);
+routerAuthentication.all('/login', checkMethod.authLoginMethod);
+routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
+routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
 
 /**
  * @swagger
@@ -10,38 +133,111 @@ const routerAuthentication:Router = Router();
  *     tags:
  *       - Auth
  *     summary: Effettua il login
+ *     description: Verifica le credenziali (email e password) e imposta il cookie HttpOnly `access_token` contenente il JWT valido per 24 ore.
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [email, password]
- *             properties:
- *               email:
- *                 type: string
- *                 example: mario@esempio.it
- *               password:
- *                 type: string
- *                 example: segreta123
+ *             $ref: '#/components/schemas/AuthCredentials'
  *     responses:
  *       200:
- *         description: Login effettuato con successo
+ *         description: Login effettuato con successo.
+ *         headers:
+ *           Set-Cookie:
+ *             description: Cookie HttpOnly `access_token` contenente il JWT di autenticazione.
+ *             schema:
+ *               type: string
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Login effettuato con successo.
  *       400:
- *         description: Dati mancanti o non validi
+ *         description: Email e password sono obbligatorie.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Email e password sono obbligatorie.
  *       401:
- *         description: Credenziali errate
+ *         description: Credenziali non valide.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Credenziali non valide.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
+routerAuthentication.post('/login', authRateLimiter, authController.login);
 
-
-
-
-routerAuthentication.post('/sign-up', authController.signUp);
-
-
-routerAuthentication.post("/login", authController.login);
-
-routerAuthentication.delete('/login', authController.deleteAccount);
+/**
+ * @swagger
+ * /auth/sign-up:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Registra un nuovo utente
+ *     description: Crea un nuovo account utente nel database usando email, nickname e password (più eventuali campi opzionali).
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/SignUpRequest'
+ *     responses:
+ *       201:
+ *         description: Utente registrato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Utente registrato con successo.
+ *       400:
+ *         description: Dati mancanti/non validi oppure email o nickname già utilizzati.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Email o nickname già utilizzati.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
 
 /**
  * @swagger
@@ -50,29 +246,133 @@ routerAuthentication.delete('/login', authController.deleteAccount);
  *     tags:
  *       - Auth
  *     summary: Effettua il logout
+ *     description: Cancella il cookie HttpOnly `access_token` terminando la sessione autenticata dell'utente.
+ *     security:
+ *       - cookieAuth: []
  *     responses:
  *       200:
- *         description: Logout effettuato con successo
+ *         description: Logout effettuato con successo.
+ *         headers:
+ *           Set-Cookie:
+ *             description: Rimozione del cookie HttpOnly `access_token`.
+ *             schema:
+ *               type: string
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Logout effettuato con successo.
+ *       401:
+ *         description: Token mancante, non valido o scaduto.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
+routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
 
-routerAuthentication.post('/logout', (req: Request, res: Response) => {
-  res.status(200).json({ message: 'Logout' });
-});
+routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
 /**
  * @swagger
- * /auth/register:
- *   post:
+ * /auth/{id}:
+ *   delete:
  *     tags:
  *       - Auth
- *     summary: Registra un nuovo utente
+ *     summary: Elimina un account utente
+ *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON ed elimina l'account corrispondente.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID dell'utente da eliminare
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AuthCredentials'
  *     responses:
  *       200:
- *         description: Registrazione effettuata con successo
+ *         description: Utente eliminato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Utente eliminato con successo.
+ *       400:
+ *         description: ID non valido o email e password mancanti.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Email e password sono obbligatorie.
+ *       401:
+ *         description: Token mancante/non valido oppure credenziali errate.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Credenziali non valide.
+ *       403:
+ *         description: Accesso negato (tentativo di eliminare l'account di un altro utente).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *       404:
+ *         description: Utente non trovato.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Utente non trovato.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
-
-routerAuthentication.post('/register', (req: Request, res: Response) => {
-  res.status(200).json({ message: 'Register' });
-});
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
 
 export default routerAuthentication;

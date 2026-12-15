@@ -1,8 +1,8 @@
 import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
-
-
+import { Appeal } from "./Appeal.ts";
+import Participation from "./Participation.ts";
 try {
   process.loadEnvFile();
 } catch (err) {
@@ -23,11 +23,84 @@ export const database = new Sequelize(connectionUri, {
 
 User.createModel(database);
 Mission.createModel(database);
+Appeal.createModel(database);
+Participation.createModel(database);
 
-User.hasMany(Mission);
-Mission.belongsTo(User);
+User.hasMany(Mission, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "createdMissions",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
 
-export { User, Mission };
+Mission.belongsTo(User, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "creator",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+User.belongsToMany(Mission, {
+  through: Participation,
+  foreignKey: "FkUserId",
+  otherKey: "FkMissionId",
+  as: "participatedMissions",
+});
+
+Mission.belongsToMany(User, {
+  through: Participation,
+  foreignKey: "FkMissionId",
+  otherKey: "FkUserId",
+  as: "participants",
+});
+
+User.hasMany(Appeal, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "appeals",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Appeal.belongsTo(User, {
+  foreignKey: {
+    name: "FkUserId",
+    allowNull: false,
+  },
+  as: "user",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Mission.hasMany(Appeal, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "appeals",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Appeal.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "mission",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+export { User, Mission, Appeal, Participation };
 
 export async function initDatabase(): Promise<void> {
   try {

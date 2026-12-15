@@ -1,15 +1,9 @@
 import { Router } from 'express';
-import checkAuth from '../middlewares/userAuth.ts';
-import { missionsMethod, missionsIdMethod } from '../middlewares/checkMethod.ts';
-import {
-  createMissionController,
-  getAllMissionsController,
-  patchMissionController,
-  deleteMissionController,
-  getSingleMissionController,
-} from '../controllers/missionsController.ts';
+import { userAuth } from '../middlewares/userAuth.ts';
+import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
+import * as missionController from '../controllers/missionController.ts';
 
-const missionsRouter: Router = Router();
+const missionRouter: Router = Router();
 
 /**
  * @swagger
@@ -17,6 +11,12 @@ const missionsRouter: Router = Router();
  *   schemas:
  *     Mission:
  *       type: object
+ *       required:
+ *         - id
+ *         - name
+ *         - description
+ *         - isVisible
+ *         - FkUserId
  *       properties:
  *         id:
  *           type: integer
@@ -27,10 +27,42 @@ const missionsRouter: Router = Router();
  *         description:
  *           type: string
  *           example: Trova il tempio nascosto nella foresta
+ *         isVisible:
+ *           type: boolean
+ *           default: true
+ *           example: true
+ *         FkUserId:
+ *           type: integer
+ *           example: 1
+ *     CreateMissionRequest:
+ *       type: object
+ *       required:
+ *         - name
+ *         - description
+ *         - FkUserId
+ *       properties:
+ *         name:
+ *           type: string
+ *           example: Esplora la foresta
+ *         description:
+ *           type: string
+ *           example: Trova il tempio nascosto nella foresta
+ *         FkUserId:
+ *           type: integer
+ *           example: 1
+ *     UpdateMissionRequest:
+ *       type: object
+ *       properties:
+ *         name:
+ *           type: string
+ *           example: Nuovo nome missione
+ *         description:
+ *           type: string
+ *           example: Nuova descrizione missione
  */
 
-missionsRouter.all('/', missionsMethod);
-missionsRouter.all('/:id', missionsIdMethod);
+// Rotte statiche
+missionRouter.all('/', missionMethod);
 
 /**
  * @swagger
@@ -39,10 +71,10 @@ missionsRouter.all('/:id', missionsIdMethod);
  *     tags:
  *       - Missions
  *     summary: Restituisce tutte le missioni
- *     description: Recupera la lista completa di tutte le missioni.
+ *     description: Recupera la lista completa di tutte le missioni
  *     responses:
  *       200:
- *         description: Lista delle missioni recuperata con successo!
+ *         description: Lista delle missioni recuperata con successo
  *         content:
  *           application/json:
  *             schema:
@@ -50,9 +82,76 @@ missionsRouter.all('/:id', missionsIdMethod);
  *               items:
  *                 $ref: '#/components/schemas/Mission'
  *       500:
- *         description: Errore interno del server.
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
  */
-missionsRouter.get('/', getAllMissionsController);
+missionRouter.get('/', missionController.getAllMissionsController);
+
+/**
+ * @swagger
+ * /missions:
+ *   post:
+ *     tags:
+ *       - Missions
+ *     summary: Crea una nuova missione
+ *     description: Crea una nuova missione specificando nome, descrizione e ID dell'utente creatore nel body JSON
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/CreateMissionRequest'
+ *     responses:
+ *       201:
+ *         description: Missione creata con successo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Mission'
+ *       400:
+ *         description: Dati non validi.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Dati non validi.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (account bannato/sospeso oppure utente amministratore)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
+ *       500:
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
+ */
+missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, missionController.createMissionController);
+
+// Rotte parametriche
+missionRouter.all('/:id', missionIdMethod);
 
 /**
  * @swagger
@@ -61,7 +160,7 @@ missionsRouter.get('/', getAllMissionsController);
  *     tags:
  *       - Missions
  *     summary: Restituisce una missione specifica
- *     description: Recupera una singola missione tramite il suo ID.
+ *     description: Recupera una singola missione tramite il suo ID
  *     parameters:
  *       - in: path
  *         name: id
@@ -71,57 +170,96 @@ missionsRouter.get('/', getAllMissionsController);
  *         description: ID della missione da recuperare
  *     responses:
  *       200:
- *         description: Missione recuperata con successo!
+ *         description: Missione recuperata con successo
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
  *       404:
  *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione non trovata
  *       500:
- *         description: Errore interno del server.
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
  */
-missionsRouter.get('/:id', getSingleMissionController);
+missionRouter.get('/:id', missionController.getSingleMissionController);
 
 /**
  * @swagger
- * /missions:
- *   post:
+ * /missions/{id}/visibility:
+ *   patch:
  *     tags:
  *       - Missions
- *     summary: Crea una nuova missione
- *     description: Crea una nuova missione specificando nome e descrizione nel body JSON.
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - name
- *               - description
- *             properties:
- *               name:
- *                 type: string
- *                 example: Esplora la foresta
- *               description:
- *                 type: string
- *                 example: Trova il tempio nascosto nella foresta
+ *     summary: Inverti la visibilità di una missione
+ *     description: Inverti il campo `isVisible` di una missione esistente tramite il suo ID. Riservato agli amministratori.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione di cui cambiare la visibilità
  *     responses:
- *       201:
- *         description: Missione creata con successo!
+ *       200:
+ *         description: Visibilità della missione aggiornata con successo.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
  *       400:
- *         description: Dati non validi.
+ *         description: ID della missione non valido.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: ID della missione non valido.
  *       401:
- *         description: Non autorizzato.
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (riservato agli amministratori).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       404:
+ *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione non trovata.
  *       500:
  *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
  */
-missionsRouter.post('/', checkAuth, createMissionController);
+missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibilityController);
 
 /**
  * @swagger
@@ -129,8 +267,10 @@ missionsRouter.post('/', checkAuth, createMissionController);
  *   patch:
  *     tags:
  *       - Missions
- *     summary: Aggiorna una missione esistente
- *     description: Aggiorna parzialmente una missione esistente (almeno uno tra name e description).
+ *     summary: Aggiorna parzialmente una missione esistente
+ *     description: Aggiorna parzialmente una missione esistente tramite il suo ID (almeno uno tra name e description). Non consentito agli amministratori.
+ *     security:
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -143,31 +283,56 @@ missionsRouter.post('/', checkAuth, createMissionController);
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             properties:
- *               name:
- *                 type: string
- *                 example: Nuovo nome missione
- *               description:
- *                 type: string
- *                 example: Nuova descrizione missione
+ *             $ref: '#/components/schemas/UpdateMissionRequest'
  *     responses:
  *       200:
- *         description: Missione aggiornata con successo!
+ *         description: Missione aggiornata con successo
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
  *       400:
  *         description: Dati non validi.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Dati non validi
  *       401:
- *         description: Non autorizzato.
+ *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante
+ *       403:
+ *         description: Accesso negato (account bannato/sospeso oppure utente amministratore)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       404:
  *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione non trovata
  *       500:
- *         description: Errore interno del server.
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
  */
-missionsRouter.patch('/:id', checkAuth, patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -176,7 +341,9 @@ missionsRouter.patch('/:id', checkAuth, patchMissionController);
  *     tags:
  *       - Missions
  *     summary: Elimina una missione esistente
- *     description: Elimina una missione tramite il suo ID.
+ *     description: Elimina una missione tramite il suo ID
+ *     security:
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -186,33 +353,46 @@ missionsRouter.patch('/:id', checkAuth, patchMissionController);
  *         description: ID della missione da eliminare
  *     responses:
  *       200:
- *         description: Missione eliminata con successo!
+ *         description: Missione eliminata con successo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione con ID 1 eliminata con successo!
  *       401:
- *         description: Non autorizzato.
+ *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante
+ *       403:
+ *         description: Accesso negato (account bannato o temporaneamente sospeso)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Mi dispiace, l'account è stato bannato permanentemente.
  *       404:
- *         description: Missione non trovata.
+ *         description: Missione non trovata
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Missione non trovata
  *       500:
- *         description: Errore interno del server.
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
  */
-missionsRouter.delete('/:id', checkAuth, deleteMissionController);
+missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkNotBanned, missionController.deleteMissionController);
 
-/**
- * @swagger
- * /missions/{id}:
- *   put:
- *     tags:
- *       - Missions
- *     summary: Aggiorna completamente una missione esistente (non consentito)
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: ID della missione
- *     responses:
- *       405:
- *         description: Metodo non consentito.
- */
-
-export default missionsRouter;
+export default missionRouter;

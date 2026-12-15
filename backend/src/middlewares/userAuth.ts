@@ -1,12 +1,97 @@
-import "express";
-import { type Request, type Response, NextFunction } from "express";
-import {Router} from "express";
-const checkAuth: Router = Router();
+import type { Request, Response, NextFunction } from "express";
+import { authService } from "../services/authService.ts";
 
-checkAuth.use((req: Request, res: Response, next: NextFunction) => {
-    
-    console.log("Middleware chiamato");
-    next();
-})
+export const userAuth = {
+    checkAuth: (req: Request, res: Response, next: NextFunction) => {
+        console.log("checkAuth middleware called");
+        const token = req.cookies?.access_token;
+        if (!token) {
+            res.status(401).json({ message: "Token mancante." });
+            return;
+        }
+        try {
+            const payload = authService.checkToken(token);
+            if (!payload || typeof payload === "string" || typeof payload.id !== "number") {
+                res.status(401).json({ message: "Token non valido." });
+                return;
+            }
+            res.locals.userId = payload.id;
+            next();
 
-export default checkAuth;
+        } catch (error) {
+            res.status(401).json({ message: "Token non valido o scaduto." });
+            return;
+        }
+    },
+    checkNotBanned: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+        const isBanned = await authService.checkIsBanned(userId);
+        if (isBanned === "permanent") {
+            res.status(403).json({ message: "Mi dispiace, l'account è stato bannato permanentemente." });
+            return;
+        }
+        if (isBanned) {
+            res.status(403).json({ message: "Mi dispiace, l'account è temporaneamente bloccato fino al " + isBanned.toLocaleDateString() + "." });
+            return;
+        }
+        next();
+    },
+    checkIsAdmin: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const isAdmin = await authService.checkIsAdmin(userId);
+        if (!isAdmin) {
+            res.status(403).json({ message: "L'utente non è un admin." });
+            return;
+        }
+
+        next();
+    },
+
+    checkIsNotAdmin: async (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const isAdmin = await authService.checkIsAdmin(userId);
+        if (isAdmin) {
+            res.status(403).json({ message: "L'utente è un admin." });
+            return;
+        }
+
+        next();
+    },
+
+    checkSelf: (req: Request, res: Response, next: NextFunction) => {
+        const userId = res.locals.userId as number | undefined;
+        
+        if (typeof userId !== "number") {
+            res.status(401).json({ message: "Utente non autenticato." });
+            return;
+        }
+
+        const paramId = Number(req.params.id);
+
+        if (!Number.isInteger(paramId) || paramId <= 0) {
+            res.status(400).json({ error: "ID utente non valido." });
+            return;
+        }
+
+        if (userId !== paramId) {
+            res.status(403).json({ message: "Non puoi accedere al profilo di un altro utente." });
+            return;
+        }
+
+        next();
+    }
+};
