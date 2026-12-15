@@ -121,10 +121,48 @@ const routerAuthentication: Router = Router();
  */
 
 routerAuthentication.all('/', checkMethod.authAllMethod);
-routerAuthentication.get('/users', authController.getAllUsers);
+routerAuthentication.all('/users', checkMethod.userMethod);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
+
+/**
+ * @swagger
+ * /auth/users:
+ *   get:
+ *     tags:
+ *       - Auth
+ *     summary: Restituisce tutti gli utenti registrati
+ *     description: Recupera la lista completa di tutti gli utenti presenti nel database (senza esporre le password). Richiede autenticazione
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista degli utenti recuperata con successo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/UserProfile'
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       500:
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
+ */
+routerAuthentication.get('/users', userAuth.checkAuth, authController.getAllUsers);
 
 /**
  * @swagger
@@ -318,6 +356,11 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *     responses:
  *       200:
  *         description: Utente eliminato con successo.
+ *         headers:
+ *           Set-Cookie:
+ *             description: Rimozione del cookie HttpOnly `access_token`.
+ *             schema:
+ *               type: string
  *         content:
  *           application/json:
  *             schema:
@@ -347,7 +390,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *               message: Non puoi accedere al profilo di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:

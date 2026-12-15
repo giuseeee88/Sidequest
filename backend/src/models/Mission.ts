@@ -17,6 +17,7 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
   declare timer: CreationOptional<number | null>;
   declare createdAt: CreationOptional<Date>;
+  
   static createModel(database: Sequelize) {
     return Mission.init(
       {

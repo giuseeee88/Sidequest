@@ -3,9 +3,9 @@ import { handleForwardGeocode, handleReverseGeocode } from "../controllers/mapsC
 import {userAuth} from "../middlewares/userAuth.ts";
 import mapsRateLimiter from "../middlewares/rateLimiterMaps.ts";
 
-const geocodingRouter = Router();
+const geocodingRouter: Router = Router();
 
-geocodingRouter.all("/", userAuth.checkAuth, mapsRateLimiter);
+geocodingRouter.use(userAuth.checkAuth, mapsRateLimiter);
 
 geocodingRouter.get("/forward", handleForwardGeocode);
 
