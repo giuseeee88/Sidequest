@@ -162,7 +162,7 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *             example:
  *               error: Errore interno del server
  */
-routerAuthentication.get('/users', userAuth.checkAuth, authController.getAllUsers);
+routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, authController.getAllUsers);
 
 /**
  * @swagger
@@ -416,6 +416,6 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
 
 export default routerAuthentication;

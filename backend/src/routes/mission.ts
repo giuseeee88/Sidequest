@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
-import { checkMissionOwner } from '../middlewares/checkMission.ts';
+import { checkMissionHasActiveParticipations, checkMissionOwner } from '../middlewares/checkMission.ts';
 import * as missionController from '../controllers/missionController.ts';
 
 const missionRouter: Router = Router();
@@ -331,7 +331,7 @@ missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, missionController.patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, checkMissionHasActiveParticipations, missionController.patchMissionController);
 
 /**
  * @swagger
@@ -392,6 +392,6 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAu
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, missionController.deleteMissionController);
+missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionHasActiveParticipations, checkMissionOwner, missionController.deleteMissionController);
 
 export default missionRouter;

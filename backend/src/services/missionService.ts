@@ -6,23 +6,23 @@ export async function createMission(newMission: {name: string; description: stri
 }
 
 export async function getAllMissions(): Promise<Mission[]> {
-  return Mission.findAll();
+  return Mission.findAll({ where: { isVisible: true } });
 }
 
 export async function findMissionById(id: string): Promise<Mission | null> {
-  return Mission.findByPk(id);
+  return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
 export async function updateMission(name: string, description: string, Mission: Mission): Promise<Mission> {
     return Mission.update({ name, description });
 }
 
-export async function deleteMission(mission: Mission): Promise<void> {
-    await mission.destroy();
+export async function deleteMission(Mission: Mission): Promise<void> {
+    await Mission.destroy();
 }
 
 export async function getSingleMission(id: string): Promise<Mission | null> {
-    return Mission.findByPk(id);
+    return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
 
@@ -79,3 +79,9 @@ export async function getMissionsByUserIdToday(userId: number): Promise<MissionL
   );
 }
 
+export async function checkIfMissionHasActiveParticipations(missionId: number): Promise<boolean> {
+    const participations = await Participation.findAll({
+        where: { FkMissionId: missionId, status: {[Op.eq]: 'pending'} },
+    });
+    return participations.length > 0;
+}

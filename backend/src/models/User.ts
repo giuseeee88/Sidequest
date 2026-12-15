@@ -14,9 +14,9 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare nickname: string;
   declare password: string;
   declare isAdmin: CreationOptional<boolean>;
-  declare isActive: CreationOptional<boolean>;
   declare dataSuspended: CreationOptional<string | null>;
   declare isBanned: CreationOptional<boolean>;
+  declare lastAccess: CreationOptional<Date | null>;
   static hashPassword(password: string): string {
     return createHash("sha256").update(password).digest("hex");
   }
@@ -54,10 +54,10 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           allowNull: false,
           defaultValue: false,
         },
-        isActive: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: true,
+        lastAccess: {
+          type: DataTypes.DATE,
+          allowNull: true,
+          defaultValue: null,
         },
         dataSuspended: {
           type: DataTypes.DATEONLY,

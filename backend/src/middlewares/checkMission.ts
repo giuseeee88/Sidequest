@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { findMissionById } from '../services/missionService.ts';
+import { checkIfMissionHasActiveParticipations, findMissionById } from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
 
 export async function checkMissionOwner(req: Request, res: Response, next: Function) {
@@ -30,4 +30,22 @@ export async function checkMissionOwner(req: Request, res: Response, next: Funct
     }
 
     next();
+}
+
+export async function checkMissionHasActiveParticipations(req: Request, res: Response, next: Function) {
+    const missionId = parseId(req.params.id);
+    const missionexists = await findMissionById(String(missionId));
+
+    if (!missionexists) {
+        res.status(404).json({ error: 'Missione non trovata' });
+        return;
+    }
+    const hasParticipations = await checkIfMissionHasActiveParticipations(missionexists.id);
+    
+    if (hasParticipations) {
+        res.status(400).json({ error: 'La missione ha partecipazioni e non può essere eliminata.' });
+        return;
+    }
+    next();
+
 }

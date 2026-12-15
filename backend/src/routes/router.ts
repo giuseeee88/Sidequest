@@ -1,9 +1,9 @@
 import { Router, type Request, type Response } from 'express';
 import routerAuthentication from './auth.ts';
-import missionRouter from './missions.ts';
+import missionRouter from './mission.ts';
 import appealRouter from './appeal.ts';
 import participationRouter from './participation.ts';
-import profileRouter from './profiles.ts';
+import profileRouter from './profile.ts';
 import mapsRouter from './maps.ts';
 
 const router: Router = Router();

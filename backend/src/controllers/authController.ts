@@ -37,7 +37,8 @@ const authController = {
   },
   
   async signUp(req: Request, res: Response): Promise<void> {
-    const { email, nickname, password, isAdmin, isActive, dataSuspended } = req.body ?? {};
+    const isAdmin = false;
+    const { email, nickname, password, isActive, dataSuspended } = req.body ?? {};
 
     if (typeof email !== "string" || typeof nickname !== "string" || typeof password !== "string" ||
     !email.trim() || !nickname.trim() || !password) {
@@ -94,6 +95,23 @@ const authController = {
   async getAllUsers(_req: Request, res: Response): Promise<void> {
     const users = await authService.getAllUsers();
     res.status(200).json(users);
+  },
+  async logoutBannedUser(req: Request, res: Response, id: number): Promise<void> {
+
+    const { email, password } = req.body ?? {};
+    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+      res.status(400).json({ error: "Email e password sono obbligatorie." });
+      return;
+    }
+
+    const isValid = await authService.checkCredentialsById(id, email, password);
+    if (!isValid) {
+      res.status(401).json({ error: "Credenziali non valide." });
+      return;
+    }
+
+    res.clearCookie("access_token", cookieOptions);
+    res.status(200).json({ message: 'Logout effettuato con successo.' });
   }
 };
 

@@ -4,7 +4,8 @@ import { parseId } from '../utils/parseId.ts';
 import { MissionListDTO } from '../schemas/missionSchema.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description, FkUserId } = req.body ?? {};
+    const { name, description } = req.body ?? {};
+    const FkUserId = res.locals.userId as number | undefined;
     if (!name || !description || typeof FkUserId !== 'number') {
         res.status(400).json({ message: 'Dati non validi.' });
         return;

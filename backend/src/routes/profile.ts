@@ -291,6 +291,6 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             example:
  *               error: Errore interno del server.
  */
-profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkSelf, profileController.patchUserProfile);
+profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, userAuth.checkSelf, profileController.patchUserProfile);
 
 export default profileRouter;

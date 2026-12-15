@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { authService } from '../services/authService.ts';
-
+import authController from "./authController.ts";
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
 
 const profileController = {
@@ -101,7 +101,13 @@ const profileController = {
 
         let updatedUser: UserResult;
 
-        if (dataSuspended === 'ban') updatedUser = await authService.updateBanStatus(user.id);
+        if (dataSuspended === 'ban') 
+            {
+                updatedUser = await authService.updateBanStatus(user.id);
+                
+                authController.logoutBannedUser(req, res, user.id);
+                return;
+            }
         else if (dataSuspended === null) updatedUser = await authService.updateSuspendedUser(user.id, null);
         else {
             if (typeof dataSuspended !== 'string') {

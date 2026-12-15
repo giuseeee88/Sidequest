@@ -119,8 +119,6 @@ Task.belongsTo(Mission, {
     allowNull: false,
   },
   as: "mission",
-  onDelete: "CASCADE",
-  onUpdate: "CASCADE",
 });
 
 export { User, Mission, Appeal, Participation, Task };
