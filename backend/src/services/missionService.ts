@@ -1,8 +1,26 @@
-import { Mission, Participation } from '../models/Database.ts';
+import { Mission, Participation, Task } from '../models/Database.ts';
 import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
-export async function createMission(newMission: {name: string; description: string; FkUserId: number;}): Promise<Mission> {
-  return Mission.create(newMission);
+
+export async function createTask(description: string, missionId: number): Promise<Task> {
+  return Task.create({
+    description,
+    FkMissionId: missionId,
+  });
+}
+
+export async function createMission(newMission: {name: string; description: string; tasks: Array<{ description: string }>; FkUserId: number; }): Promise<Mission> {
+  const mission = await Mission.create({
+    name: newMission.name,
+    description: newMission.description,
+    FkUserId: newMission.FkUserId
+  });
+
+  for (const task of newMission.tasks) {
+    await createTask(task.description, mission.id);
+  }
+
+  return mission;
 }
 
 export async function getAllMissions(): Promise<Mission[]> {
@@ -84,4 +102,10 @@ export async function checkIfMissionHasActiveParticipations(missionId: number): 
         where: { FkMissionId: missionId, status: {[Op.eq]: 'pending'} },
     });
     return participations.length > 0;
+}
+
+export async function getAllTasksByMissionId(missionId: number): Promise<Task[]> {
+    return Task.findAll({
+        where: { FkMissionId: missionId },
+    });
 }

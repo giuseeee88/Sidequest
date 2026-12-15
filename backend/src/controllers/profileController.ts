@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { authService } from '../services/authService.ts';
 import authController from "./authController.ts";
+
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
 
 const profileController = {

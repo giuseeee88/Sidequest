@@ -13,6 +13,8 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string;
+  declare preconditions: CreationOptional<string>;
+  declare luogo: CreationOptional<string>;
   declare isVisible: CreationOptional<boolean>;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
   declare timer: CreationOptional<number | null>;
@@ -33,6 +35,16 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
         description: {
           type: DataTypes.TEXT,
           allowNull: false,
+        },
+        preconditions: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          defaultValue: null,
+        },
+        luogo: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          defaultValue: null,
         },
         isVisible: {
           type: DataTypes.BOOLEAN,
@@ -74,7 +86,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
 /*
 {
   "name": "Esplora la foresta",
-  "description": "Trova il tempio nascosto nella foresta e scatta una foto all'altare.",
-  "FkUserId": 1
+  "description": "Completa tutte le tappe nel parco.",
+  "tasks": [
+    { "description": "Raggiungi l'ingresso nord del parco" },
+    { "description": "Scatta una foto alla fontana centrale" },
+    { "description": "Trova la panchina panoramica" }
+  ]
 }
 */
