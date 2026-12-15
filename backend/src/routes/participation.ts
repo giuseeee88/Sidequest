@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import participationController from '../controllers/participationController.ts';
 import { checkParticipation } from '../middlewares/checkParticipation.ts';
+import { participationMethod } from '../middlewares/checkMethod.ts';
 
 const participationRouter: Router = Router();
 
@@ -31,7 +32,7 @@ const participationRouter: Router = Router();
  *           example: 2
  */
 
-participationRouter.all('/', userAuth.checkAuth, userAuth.checkIsNotAdmin);
+participationRouter.all('/', participationMethod);
 
 /**
  * @swagger
@@ -77,7 +78,7 @@ participationRouter.all('/', userAuth.checkAuth, userAuth.checkIsNotAdmin);
  *             example:
  *               error: Errore durante il recupero delle partecipazioni.
  */
-participationRouter.get('/', participationController.getAllSelfParticipations);
+participationRouter.get('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, participationController.getAllSelfParticipations);
 
 /**
  * @swagger
@@ -151,7 +152,7 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *             example:
  *               error: Errore durante la partecipazione alla missione.
  */
-participationRouter.post('/', checkParticipation.checkValidParticipation, participationController.participateInMission);
+participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkParticipation.checkValidParticipation, participationController.participateInMission);
 
 /**
  * @swagger
@@ -211,6 +212,6 @@ participationRouter.post('/', checkParticipation.checkValidParticipation, partic
  *             example:
  *               error: Errore durante l'eliminazione della partecipazione.
  */
-participationRouter.delete('/', participationController.deleteParticipation);
+participationRouter.delete('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, participationController.deleteParticipation);
 
 export default participationRouter;

@@ -94,3 +94,12 @@ export function profileMethod(req: Request, res: Response, next: Function) {
         return;
     }
 }
+
+export function participationMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}

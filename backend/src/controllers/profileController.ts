@@ -1,9 +1,10 @@
 import type { Request, Response } from 'express';
-import type { User } from '../models/User.ts';
 import { authService } from '../services/authService.ts';
 
+type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
+
 const profileController = {
-    findExistingUserById: async (id: number, res: Response): Promise<User | null> => {
+    findExistingUserById: async (id: number, res: Response): Promise<UserResult> => {
         if (!Number.isInteger(id) || id <= 0) {
             res.status(400).json({ error: 'ID utente non valido.' });
             return null;
@@ -19,7 +20,7 @@ const profileController = {
         return user;
     },
 
-    findExistingUser: async (req: Request<{ id: string }>, res: Response): Promise<User | null> => {
+    findExistingUser: async (req: Request<{ id: string }>, res: Response): Promise<UserResult> => {
         return profileController.findExistingUserById(Number(req.params.id), res);
     },
 
@@ -98,7 +99,7 @@ const profileController = {
             return;
         }
 
-        let updatedUser: User | null;
+        let updatedUser: UserResult;
 
         if (dataSuspended === 'ban') updatedUser = await authService.updateBanStatus(user.id);
         else if (dataSuspended === null) updatedUser = await authService.updateSuspendedUser(user.id, null);
