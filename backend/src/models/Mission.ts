@@ -15,7 +15,8 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare description: string;
   declare isVisible: CreationOptional<boolean>;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
-
+  declare timer: CreationOptional<number | null>;
+  declare createdAt: CreationOptional<Date>;
   static createModel(database: Sequelize) {
     return Mission.init(
       {
@@ -36,6 +37,21 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           type: DataTypes.BOOLEAN,
           allowNull: false,
           defaultValue: true,
+        },
+        timer:{
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: null,
+          validate:{
+            isInt: true,
+            min: 30,    //30 secondi
+            max: 60*60*24*30, // 30 giorni
+          }
+        },
+        createdAt: {
+          type: DataTypes.DATE,
+          allowNull: false,
+          defaultValue: DataTypes.NOW,
         },
         FkUserId: {
           type: DataTypes.INTEGER,

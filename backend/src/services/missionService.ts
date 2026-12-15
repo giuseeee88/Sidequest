@@ -1,5 +1,6 @@
 import { Mission, Participation } from '../models/Database.ts';
-
+import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
+import { Op } from "sequelize";
 export async function createMission(newMission: {name: string; description: string; FkUserId: number;}): Promise<Mission> {
   return Mission.create(newMission);
 }
@@ -24,6 +25,7 @@ export async function getSingleMission(id: string): Promise<Mission | null> {
     return Mission.findByPk(id);
 }
 
+
 export async function getCreatorId(missionId: number): Promise<number | null> {
     const mission = await Mission.findByPk(missionId);
     if (!mission) {
@@ -42,3 +44,38 @@ export async function checkIfAlreadyParticipated(userId: number, missionId: numb
     });
     return existing !== null;
 }
+export async function getMissionsByUserId(userId: number): Promise<MissionListDTO> {
+  const missions = await Mission.findAll({
+    where: { FkUserId: userId },
+  });
+  return missionListResponseSchema.parse(
+    missions.map((mission) => mission.toJSON())
+  );
+}
+
+export async function getMissionsByUserIdToday(userId: number): Promise<MissionListDTO> {
+  const now = new Date();
+
+  const startOfUtcDay = new Date(Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+    0, 0, 0, 0
+  ));
+  const startOfNextUtcDay = new Date(startOfUtcDay.getTime() + 24 * 60 * 60 * 1000);
+
+  const missions = await Mission.findAll({
+    where: {
+      FkUserId: userId,
+      createdAt: {
+        [Op.gte]: startOfUtcDay,
+        [Op.lt]: startOfNextUtcDay,
+      },
+    },
+  });
+
+  return missionListResponseSchema.parse(
+    missions.map((mission) => mission.toJSON())
+  );
+}
+

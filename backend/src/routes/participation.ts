@@ -4,6 +4,7 @@ import participationController from '../controllers/participationController.ts';
 import { checkParticipation } from '../middlewares/checkParticipation.ts';
 import { participationMethod } from '../middlewares/checkMethod.ts';
 
+import dailyUserActions from '../middlewares/dailyUserActions.ts';
 const participationRouter: Router = Router();
 
 /**
@@ -152,7 +153,7 @@ participationRouter.get('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, parti
  *             example:
  *               error: Errore durante la partecipazione alla missione.
  */
-participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkParticipation.checkValidParticipation, participationController.participateInMission);
+participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkParticipation.checkValidParticipation, dailyUserActions.checkParticipations, participationController.participateInMission);
 
 /**
  * @swagger
