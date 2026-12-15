@@ -213,6 +213,6 @@ participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, user
  *             example:
  *               error: Errore durante l'eliminazione della partecipazione.
  */
-participationRouter.delete('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, participationController.deleteParticipation);
+participationRouter.delete('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, participationController.deleteParticipation);
 
 export default participationRouter;

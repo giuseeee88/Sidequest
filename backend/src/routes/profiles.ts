@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
-import { profileMethod } from '../middlewares/checkMethod.ts';
+import { profileMethod, profileSuspensionMethod } from '../middlewares/checkMethod.ts';
 import profileController from '../controllers/profileController.ts';
 
 const profileRouter: Router = Router();
@@ -74,6 +74,8 @@ const profileRouter: Router = Router();
  *           example: "2026-12-20"
  *           description: Data di fine sospensione (YYYY-MM-DD oppure DD-MM-YYYY, successiva a oggi), "ban" per ban permanente (isBanned = true), oppure null per rimuovere sospensione e ban.
  */
+
+profileRouter.all('/suspension', profileSuspensionMethod);
 
 /**
  * @swagger
@@ -190,7 +192,7 @@ profileRouter.all('/:id', profileMethod);
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *               message: Non puoi accedere al profilo di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
@@ -217,7 +219,7 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *     tags:
  *       - Profiles
  *     summary: Aggiorna parzialmente il profilo dell'utente autenticato
- *     description: Aggiorna uno o più campi del profilo (email, nickname, password) dell'utente autenticato. Consentito solo al proprietario dell'account.
+ *     description: Aggiorna uno o più campi del profilo (email, nickname, password) dell'utente autenticato. Consentito solo al proprietario dell'account (non amministratore).
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -263,7 +265,7 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *               message: Non puoi accedere al profilo di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
