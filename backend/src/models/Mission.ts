@@ -45,7 +45,7 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           defaultValue: null,
           validate:{
             isInt: true,
-            min: 30,    //30 secondi
+            min: 60,    //60 secondi
             max: 60*60*24*30, // 30 giorni
           }
         },

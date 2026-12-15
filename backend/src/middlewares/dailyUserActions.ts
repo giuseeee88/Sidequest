@@ -5,14 +5,16 @@ import participationService from "../services/participationService.ts";
 const dailyUserActions = {
   async checkMissions(req: Request, res: Response, next: NextFunction): Promise<void> {
     const userId = res.locals.userId as number;
-    
+    const timer = req.body?.timer ?? null;
     const missions = await missionService.getMissionsByUserIdToday(userId);
-    if (missions.length >= 10) {
+    if (missions.length == 10) {
       res.status(400).json({
-        message: "Hai raggiunto il limite massimo di 10 missioni create in un giorno. Riprova domani.",
+        message: "Hai raggiunto il limite massimo di 10 missioni totali create in un giorno. Riprova domani.",
       });
       return;
     }
+    if (timer !== null)
+        this.checkSecretMissions(req, res, next);
     next();
   },
 
@@ -20,7 +22,7 @@ const dailyUserActions = {
     const userId = res.locals.userId as number;
     const missions = await missionService.getMissionsByUserIdToday(userId);
     const secretMissions = missions.filter(mission => mission.timer !== null);
-    if (secretMissions.length >= 5) {
+    if (secretMissions.length == 5) {
       res.status(400).json({
         message: "Hai raggiunto il limite massimo di 5 missioni segrete. Riprova domani.",
       });

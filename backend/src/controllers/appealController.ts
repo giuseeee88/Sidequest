@@ -46,7 +46,7 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         res.status(404).json({ error: "Missione non trovata." });
         return;
     }
-
+    try {
     const appeal = await appealService.createAppeal({
         description: description.trim(),
         FkUserId: userId,
@@ -62,6 +62,11 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
     }
     
     res.status(201).json(appeal);
+    }
+    catch (error) {
+        if(error instanceof Error)
+         res.status(400).json({ error: error.message });
+    }
 }
 
 export async function updateAppealStatus(req: Request<{ id: string }>, res: Response): Promise<void> {

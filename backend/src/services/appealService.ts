@@ -1,5 +1,6 @@
 
-import { Appeal, User } from '../models/Database.ts';
+import { Appeal, User, Participation, Mission } from '../models/Database.ts';
+import { findMissionById } from './missionService.ts';
 
 export async function getAllAppeals(): Promise<Appeal[]> {
   return await Appeal.findAll();
@@ -16,8 +17,24 @@ export async function getAllOwnedAppeals(userId: number): Promise<Appeal[]> {
 
 
 export async function createAppeal(newAppeal: { description: string; FkUserId: number; FkMissionId?: number | null; }): Promise<Appeal | null> {
-  const missionId = newAppeal.FkMissionId ?? null;
+  let missionId: number;
+  if(newAppeal.FkMissionId != null) {
+    missionId = newAppeal.FkMissionId;
+  }
+  else throw new Error("Missione non trovata.");
+  
+  const mission =  await findMissionById(missionId.toString());
+  const checkUserParticipatedInMission =  await Participation.findOne({
+    where: {
+      FkUserId: newAppeal.FkUserId,
+      FkMissionId: missionId,
+    },
+  });
+  const checkUserIsOwnerOfMission = mission?.FkUserId === newAppeal.FkUserId;
 
+  if(!checkUserParticipatedInMission && !checkUserIsOwnerOfMission) {
+    throw new Error("Non puoi fare ricorso per una missione a cui non hai partecipato o che non hai creato.");
+  }
   const existingAppeal = await Appeal.findOne({
     where: {
       FkUserId: newAppeal.FkUserId,
@@ -46,8 +63,17 @@ export async function updateAppealStatus(
   appeal.status = newStatus;
   await appeal.save();
 
-  if (newStatus === "approved" && appeal.FkMissionId === null) {
+  if (newStatus === "approved") {
+    if (appeal.FkMissionId === null) {
       await unsuspendUser(appeal.FkUserId);
+    } else {
+      await Mission.update(
+        { isVisible: true },
+        { where: { id: appeal.FkMissionId } }
+      );
+    }
+    await appeal.destroy();
+
   }
 
   return appeal;
@@ -55,7 +81,7 @@ export async function updateAppealStatus(
 
 export async function unsuspendUser(userId: number): Promise<void> {
   await User.update(
-    { dataSuspended: null },
+    { dataSuspended: null, isBanned: false },
     { where: { id: userId } }
   );
 }

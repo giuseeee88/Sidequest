@@ -18,7 +18,8 @@ export async function updateMission(name: string, description: string, Mission: 
 }
 
 export async function deleteMission(Mission: Mission): Promise<void> {
-    await Mission.destroy();
+    //await Mission.destroy();
+    await Mission.update({ isVisible: false,  });
 }
 
 export async function getSingleMission(id: string): Promise<Mission | null> {

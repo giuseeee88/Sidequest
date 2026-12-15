@@ -3,6 +3,7 @@ import { userAuth } from '../middlewares/userAuth.ts';
 import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
 import { checkMissionHasActiveParticipations, checkMissionOwner } from '../middlewares/checkMission.ts';
 import * as missionController from '../controllers/missionController.ts';
+import dailyUserActions from '../middlewares/dailyUserActions.ts';
 
 const missionRouter: Router = Router();
 
@@ -148,7 +149,7 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               error: Errore interno del server
  */
-missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, missionController.createMissionController);
+missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, dailyUserActions.checkMissions, missionController.createMissionController);
 
 missionRouter.all('/:id', missionIdMethod);
 

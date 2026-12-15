@@ -51,13 +51,23 @@ const participationService = {
             if (!participation) {
                 return false;
             }
-            await participation.destroy();
+            await participation.update({status: "abbandoned"});
                 return true;
         } catch (error) {
             console.error("Errore durante l'eliminazione della partecipazione:", error);
             throw new Error("Errore durante l'eliminazione della partecipazione.");
         }
     },
+    checkIfAlreadyParticipated: async (userId: number, missionId: number) : Promise<boolean> => {
+        try {
+            const existing = await Participation.findOne({
+                where: { FkUserId: userId, FkMissionId: missionId },
+            });
+            return existing !== null;
+        } catch (error) {
+            throw new Error("Errore durante il controllo della partecipazione.");
+        }
+    }
 }
 
 

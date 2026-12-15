@@ -14,14 +14,14 @@ export class Participation extends Model<InferAttributes<Participation>,
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: ForeignKey<Mission["id"]>;
   declare createdAt: Date;
-  declare status: "pending" | "approved" | "rejected";
+  declare status: "pending" | "approved" | "rejected" |"abbandoned";
 
   static createModel(database: Sequelize) {
     return Participation.init(
       {
         FkUserId: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
           primaryKey: true,
           references: {
             model: "Users",
@@ -32,7 +32,7 @@ export class Participation extends Model<InferAttributes<Participation>,
         },
         FkMissionId: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
           primaryKey: true,
           references: {
             model: "Missions",
@@ -42,7 +42,7 @@ export class Participation extends Model<InferAttributes<Participation>,
           onUpdate: "CASCADE",
         },
         status:{
-          type: DataTypes.ENUM("pending", "approved", "rejected"),
+          type: DataTypes.ENUM("pending", "approved", "rejected", "abbandoned"),
           allowNull: false,
           defaultValue: "pending",
         },

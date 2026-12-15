@@ -1,7 +1,16 @@
 import type { Request, Response } from 'express';
+import { z } from 'zod';
 import { authService } from '../services/authService.ts';
 import authController from "./authController.ts";
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
+
+const suspendedDateSchema = z.string().transform((val) => {
+    const parts = val.split('-');
+    if (parts.length === 3 && parts[0]?.length === 2 && parts[1]?.length === 2 && parts[2]?.length === 4) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+    return val;
+}).pipe(z.iso.date());
 
 const profileController = {
     findExistingUserById: async (id: number, res: Response): Promise<UserResult> => {
@@ -27,8 +36,8 @@ const profileController = {
     getProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {
         const user = await profileController.findExistingUser(req, res);
         if (!user) return;
-
-        res.status(200).json(user);
+        const { password, ...userWithoutPassword } = user; 
+        res.status(200).json(userWithoutPassword);
     },
 
     patchUserProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {
@@ -115,17 +124,13 @@ const profileController = {
                 return;
             }
 
-            let isoDate: string;
-            
-            if (/^\d{4}-\d{2}-\d{2}$/.test(dataSuspended)) {
-                isoDate = dataSuspended;
-            } else if (/^\d{2}-\d{2}-\d{4}$/.test(dataSuspended)) {
-                const [day, month, year] = dataSuspended.split('-');
-                isoDate = `${year}-${month}-${day}`;
-            } else {
+            const parsedDate = suspendedDateSchema.safeParse(dataSuspended);
+            if (!parsedDate.success) {
                 res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
                 return;
             }
+
+            const isoDate = parsedDate.data;
 
             const today = new Date().toISOString().slice(0, 10);
             if (isoDate <= today) {

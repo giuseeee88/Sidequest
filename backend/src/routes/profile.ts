@@ -210,7 +210,7 @@ profileRouter.all('/:id', profileMethod);
  *             example:
  *               error: Errore interno del server.
  */
-profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileController.getProfile);
+profileRouter.get('/:id', userAuth.checkAuth, profileController.getProfile);
 
 /**
  * @swagger

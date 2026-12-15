@@ -35,7 +35,7 @@ User.hasMany(Mission, {
     allowNull: false,
   },
   as: "createdMissions",
-  onDelete: "CASCADE",
+  onDelete: "SET NULL",
   onUpdate: "CASCADE",
 });
 
