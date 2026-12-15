@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { checkIfMissionHasActiveParticipations, findMissionById } from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
 

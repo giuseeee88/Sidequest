@@ -1,16 +1,33 @@
 import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
 import { parseId } from '../utils/parseId.ts';
-import { MissionListDTO } from '../schemas/missionSchema.ts';
+import type { MissionListDTO } from '../schemas/missionSchema.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description } = req.body ?? {};
+    const { name, description, tasks } = req.body ?? {};
     const FkUserId = res.locals.userId as number | undefined;
-    if (!name || !description || typeof FkUserId !== 'number') {
+
+    if (typeof name !== 'string' || !name.trim() || typeof description !== 'string' || !description.trim() || tasks.length === 0 || typeof FkUserId !== 'number') {
         res.status(400).json({ message: 'Dati non validi.' });
         return;
     }
-    const mission = await missionService.createMission({ name, description, FkUserId });
+
+    const validTasks: Array<{ description: string }> = [];
+    
+    for (const task of tasks) {
+        if (!task || typeof task.description !== 'string' || !task.description.trim()) {
+            res.status(400).json({ message: 'Ogni task deve avere una descrizione valida.' });
+            return;
+        }
+        validTasks.push({ description: task.description.trim() });
+    }
+
+    const mission = await missionService.createMission({
+        name: name.trim(),
+        description: description.trim(),
+        tasks: validTasks,
+        FkUserId,
+    });
     res.status(201).json(mission);
 }
 
@@ -88,8 +105,7 @@ export async function getMissionsByUserIdController(req: Request<{ userId: strin
   res.status(200).json(userMissions);
 }
 
-export async function getMissionsByUserIdTodayController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>
-): Promise<void> {
+export async function getMissionsByUserIdTodayController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>): Promise<void> {
   const userId = parseId(req.params.userId);
   if (userId === null) {
     res.status(400).json({ error: "ID utente non valido." });
@@ -97,4 +113,22 @@ export async function getMissionsByUserIdTodayController(req: Request<{ userId: 
   }
   const userMissionsToday = await missionService.getMissionsByUserIdToday(userId);
   res.status(200).json(userMissionsToday);
+}
+
+export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const missionId = parseId(req.params.id);
+
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+    
+    const tasks = await missionService.getAllTasksByMissionId(missionId);
+
+    if(!tasks || tasks.length === 0) {
+        res.status(404).json({ error: 'Nessun task trovato per questa missione.' });
+        return;
+    }
+
+    res.status(200).json(tasks);
 }

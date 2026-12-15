@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
 import * as appealService from '../services/appealService.ts';
 import { parseId } from '../utils/parseId.ts';
-import {authService} from "../services/authService.ts";
-import {getSingleMission} from "../services/missionService.ts";
+import { authService } from "../services/authService.ts";
+import { getSingleMission } from "../services/missionService.ts";
 
 export async function getAllAppeals(req: Request, res: Response): Promise<void> {
     const appeals = await appealService.getAllAppeals();

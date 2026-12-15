@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authService } from '../services/authService.ts';
 import authController from "./authController.ts";
+
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
 
 const suspendedDateSchema = z.string().transform((val) => {

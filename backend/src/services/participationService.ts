@@ -1,4 +1,4 @@
-import { Op } from "sequelize/lib/operators";
+import { Op } from "sequelize";
 import { Participation } from "../models/Database.ts";
 
 const participationService = {

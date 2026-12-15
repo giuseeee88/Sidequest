@@ -80,11 +80,12 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
 
 /*
 {
-  "email": "mario.rossi@sidequest.it",
-  "nickname": "mariorossi",
-  "password": "Password123!",
+  "email": "ciao1@sidequest.it",
+  "nickname": "ciao1",
+  "password": "ciao1",
   "isAdmin": false,
-  "isActive": true,
-  "dataSuspended": null
+  "lastAccess": null,
+  "dataSuspended": null,
+  "isBanned": false
 }
 */

@@ -36,12 +36,36 @@ const missionRouter: Router = Router();
  *         FkUserId:
  *           type: integer
  *           example: 1
+ *     Task:
+ *       type: object
+ *       required:
+ *         - id
+ *         - description
+ *         - FkMissionId
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         description:
+ *           type: string
+ *           example: Raggiungi l'ingresso nord del parco
+ *         FkMissionId:
+ *           type: integer
+ *           example: 1
+ *     CreateTaskRequest:
+ *       type: object
+ *       required:
+ *         - description
+ *       properties:
+ *         description:
+ *           type: string
+ *           example: Raggiungi l'ingresso nord del parco
  *     CreateMissionRequest:
  *       type: object
  *       required:
  *         - name
  *         - description
- *         - FkUserId
+ *         - tasks
  *       properties:
  *         name:
  *           type: string
@@ -49,9 +73,11 @@ const missionRouter: Router = Router();
  *         description:
  *           type: string
  *           example: Trova il tempio nascosto nella foresta
- *         FkUserId:
- *           type: integer
- *           example: 1
+ *         tasks:
+ *           type: array
+ *           minItems: 1
+ *           items:
+ *             $ref: '#/components/schemas/CreateTaskRequest'
  *     UpdateMissionRequest:
  *       type: object
  *       properties:
@@ -394,5 +420,67 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAu
  *               error: Errore interno del server
  */
 missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionHasActiveParticipations, checkMissionOwner, missionController.deleteMissionController);
+
+/**
+ * @swagger
+ * /missions/{id}/tasks:
+ *   get:
+ *     tags:
+ *       - Missions
+ *     summary: Restituisce tutti i task di una missione
+ *     description: Recupera la lista completa dei task associati alla missione identificata dal suo ID. Richiede autenticazione
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione di cui recuperare i task
+ *     responses:
+ *       200:
+ *         description: Lista dei task della missione recuperata con successo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Task'
+ *       400:
+ *         description: ID della missione non valido.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: ID della missione non valido.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       404:
+ *         description: Nessun task trovato per questa missione
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Nessun task trovato per questa missione
+ *       500:
+ *         description: Errore interno del server
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server
+ */
+missionRouter.get('/:id/tasks', userAuth.checkAuth, missionController.getAllTaskByMissionId);
+
 
 export default missionRouter;
