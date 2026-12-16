@@ -34,6 +34,11 @@ const missionRouter: Router = Router();
  *           type: boolean
  *           default: true
  *           example: true
+ *         timer:
+ *           type: integer
+ *           nullable: true
+ *           description: Durata in secondi a disposizione per completare la missione dopo la partecipazione (min 60, max 2592000)
+ *           example: 10800
  *         FkUserId:
  *           type: integer
  *           example: 1
@@ -79,6 +84,11 @@ const missionRouter: Router = Router();
  *           minItems: 1
  *           items:
  *             $ref: '#/components/schemas/CreateTaskRequest'
+ *         timer:
+ *           type: integer
+ *           nullable: true
+ *           description: Durata in secondi (opzionale, tra 60 e 2592000)
+ *           example: 10800
  *     UpdateMissionRequest:
  *       type: object
  *       properties:

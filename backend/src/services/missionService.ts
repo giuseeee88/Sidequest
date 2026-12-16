@@ -2,15 +2,23 @@ import { Mission, Participation, Task } from '../models/Database.ts';
 import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
-import mission from '../routes/mission.ts';
 
-
-
-export async function createMission(newMission: {name: string; description: string; tasks: Array<{ description: string }>; FkUserId: number; }): Promise<Mission> {
+export async function createMission(newMission: {
+  name: string;
+  description: string;
+  tasks: Array<{ description: string }>;
+  FkUserId: number;
+  timer?: number | null;
+  preconditions?: string | null;
+  luogo?: string | null;
+}): Promise<Mission> {
   const mission = await Mission.create({
     name: newMission.name,
     description: newMission.description,
-    FkUserId: newMission.FkUserId
+    FkUserId: newMission.FkUserId,
+    timer: newMission.timer ?? null,
+    preconditions: newMission.preconditions ?? null,
+    luogo: newMission.luogo ?? null,
   });
 
   for (const task of newMission.tasks) {
@@ -129,15 +137,10 @@ export async function adminDeleteMission(mission: Mission): Promise<void> {
     await mission.destroy();
 }
 
-
-export function getSingleTaskById(taskId: number) {
-    throw new Error('Function not implemented.');
-}
-
-export async function activateTimerForMission(missionid: number, expiresAt: Date): Promise<Date | null> {
-  const mission = await Mission.findByPk(missionid);
-  if (!mission) {
-    return null;
-  }
-  return mission.expiresAt;
+export async function getMissionByIdTask(taskId: number): Promise<Mission | null> {
+    const task = await Task.findByPk(taskId);
+    if (!task) {
+        return null;
+    }
+    return Mission.findByPk(task.FkMissionId);
 }

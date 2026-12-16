@@ -28,7 +28,7 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
         return;
     }
 
-    if (mission.expiresAt !== null && !isCreator && !isAdmin) {
+    if (mission.timer !== null && !isCreator && !isAdmin) {
         const isUserParticipating = await missionService.checkIfAlreadyParticipated(userId, missionId);
         if (!isUserParticipating) {
             res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di una missione a tempo senza partecipare.' });
@@ -55,9 +55,23 @@ export async function getSingleTaskById(req: Request<{ idTask: string }>, res: R
     }
 
     const task = await taskService.getSingleTaskById(idTask);
-    
     if(!task) {
         res.status(404).json({ error: 'Task non trovato.' });
+        return;
+    }
+    const mission = await missionService.getMissionByIdTask(idTask);
+    if(!mission) {
+        res.status(404).json({ error: 'Missione non trovata.' });
+        return;
+    }
+
+    if(!mission.isVisible) {
+        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
+        return;
+    }
+
+    if(mission?.id !== task?.FkMissionId) {
+        res.status(400).json({ error: 'Il task non appartiene alla missione specificata.' });
         return;
     }
 
@@ -100,10 +114,20 @@ export async function deleteTask(req: Request<{ idTask: string }>, res: Response
     res.status(200).json({ message: 'Task eliminato con successo.' });
 }
 
-export async function createTask(req: Request, res: Response): Promise<void> {
-    const task = await taskService.createTask(req.body.description, req.body.missionId);
+
+export async function createTask(req: Request<{}, {}, { description: string, missionId: number }>, res: Response): Promise<void> {
+    const missionId = parseId(req.body.missionId);
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+    const task = await taskService.createTask(req.body.description, missionId);
     if (!task) {
         res.status(400).json({ error: 'Impossibile creare il task.' });
+        return;
+    }
+    if(task.FkMissionId !== missionId) {  
+        res.status(400).json({ error: 'Il task non appartiene alla missione specificata.' });
         return;
     }
     res.status(201).json(task);

@@ -8,6 +8,10 @@ import {
   type InferCreationAttributes,
 } from "sequelize";
 import type { User } from "./User.ts";
+import {
+  MAX_MISSION_TIMER_SECONDS,
+  MIN_MISSION_TIMER_SECONDS,
+} from "../utils/parseTimer.ts";
 
 export class Mission extends Model<InferAttributes<Mission>, InferCreationAttributes<Mission>> {
   declare id: CreationOptional<number>;
@@ -18,7 +22,7 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare isVisible: CreationOptional<boolean>;
   declare status: CreationOptional<"active" | "suspended" | "removed" | "deleted_by_author">;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
-  declare expiresAt: CreationOptional<Date | null>;
+  declare timer: CreationOptional<number | null>;
   declare createdAt: CreationOptional<Date>;
   
   static createModel(database: Sequelize) {
@@ -57,26 +61,21 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           allowNull: false,
           defaultValue: "active",
         },
-       expiresAt: {
-        type: DataTypes.DATE,
-        allowNull: true,
-        defaultValue: null,
+        timer: {
+          type: DataTypes.INTEGER,
+          allowNull: true,
+          defaultValue: null,
           validate: {
-            isDate: true,
-            isWithinRange(value: Date | string | null) {
-              if (value === null || value === undefined) return;
-
-              const expiresTime = new Date(value).getTime();
-              const now = Date.now();
-              const minTime = now + 60 * 1000;                  // 60 secondi
-              const maxTime = now + 30 * 24 * 60 * 60 * 1000;   // 30 giorni
-
-              if (expiresTime < minTime) {
-                throw new Error("La data di scadenza deve essere almeno 60 secondi nel futuro.");
-              }
-              if (expiresTime > maxTime) {
-                throw new Error("La data di scadenza non può superare i 30 giorni da ora.");
-              }
+            isInt: {
+              msg: "Il timer deve essere un numero intero di secondi.",
+            },
+            min: {
+              args: [MIN_MISSION_TIMER_SECONDS],
+              msg: "Il timer deve essere di almeno 60 secondi.",
+            },
+            max: {
+              args: [MAX_MISSION_TIMER_SECONDS],
+              msg: "Il timer non può superare i 30 giorni (2592000 secondi).",
             },
           },
         },

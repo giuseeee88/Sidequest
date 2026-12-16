@@ -1,5 +1,6 @@
 import { Op } from "sequelize";
-import { Participation } from "../models/Database.ts";
+import { Participation, Mission } from "../models/Database.ts";
+import { calculateExpiresAt } from "../utils/parseTimer.ts";
 
 const participationService = {
     getAllSelfParticipations: async (userId: number) : Promise<Participation[]> => {
@@ -25,25 +26,44 @@ const participationService = {
             throw new Error("Errore durante il recupero delle partecipazioni.");
         }
     },
-     getAllSecretMissionParticipationsToday: async (userId: number) : Promise<Participation[]> => {
-         try {
+     getAllSecretMissionParticipationsToday: async (userId: number): Promise<Participation[]> => {
+        try {
+            const startOfTodayUTC = new Date();
+            startOfTodayUTC.setUTCHours(0, 0, 0, 0);
+
             const participations = await Participation.findAll({
-                where: { FkUserId: userId, createdAt: { [Op.gte]: new Date(new Date().setHours(0, 0, 0, 0)), expiresAt: { [Op.ne]: null } } },
+            where: {
+                FkUserId: userId,
+                createdAt: { [Op.gte]: startOfTodayUTC },
+                expiresAt: { [Op.ne]: null },
+                status: { [Op.ne]: "abbandoned" },
+            },
             });
+
             return participations;
         } catch (error) {
             console.error("Errore durante il recupero delle partecipazioni:", error);
             throw new Error("Errore durante il recupero delle partecipazioni.");
         }
-    },
+        },
     participateInMission: async (userId: number, missionId: number) : Promise<Participation> => {
-        
         try {
+            const mission = await Mission.findByPk(missionId);
+            if (!mission) {
+                throw new Error("Missione non trovata.");
+            }
+            let expiresAt: Date | null;
+            const now = new Date();
+            if(mission.timer !== null){
+                expiresAt = calculateExpiresAt(mission.timer, now);
+            }
+            else expiresAt = null;
             const participation = await Participation.create({
                 FkUserId: userId,
                 FkMissionId: missionId,
-                createdAt: new Date(),
+                createdAt: now,
                 status: "pending",
+                expiresAt,
             });
             return participation;
         } catch (error) {

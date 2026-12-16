@@ -2,13 +2,41 @@ import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
 import { parseId } from '../utils/parseId.ts';
 import type { MissionListDTO } from '../schemas/missionSchema.ts';
+import {
+    MAX_MISSION_TIMER_SECONDS,
+    MIN_MISSION_TIMER_SECONDS,
+} from '../utils/parseTimer.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description, tasks } = req.body ?? {};
+    const { name, description, tasks, timer, preconditions, luogo } = req.body ?? {};
     const FkUserId = res.locals.userId as number | undefined;
 
     if (typeof name !== 'string' || !name.trim() || typeof description !== 'string' || !description.trim() || !Array.isArray(tasks) || tasks.length === 0 || typeof FkUserId !== 'number') {
         res.status(400).json({ message: 'I dati della missione non sono validi.' });
+        return;
+    }
+
+    if (
+        timer !== undefined &&
+        timer !== null &&
+        (typeof timer !== 'number' ||
+            !Number.isInteger(timer) ||
+            timer < MIN_MISSION_TIMER_SECONDS ||
+            timer > MAX_MISSION_TIMER_SECONDS)
+    ) {
+        res.status(400).json({
+            message: `Il timer deve essere un intero in secondi tra ${MIN_MISSION_TIMER_SECONDS} e ${MAX_MISSION_TIMER_SECONDS} (30 giorni), oppure null.`,
+        });
+        return;
+    }
+
+    if (preconditions !== undefined && preconditions !== null && typeof preconditions !== 'string') {
+        res.status(400).json({ message: 'Le precondizioni devono essere una stringa o null.' });
+        return;
+    }
+
+    if (luogo !== undefined && luogo !== null && typeof luogo !== 'string') {
+        res.status(400).json({ message: 'Il luogo deve essere una stringa o null.' });
         return;
     }
 
@@ -27,6 +55,9 @@ export async function createMissionController(req: Request, res: Response): Prom
         description: description.trim(),
         tasks: validTasks,
         FkUserId,
+        timer: timer ?? null,
+        preconditions: typeof preconditions === 'string' && preconditions.trim() ? preconditions.trim() : null,
+        luogo: typeof luogo === 'string' && luogo.trim() ? luogo.trim() : null,
     });
     res.status(201).json(mission);
 }

@@ -75,7 +75,7 @@ export async function checkIfMissionIsSecret(req: Request, res: Response, next: 
         return;
     }
 
-    if(missionExists?.expiresAt !== null) {
+    if(missionExists?.timer !== null) {
         res.status(400).json({ error: 'La missione è a tempo e non può essere modificata.' });
         return;
     }

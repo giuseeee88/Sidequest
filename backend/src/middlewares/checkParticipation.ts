@@ -30,7 +30,7 @@ export const checkParticipation = {
             }
             const userHasParticipated = await missionService.checkIfAlreadyParticipated(userId, missionId);
 
-            if(singleMission.expiresAt !== null && userHasParticipated) {
+            if(singleMission.timer !== null && userHasParticipated) {
                     res.status(409).json({ error: "Hai già partecipato a questa missione." });
                     return;
             }

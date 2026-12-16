@@ -45,7 +45,7 @@ const authController = {
       res.status(400).json({ error: "Email, nickname e password sono obbligatori." });
       return;
     }
-
+    
     const user = await authService.signUp({
       email,
       nickname,

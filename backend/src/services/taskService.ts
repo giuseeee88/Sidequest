@@ -13,6 +13,11 @@ export async function getAllTasksByMissionId(missionId: number): Promise<Task[]>
 }
 
 export async function getSingleTaskById(taskId: number): Promise<Task | null> {
+  const task = await Task.findByPk(taskId);
+  if(!task) {
+    return null;
+  }
+
   return Task.findByPk(taskId);
 }
 

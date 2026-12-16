@@ -1,12 +1,19 @@
 import type { Request, Response } from 'express';
 import participationService from '../services/participationService.ts';
+import { getRemainingTime } from '../utils/parseTimer.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
         const id = res.locals.userId;
         try{
             const participations = await participationService.getAllSelfParticipations(id);
-            res.status(200).json(participations);
+            const serverNow = new Date();
+            const response = participations.map((participation) => ({
+                ...participation.toJSON(),
+                remainingTime: getRemainingTime(participation.expiresAt, serverNow),
+                serverNow,
+            }));
+            res.status(200).json(response);
         } catch (error) {
             console.error("Errore durante il recupero delle partecipazioni:", error);
             res.status(500).json({ error: "Errore durante il recupero delle partecipazioni." });
@@ -18,7 +25,12 @@ const participationController = {
         const { missionId } = req.body ?? {};
         try {
             const participation = await participationService.participateInMission(userId, missionId);
-            res.status(201).json(participation);
+            const serverNow = new Date();
+            res.status(201).json({
+                ...participation.toJSON(),
+                remainingTime: getRemainingTime(participation.expiresAt, serverNow),
+                serverNow,
+            });
         } catch (error) {
             console.error("Errore durante la partecipazione alla missione:", error);
             res.status(500).json({ error: "Errore durante la partecipazione alla missione." });
