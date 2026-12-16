@@ -122,6 +122,7 @@ export async function getMissionsByUserIdTodayController(req: Request<{ userId: 
 
 export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
     const missionId = parseId(req.params.id);
+    console.log('missionId:', missionId); // Log the missionId for debugging
 
     if (missionId === null) {
         res.status(400).json({ error: 'ID della missione non valido.' });
