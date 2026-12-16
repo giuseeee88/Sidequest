@@ -6,9 +6,15 @@ import {
     MAX_MISSION_TIMER_SECONDS,
     MIN_MISSION_TIMER_SECONDS,
 } from '../utils/parseTimer.ts';
+import {createMissionSchema} from "../schemas/missionSchema.ts";
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
-    const { name, description, tasks, timer, preconditions, luogo } = req.body ?? {};
+    const parsed = createMissionSchema.safeParse(req.body);
+    if (!parsed.success) {
+        res.status(400).json({ message: 'I dati della missione non sono validi.' });
+        return;
+    }
+    const { name, description, tasks, timer, preconditions, luogo } = parsed.data;
     const FkUserId = res.locals.userId as number | undefined;
 
     if (typeof name !== 'string' || !name.trim() || typeof description !== 'string' || !description.trim() || !Array.isArray(tasks) || tasks.length === 0 || typeof FkUserId !== 'number') {

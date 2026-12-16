@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const loginSchema = z.object({
   email: z.email("Email non valida."),
-  password: z.string().min(1, "La password è obbligatoria."),
+  password: z.string().min(8, "La password è obbligatoria.")
 });
 
 export const signUpSchema = z.object({
