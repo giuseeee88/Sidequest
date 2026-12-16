@@ -3,7 +3,7 @@ import { userAuth } from '../middlewares/userAuth.ts';
 import { taskIdMethod } from '../middlewares/checkMethod.ts';
 import * as taskController from '../controllers/taskController.ts';
 import * as missionMiddlewares from '../middlewares/checkMission.ts';
-import * as checkMission from '../middlewares/checkMission.ts';
+import { checkTaskOwner } from '../middlewares/checkTask.ts';
 const taskRouter: Router = Router({ mergeParams: true });
 
 taskRouter.use('/', taskIdMethod);
@@ -67,14 +67,14 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: Errore interno del server
  */
-taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkIfMissionIsSecret, taskController.getAllTaskByMissionId);
 
-taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkIfMissionIsSecret, taskController.getSingleTaskById);
 
-taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
+taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, missionMiddlewares.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
 
-taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
+taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
 
-taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
+taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
 
 export default taskRouter;
