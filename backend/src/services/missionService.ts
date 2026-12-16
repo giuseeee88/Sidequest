@@ -2,13 +2,6 @@ import { Mission, Participation, Task } from '../models/Database.ts';
 import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 
-export async function createTask(description: string, missionId: number): Promise<Task> {
-  return Task.create({
-    description,
-    FkMissionId: missionId,
-  });
-}
-
 export async function createMission(newMission: {name: string; description: string; tasks: Array<{ description: string }>; FkUserId: number; }): Promise<Mission> {
   const mission = await Mission.create({
     name: newMission.name,
@@ -131,3 +124,11 @@ export async function getMissionEvenIfNotVisible(id: string): Promise<Mission | 
 export async function adminDeleteMission(mission: Mission): Promise<void> {
     await mission.destroy();
 }
+
+async function createTask(description: string, missionId: number): Promise<Task> {
+  return Task.create({ description, FkMissionId: missionId });
+}
+export function getSingleTaskById(taskId: number) {
+    throw new Error('Function not implemented.');
+}
+

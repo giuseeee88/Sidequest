@@ -119,34 +119,3 @@ export async function getMissionsByUserIdTodayController(req: Request<{ userId: 
   const userMissionsToday = await missionService.getMissionsByUserIdToday(userId);
   res.status(200).json(userMissionsToday);
 }
-
-export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const missionId = parseId(req.params.id);
-    console.log('missionId:', missionId); // Log the missionId for debugging
-
-    if (missionId === null) {
-        res.status(400).json({ error: 'ID della missione non valido.' });
-        return;
-    }
-    
-    const isUserParticipating = await missionService.checkIfAlreadyParticipated(res.locals.userId, missionId);
-
-    const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
-
-    if(!mission || mission?.isVisible === false) {
-        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
-        return;
-    }
-    if(mission != null && !isUserParticipating && mission.expiresAt !== null) {
-       res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di una missione a tempo senza partecipare.' });
-        return;
-    }
-    const tasks = await missionService.getAllTasksByMissionId(missionId);
-
-    if(!tasks || tasks.length === 0) {
-        res.status(404).json({ error: 'Nessun task trovato per questa missione.' });
-        return;
-    }
-
-    res.status(200).json(tasks);
-}

@@ -1,0 +1,65 @@
+import type { Request, Response } from 'express';
+import * as taskService from '../services/taskService.ts';
+import * as missionService from '../services/missionService.ts';
+import { authService } from '../services/authService.ts';
+import { parseId } from '../utils/parseId.ts';
+
+export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const missionId = parseId(req.params.id);
+
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+
+    const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
+
+    if (!mission) {
+        res.status(404).json({ error: 'Missione non trovata.' });
+        return;
+    }
+
+    const userId = res.locals.userId as number;
+    const isCreator = mission.FkUserId === userId;
+    const isAdmin = await authService.checkIsAdmin(userId);
+
+    if (!mission.isVisible && !isCreator && !isAdmin) {
+        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
+        return;
+    }
+
+    if (mission.expiresAt !== null && !isCreator && !isAdmin) {
+        const isUserParticipating = await missionService.checkIfAlreadyParticipated(userId, missionId);
+        if (!isUserParticipating) {
+            res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di una missione a tempo senza partecipare.' });
+            return;
+        }
+    }
+
+    const tasks = await taskService.getAllTasksByMissionId(missionId);
+
+    if (tasks.length === 0) {
+        res.status(404).json({ error: 'Nessun task trovato per questa missione.' });
+        return;
+    }
+
+    res.status(200).json(tasks);
+}
+
+export async function getSingleTaskById(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const taskId = parseId(req.params.id);
+    
+    if(taskId === null) {
+        res.status(400).json({ error: 'ID del task non valido.' });
+        return;
+    }
+
+    const task = await taskService.getSingleTaskById(taskId);
+    
+    if(!task) {
+        res.status(404).json({ error: 'Task non trovato.' });
+        return;
+    }
+
+    res.status(200).json(task);
+}
