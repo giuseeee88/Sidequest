@@ -1,18 +1,8 @@
 import type { Request, Response } from 'express';
-import { z } from 'zod';
 import { authService } from '../services/authService.ts';
-import authController from "./authController.ts";
-import { formatProfile } from '../schemas/profileSchema.ts';
+import { formatProfile, updateProfileSchema, updateSuspensionSchema } from '../schemas/profileSchema.ts';
 
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
-
-const suspendedDateSchema = z.string().transform((val) => {
-    const parts = val.split('-');
-    if (parts.length === 3 && parts[0]?.length === 2 && parts[1]?.length === 2 && parts[2]?.length === 4) {
-        return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
-    return val;
-}).pipe(z.iso.date());
 
 const profileController = {
     findExistingUserById: async (id: number, res: Response): Promise<UserResult> => {
@@ -50,40 +40,13 @@ const profileController = {
         const user = await profileController.findExistingUser(req, res);
         if (!user) return;
 
-        const { email, nickname, password } = req.body ?? {};
-        
-        const updates: { email?: string; nickname?: string; password?: string } = {};
-
-        if (email !== undefined) {
-            if (typeof email !== 'string' || !email.trim()) {
-                res.status(400).json({ error: 'Email non valida.' });
-                return;
-            }
-            updates.email = email.trim();
-        }
-
-        if (nickname !== undefined) {
-            if (typeof nickname !== 'string' || !nickname.trim()) {
-                res.status(400).json({ error: 'Nickname non valido.' });
-                return;
-            }
-            updates.nickname = nickname.trim();
-        }
-
-        if (password !== undefined) {
-            if (typeof password !== 'string' || !password) {
-                res.status(400).json({ error: 'Password non valida.' });
-                return;
-            }
-            updates.password = password;
-        }
-
-        if (Object.keys(updates).length === 0) {
-            res.status(400).json({ error: 'Fornisci almeno un campo da aggiornare (email, nickname o password).' });
+        const parsed = updateProfileSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati non validi.' });
             return;
         }
 
-        const updatedUser = await authService.updateUser(user.id, updates);
+        const updatedUser = await authService.updateUser(user.id, parsed.data);
 
         if (!updatedUser) {
             res.status(409).json({ error: 'Email o nickname già utilizzati.' });
@@ -94,12 +57,13 @@ const profileController = {
     },
 
     handleBanUser: async (req: Request, res: Response): Promise<void> => {
-        const { userId, dataSuspended } = req.body ?? {};
-
-        if (typeof userId !== 'number') {
-            res.status(400).json({ error: 'ID utente non valido.' });
+        const parsed = updateSuspensionSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati non validi.' });
             return;
         }
+
+        const { userId, dataSuspended } = parsed.data;
 
         const user = await profileController.findExistingUserById(userId, res);
         if (!user) return;
@@ -109,39 +73,20 @@ const profileController = {
             return;
         }
 
-        if (dataSuspended === undefined) {
-            res.status(400).json({ error: 'Il campo dataSuspended è obbligatorio (ban, YYYY-MM-DD, DD-MM-YYYY oppure null).' });
-            return;
-        }
-
         let updatedUser: UserResult;
 
-        if (dataSuspended === 'ban') 
+        if (dataSuspended === 'ban')
             updatedUser = await authService.updateBanStatus(user.id);
-            
-        else if (dataSuspended === null) 
+        else if (dataSuspended === null)
             updatedUser = await authService.updateSuspendedUser(user.id, null);
         else {
-            if (typeof dataSuspended !== 'string') {
-                res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
-                return;
-            }
-
-            const parsedDate = suspendedDateSchema.safeParse(dataSuspended);
-            if (!parsedDate.success) {
-                res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
-                return;
-            }
-
-            const isoDate = parsedDate.data;
-
             const today = new Date().toISOString().slice(0, 10);
-            if (isoDate <= today) {
+            if (dataSuspended <= today) {
                 res.status(400).json({ error: 'La data di fine sospensione deve essere successiva a oggi (oppure null per sbannare).' });
                 return;
             }
 
-            updatedUser = await authService.updateSuspendedUser(user.id, isoDate);
+            updatedUser = await authService.updateSuspendedUser(user.id, dataSuspended);
         }
 
         if (!updatedUser) {

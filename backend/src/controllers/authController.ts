@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { authService } from "../services/authService.ts";
+import { loginSchema, signUpSchema, deleteAccountSchema } from "../schemas/authSchema.ts";
 
 const cookieOptions = {
   httpOnly: true,
@@ -9,12 +10,13 @@ const cookieOptions = {
 
 const authController = {
   async login(req: Request, res: Response): Promise<void> {
-    const { email, password } = req.body ?? {};
-
-    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
-      res.status(400).json({ error: "Email e password sono obbligatorie." });
+    const parsed = loginSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
       return;
     }
+    const { email, password } = parsed.data;
+
     const id = await authService.getUserIdByEmail(email);
     
     if (id === null) {
@@ -38,13 +40,12 @@ const authController = {
   
   async signUp(req: Request, res: Response): Promise<void> {
     const isAdmin = false;
-    const { email, nickname, password} = req.body ?? {};
-
-    if (typeof email !== "string" || typeof nickname !== "string" || typeof password !== "string" ||
-    !email.trim() || !nickname.trim() || !password) {
-      res.status(400).json({ error: "Email, nickname e password sono obbligatori." });
+    const parsed = signUpSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email, nickname e password sono obbligatori." });
       return;
     }
+    const { email, nickname, password } = parsed.data;
     
     const user = await authService.signUp({
       email,
@@ -65,11 +66,12 @@ const authController = {
   async deleteAccount(req: Request<{ id: string }>, res: Response): Promise<void> {
     const targetId = Number(req.params.id);
 
-    const { email, password } = req.body ?? {};
-    if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
-      res.status(400).json({ error: "Email e password sono obbligatorie." });
+    const parsed = deleteAccountSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
       return;
     }
+    const { email, password } = parsed.data;
 
     const isValid = await authService.checkCredentialsById(targetId, email, password);
     if (!isValid) {

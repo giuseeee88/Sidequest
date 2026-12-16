@@ -36,8 +36,11 @@ export async function findMissionById(id: string): Promise<Mission | null> {
   return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
-export async function updateMission(name: string, description: string, Mission: Mission): Promise<Mission> {
-    return Mission.update({ name, description });
+export async function updateMission(
+  updates: { name?: string; description?: string },
+  mission: Mission
+): Promise<Mission> {
+    return mission.update(updates);
 }
 
 export async function deleteMissionOwnUser(mission: Mission): Promise<void> {

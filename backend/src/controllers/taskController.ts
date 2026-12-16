@@ -4,6 +4,7 @@ import * as missionService from '../services/missionService.ts';
 import { authService } from '../services/authService.ts';
 import { parseId } from '../utils/parseId.ts';
 import participationService from '../services/participationService.ts';
+import { createTaskSchema, updateTaskSchema } from '../schemas/taskSchema.ts';
 
 export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
     const missionId = parseId(req.params.id);
@@ -108,16 +109,21 @@ export async function getSingleTaskById(
   res.status(200).json(task);
 }
 
-export async function updateTask(req: Request<{ idTask: string }, {}, { description?: string }>, res: Response): Promise<void> {
+export async function updateTask(req: Request<{ idTask: string }>, res: Response): Promise<void> {
     const idTask = parseId(req.params.idTask);
     
     if (idTask === null) {
         res.status(400).json({ error: 'ID del task non valido.' });
         return;
     }
-    const task = {id: idTask, description: req.body.description};
 
-    const updatedTask = await taskService.updateTask(idTask, task);
+    const parsed = updateTaskSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati del task non validi.' });
+        return;
+    }
+
+    const updatedTask = await taskService.updateTask(idTask, parsed.data);
     
     if (!updatedTask) {
         res.status(404).json({ error: 'Task non trovato.' });
@@ -145,22 +151,22 @@ export async function deleteTask(req: Request<{ idTask: string }>, res: Response
     res.status(200).json({ message: 'Task eliminato con successo.' });
 }
 
-
-
-export async function createTask(req: Request<{id: string}, {}, { description: string, missionId: string }>, res: Response): Promise<void> {
-    
-    const missionId = parseId(req.params.id ?? req.params.id);
+export async function createTask(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const missionId = parseId(req.params.id);
     if (missionId === null) {
         res.status(400).json({ error: 'ID della missione non valido.' });
         return;
     }
-    const task = await taskService.createTask(req.body.description, missionId);
-    if (!task) {
-        res.status(400).json({ error: 'Impossibile creare il task.' });
+
+    const parsed = createTaskSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'La descrizione del task è obbligatoria.' });
         return;
     }
-    if(task.FkMissionId !== missionId) {  
-        res.status(400).json({ error: 'Il task non appartiene alla missione specificata.' });
+
+    const task = await taskService.createTask(parsed.data.description, missionId);
+    if (!task) {
+        res.status(400).json({ error: 'Impossibile creare il task.' });
         return;
     }
     res.status(201).json(task);

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import participationService from '../services/participationService.ts';
 import { getRemainingTime } from '../utils/parseTimer.ts';
 import { parseId } from '../utils/parseId.ts';
+import { createParticipationSchema } from '../schemas/participationSchema.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
@@ -23,7 +24,12 @@ const participationController = {
 
     participateInMission: async (req: Request, res: Response) => {
         const userId = res.locals.userId;
-        const { missionId } = req.body ?? {};
+        const parsed = createParticipationSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            res.status(400).json({ error: parsed.error.issues[0]?.message ?? "L'id della missione deve essere un numero intero positivo." });
+            return;
+        }
+        const { missionId } = parsed.data;
         try {
             const participation = await participationService.participateInMission(userId, missionId);
             const serverNow = new Date();

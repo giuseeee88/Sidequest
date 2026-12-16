@@ -3,6 +3,7 @@ import * as appealService from '../services/appealService.ts';
 import { parseId } from '../utils/parseId.ts';
 import { authService } from "../services/authService.ts";
 import { getSingleObscuredMission } from "../services/missionService.ts";
+import { createAppealSchema, updateAppealStatusSchema } from "../schemas/appealSchema.ts";
 
 export async function getAllAppeals(req: Request, res: Response): Promise<void> {
     const appeals = await appealService.getAllAppeals();
@@ -16,21 +17,15 @@ export async function getAllOwnedAppeals(req: Request, res: Response): Promise<v
 }
 
 export async function createAppeal(req: Request, res: Response): Promise<void> {
-    const { description, FkMissionId } = req.body ?? {};
     const userId = res.locals.userId as number;
-    
-    if (typeof description !== "string" || !description.trim()) {
-        res.status(400).json({ error: "La descrizione del ricorso è obbligatoria." });
+
+    const parsed = createAppealSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dati del ricorso non validi." });
         return;
     }
 
-    if (FkMissionId !== undefined && FkMissionId !== null &&
-        (typeof FkMissionId !== "number" || !Number.isInteger(FkMissionId) || FkMissionId <= 0)){
-        res.status(400).json({ error: "FkMissionId deve essere un intero positivo valido o null." });
-        return;
-    }
-    
-    const missionId: number | null = FkMissionId ?? null;
+    const { description, FkMissionId: missionId } = parsed.data;
     const isBanned = await authService.checkIsBanned(userId);
 
     if (missionId === null && !isBanned) {
@@ -48,13 +43,13 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
     }
     try {
     const appeal = await appealService.createAppeal({
-        description: description.trim(),
+        description,
         FkUserId: userId,
-        FkMissionId: FkMissionId ?? null,
+        FkMissionId: missionId,
     });
 
     if (!appeal) {
-        const errorMessage = FkMissionId != null
+        const errorMessage = missionId != null
         ? "Esiste già un ricorso per questa missione."
         : "Esiste già un ricorso di ban per questo utente.";
         res.status(409).json({ error: errorMessage });
@@ -75,28 +70,22 @@ export async function updateAppealStatus(req: Request<{ id: string }>, res: Resp
         res.status(400).json({ error: "ID del ricorso non valido." });
         return;
     }
-    let checkAppealExists = await appealService.getAppealById(appealId);
-    if (!checkAppealExists) {
-        res.status(404).json({ error: "Ricorso non trovato." });
-        return;
-    }
     const appeal = await appealService.getAppealById(appealId);
     if (!appeal) {
         res.status(404).json({ error: "Ricorso non trovato." });
         return;
     }
-    if(appeal.status !== "pending") {
+    if (appeal.status !== "pending") {
         res.status(400).json({ error: "Lo stato del ricorso non può essere modificato perché non è più in attesa." });
         return;
     }
-    
-    const { status } = req.body ?? {};
 
-    if(status !== "approved" && status !== "rejected") {
-        res.status(400).json({ error: "Stato del ricorso non valido. Deve essere 'approved', 'rejected' o 'pending'." });
+    const parsed = updateAppealStatusSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Stato del ricorso non valido. Deve essere 'approved' o 'rejected'." });
         return;
     }
-    
-    const updatedAppeal = await appealService.updateAppealStatus(checkAppealExists, status);
+
+    const updatedAppeal = await appealService.updateAppealStatus(appeal, parsed.data.status);
     res.status(200).json(updatedAppeal);
 }

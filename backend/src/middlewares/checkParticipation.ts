@@ -1,15 +1,17 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as missionService from '../services/missionService.ts';
+import { createParticipationSchema } from '../schemas/participationSchema.ts';
 
 export const checkParticipation = {
     checkValidParticipation: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         const userId = res.locals.userId as number;
-        const { missionId } = req.body ?? {};
+        const parsed = createParticipationSchema.safeParse(req.body ?? {});
 
-        if (typeof missionId !== 'number' || !Number.isInteger(missionId) || missionId <= 0) {
-            res.status(400).json({ error: "L'id della missione deve essere un numero intero positivo." });
+        if (!parsed.success) {
+            res.status(400).json({ error: parsed.error.issues[0]?.message ?? "L'id della missione deve essere un numero intero positivo." });
             return;
         }
+        const { missionId } = parsed.data;
 
         try {
             const singleMission = await missionService.getMissionEvenIfNotVisible(String(missionId));
