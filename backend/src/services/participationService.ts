@@ -25,6 +25,17 @@ const participationService = {
             throw new Error("Errore durante il recupero delle partecipazioni.");
         }
     },
+     getAllSecretMissionParticipationsToday: async (userId: number) : Promise<Participation[]> => {
+         try {
+            const participations = await Participation.findAll({
+                where: { FkUserId: userId, createdAt: { [Op.gte]: new Date(new Date().setHours(0, 0, 0, 0)), expiresAt: { [Op.ne]: null } } },
+            });
+            return participations;
+        } catch (error) {
+            console.error("Errore durante il recupero delle partecipazioni:", error);
+            throw new Error("Errore durante il recupero delle partecipazioni.");
+        }
+    },
     participateInMission: async (userId: number, missionId: number) : Promise<Participation> => {
         
         try {

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import * as taskController from '../controllers/taskController.ts';
-
+import * as missionMiddlewares from '../middlewares/checkMission.ts';
 const taskRouter: Router = Router({ mergeParams: true });
 
 /**
@@ -63,8 +63,8 @@ const taskRouter: Router = Router({ mergeParams: true });
  *             example:
  *               error: Errore interno del server
  */
-taskRouter.get('/', userAuth.checkAuth, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getAllTaskByMissionId);
 
-taskRouter.get('/:id', userAuth.checkAuth, taskController.getSingleTaskById);
+taskRouter.get('/:id', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getSingleTaskById);
 
 export default taskRouter;

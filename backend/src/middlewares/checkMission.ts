@@ -49,3 +49,20 @@ export async function checkMissionHasActiveParticipations(req: Request, res: Res
     next();
 }
 
+export async function checkMissionIsVisible(req: Request, res: Response, next: Function) {
+    const missionId = parseId(req.params.id);
+    const missionexists = await findMissionById(String(missionId));
+
+    if (!missionexists) {
+        res.status(404).json({ error: 'Missione non trovata' });
+        return;
+    }
+
+    if (!missionexists.isVisible) {
+        res.status(400).json({ error: 'La missione non è visibile.' });
+        return;
+    }
+
+    next();
+}
+

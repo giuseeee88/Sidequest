@@ -1,7 +1,11 @@
 import { Task } from "../models/Database.ts";
 
-export async function createTask(taskData: { description: string; FkMissionId: number }): Promise<Task> {
-  return Task.create(taskData);
+
+export async function createTask(description: string, missionId: number): Promise<Task> {
+  return Task.create({
+    description,
+    FkMissionId: missionId,
+  });
 }
 
 export async function getAllTasksByMissionId(missionId: number): Promise<Task[]> {
@@ -25,3 +29,4 @@ export async function deleteTask(taskId: number): Promise<boolean> {
   const deletedCount = await Task.destroy({ where: { id: taskId } });
   return deletedCount > 0;
 }
+

@@ -34,6 +34,7 @@ export const checkParticipation = {
                     res.status(409).json({ error: "Hai già partecipato a questa missione." });
                     return;
             }
+            
             next();
         } catch (error) {
             console.error("Errore durante la verifica della partecipazione:", error);

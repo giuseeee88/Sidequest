@@ -1,6 +1,10 @@
 import { Mission, Participation, Task } from '../models/Database.ts';
 import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
+import { createTask } from './taskService.ts';
+import mission from '../routes/mission.ts';
+
+
 
 export async function createMission(newMission: {name: string; description: string; tasks: Array<{ description: string }>; FkUserId: number; }): Promise<Mission> {
   const mission = await Mission.create({
@@ -125,10 +129,15 @@ export async function adminDeleteMission(mission: Mission): Promise<void> {
     await mission.destroy();
 }
 
-async function createTask(description: string, missionId: number): Promise<Task> {
-  return Task.create({ description, FkMissionId: missionId });
-}
+
 export function getSingleTaskById(taskId: number) {
     throw new Error('Function not implemented.');
 }
 
+export async function activateTimerForMission(missionid: number, expiresAt: Date): Promise<Date | null> {
+  const mission = await Mission.findByPk(missionid);
+  if (!mission) {
+    return null;
+  }
+  return mission.expiresAt;
+}
