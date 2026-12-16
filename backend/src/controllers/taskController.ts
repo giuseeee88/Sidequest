@@ -99,3 +99,12 @@ export async function deleteTask(req: Request<{ id: string }>, res: Response): P
     
     res.status(200).json({ message: 'Task eliminato con successo.' });
 }
+
+export async function createTask(req: Request<{}, {}, { description: string, missionId: number }>, res: Response): Promise<void> {
+    const task = await taskService.createTask(req.body.description, req.body.missionId);
+    if (!task) {
+        res.status(400).json({ error: 'Impossibile creare il task.' });
+        return;
+    }
+    res.status(201).json(task);
+}

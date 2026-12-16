@@ -3,6 +3,7 @@ import { userAuth } from '../middlewares/userAuth.ts';
 import { taskIdMethod } from '../middlewares/checkMethod.ts';
 import * as taskController from '../controllers/taskController.ts';
 import * as missionMiddlewares from '../middlewares/checkMission.ts';
+import * as checkMission from '../middlewares/checkMission.ts';
 const taskRouter: Router = Router({ mergeParams: true });
 
 taskRouter.use('/', taskIdMethod);
@@ -70,9 +71,10 @@ taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible
 
 taskRouter.get('/:id', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getSingleTaskById);
 
-//Aggiungere controllo sull'autore e che non ci siano partecipanti in pending
-taskRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, taskController.updateTask);
+taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
 
-taskRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, taskController.deleteTask);
+taskRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
+
+taskRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
 
 export default taskRouter;
