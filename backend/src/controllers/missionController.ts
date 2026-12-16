@@ -137,7 +137,7 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
         res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
         return;
     }
-    if(mission != null && !isUserParticipating && mission.timer !== null) {
+    if(mission != null && !isUserParticipating && mission.expiresAt !== null) {
        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di una missione a tempo senza partecipare.' });
         return;
     }

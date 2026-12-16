@@ -5,7 +5,7 @@ export const missionResponseSchema = z.object({
   name: z.string(),
   description: z.string(),
   isVisible: z.boolean(),
-  timer: z.number().nullable(),
+  expiresAt: z.date().nullable(),
   createdAt: z.coerce.date(),
   FkUserId: z.number(),
 });
