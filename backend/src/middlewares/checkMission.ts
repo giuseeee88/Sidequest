@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { checkIfMissionHasActiveParticipations, findMissionById } from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
+import participationService  from '../services/participationService.ts';
 
 export async function checkMissionOwner(req: Request, res: Response, next: Function) {
     const userId = res.locals.userId as number | undefined;
@@ -66,16 +67,30 @@ export async function checkMissionIsVisible(req: Request, res: Response, next: F
     next();
 }
 
-export async function checkIfMissionIsSecret(req: Request, res: Response, next: Function) {
+export async function checkViewTasksSecretMissions(req: Request, res: Response, next: Function) {
     const missionId = parseId(req.params.id);
-    const missionExists = await findMissionById(String(missionId));
+    const mission = await findMissionById(String(missionId));
     
-    if (!missionExists) {
+    if (!mission) {
         res.status(404).json({ error: 'Missione non trovata' });
         return;
     }
-
-    if(missionExists?.timer !== null) {
+    const userId = res.locals.userId as number | undefined;
+    if(!userId) {
+        res.status(401).json({ error: 'Utente non autenticato.' });
+        return;
+    }
+    if(!missionId) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
+    const isUserparticipating = await participationService.checkIfUserParticipatedInMission(userId, missionId);
+    if (typeof userId !== 'number') {
+        res.status(401).json({ error: 'Utente non autenticato.' });
+        return;
+    }
+    
+    if(mission.timer !== null) {
         res.status(400).json({ error: 'La missione è a tempo e non può essere modificata.' });
         return;
     }

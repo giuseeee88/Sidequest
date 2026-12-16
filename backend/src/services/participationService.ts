@@ -119,8 +119,19 @@ const participationService = {
             status: { [Op.ne]: "abbandoned" }
             }
         });
-    }
+    },
+     checkIfUserParticipatedInMission: async (userId: number, missionId: number): Promise<boolean> => {
+        try {
+            const participation = await Participation.findOne({
+                where: { FkUserId: userId, FkMissionId: missionId },
+            });
+            return participation !== null;
+        } catch (error) {
+            console.error("Errore durante il controllo della partecipazione:", error);
+            throw new Error("Errore durante il controllo della partecipazione.");
+        }
+    },
+   
 };  
-
 
 export default participationService; 
