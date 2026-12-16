@@ -51,8 +51,12 @@ const participationService = {
             if (!participation) {
                 return false;
             }
-            await participation.update({status: "abbandoned"});
+            if(participation.status === "pending") 
+            {
+                await participation.update({status: "abbandoned"});
                 return true;
+            }
+            return false;
         } catch (error) {
             console.error("Errore durante l'eliminazione della partecipazione:", error);
             throw new Error("Errore durante l'eliminazione della partecipazione.");
@@ -67,8 +71,25 @@ const participationService = {
         } catch (error) {
             throw new Error("Errore durante il controllo della partecipazione.");
         }
+    },
+    getAllSelfParticipationsToday: async (userId: number) : Promise<Participation[]> => {
+     const now = new Date();
+     const startOfUtcDay = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate(),
+        0, 0, 0, 0
+    ));
+    const startOfNextUtcDay = new Date(startOfUtcDay.getTime() + 24 * 60 * 60 * 1000);
+    return await Participation.findAll({
+        where: {
+            FkUserId: userId,
+            createdAt: { [Op.gte]: startOfUtcDay, [Op.lt]: startOfNextUtcDay },
+            status: { [Op.ne]: "abbandoned" }
+            }
+        });
     }
-}
+};  
 
 
 export default participationService; 

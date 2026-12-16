@@ -7,14 +7,15 @@ const dailyUserActions = {
     const userId = res.locals.userId as number;
     const timer = req.body?.timer ?? null;
     const missions = await missionService.getMissionsByUserIdToday(userId);
-    if (missions.length == 10) {
+    if (missions.length >= 10) {
       res.status(400).json({
         message: "Hai raggiunto il limite massimo di 10 missioni totali create in un giorno. Riprova domani.",
       });
       return;
     }
     if (timer !== null)
-        this.checkSecretMissions(req, res, next);
+        return await dailyUserActions.checkSecretMissions(req, res, next);
+    
     next();
   },
 
@@ -22,7 +23,7 @@ const dailyUserActions = {
     const userId = res.locals.userId as number;
     const missions = await missionService.getMissionsByUserIdToday(userId);
     const secretMissions = missions.filter(mission => mission.timer !== null);
-    if (secretMissions.length == 5) {
+    if (secretMissions.length >= 5) {
       res.status(400).json({
         message: "Hai raggiunto il limite massimo di 5 missioni segrete. Riprova domani.",
       });
@@ -33,13 +34,27 @@ const dailyUserActions = {
 
   async checkParticipations(req: Request, res: Response, next: NextFunction): Promise<void> {
     const userId = res.locals.userId as number;
-    const participations = await participationService.getAllSelfParticipations(userId);
-    if (participations.length >= 10) {
+    const participations = await participationService.getAllSelfParticipationsToday(userId);
+   
+
+    if (participations.length >= 20) {
       res.status(400).json({
-        message: "Hai raggiunto il limite massimo di 10 partecipazioni di una missione in un giorno. Riprova domani.",
+        message: "Hai raggiunto il limite massimo di 20 partecipazioni di una missione in un giorno. Riprova domani.",
       });
       return;
     }
+
+     const missionId = req.body?.missionId ?? null;
+    if (missionId !== null) {
+      const secretParticipations = participations.filter(participation => participation.FkMissionId === missionId);
+      if (secretParticipations.length >= 10) {
+        res.status(400).json({
+          message: "Hai raggiunto il limite massimo di 10 partecipazioni a missioni segrete. Riprova domani.",
+        });
+        return;
+      }
+    }
+    
     next();
   },
 };

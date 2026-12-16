@@ -60,7 +60,7 @@ export async function deleteMissionController(req: Request<{ id: string }>, res:
         res.status(404).json({ message: 'Missione non trovata.' });
         return;
     }
-    await missionService.deleteMission(mission);
+    await missionService.deleteMissionOwnUser(mission);
     res.status(200).json({ message: `Missione con ID ${id} eliminata con successo!` });
 }
 
@@ -82,10 +82,15 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
         return;
     }
 
-    const mission = await missionService.findMissionById(String(missionId));
+    const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
 
     if (!mission) {
         res.status(404).json({ message: 'Missione non trovata.' });
+        return;
+    }
+
+    if (mission.status === 'deleted_by_author' || mission.status === 'removed') {
+        res.status(400).json({ error: 'Non puoi modificare la visibilità di una missione eliminata o rimossa definitivamente.' });
         return;
     }
 
@@ -123,6 +128,18 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
         return;
     }
     
+    const isUserParticipating = await missionService.checkIfAlreadyParticipated(res.locals.userId, missionId);
+
+    const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
+
+    if(!mission || mission?.isVisible === false) {
+        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
+        return;
+    }
+    if(mission != null && !isUserParticipating && mission.timer !== null) {
+       res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di una missione a tempo senza partecipare.' });
+        return;
+    }
     const tasks = await missionService.getAllTasksByMissionId(missionId);
 
     if(!tasks || tasks.length === 0) {

@@ -55,7 +55,6 @@ export const authService = {
       nickname: newUser.nickname,
       password: newUser.password,
       isAdmin: newUser.isAdmin ?? false,
-      isActive: newUser.isActive ?? true,
       dataSuspended: newUser.dataSuspended ?? null,
     });
   },
@@ -147,5 +146,7 @@ export const authService = {
     if (!user) return null;
     await user.update({ dataSuspended: null, isBanned: true });
     return this.getUserById(id);
-  }
+  },
+
+
 }

@@ -13,9 +13,10 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string;
-  declare preconditions: CreationOptional<string>;
-  declare luogo: CreationOptional<string>;
+  declare preconditions: CreationOptional<string | null>;
+  declare luogo: CreationOptional<string | null>;
   declare isVisible: CreationOptional<boolean>;
+  declare status: CreationOptional<"active" | "suspended" | "removed" | "deleted_by_author">;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
   declare timer: CreationOptional<number | null>;
   declare createdAt: CreationOptional<Date>;
@@ -50,6 +51,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           type: DataTypes.BOOLEAN,
           allowNull: false,
           defaultValue: true,
+        },
+        status: {
+          type: DataTypes.ENUM("active", "suspended", "removed", "deleted_by_author"),
+          allowNull: false,
+          defaultValue: "active",
         },
         timer:{
           type: DataTypes.INTEGER,

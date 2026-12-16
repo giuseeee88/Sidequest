@@ -35,9 +35,15 @@ export async function updateMission(name: string, description: string, Mission: 
     return Mission.update({ name, description });
 }
 
-export async function deleteMission(Mission: Mission): Promise<void> {
-    //await Mission.destroy();
-    await Mission.update({ isVisible: false,  });
+export async function deleteMissionOwnUser(mission: Mission): Promise<void> {
+  await mission.update({
+    name: "Missione eliminata",
+    description: "Questa missione è stata eliminata.",
+    preconditions: "",
+    luogo: null,
+    isVisible: false,
+    status: "deleted_by_author",
+  });
 }
 
 export async function getSingleMission(id: string): Promise<Mission | null> {
@@ -54,7 +60,10 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
 }
 
 export async function updateMissionVisibility(mission: Mission, visibility: boolean): Promise<Mission> {
-    return mission.update({ isVisible: visibility });
+    return mission.update({
+      isVisible: visibility,
+      status: visibility ? "active" : "suspended",
+    });
 }
 
 export async function checkIfAlreadyParticipated(userId: number, missionId: number): Promise<boolean> {
@@ -100,7 +109,7 @@ export async function getMissionsByUserIdToday(userId: number): Promise<MissionL
 
 export async function checkIfMissionHasActiveParticipations(missionId: number): Promise<boolean> {
     const participations = await Participation.findAll({
-        where: { FkMissionId: missionId, status: {[Op.eq]: 'pending'} },
+        where: { FkMissionId: missionId},
     });
     return participations.length > 0;
 }
@@ -109,4 +118,16 @@ export async function getAllTasksByMissionId(missionId: number): Promise<Task[]>
     return Task.findAll({
         where: { FkMissionId: missionId },
     });
+}
+
+export async function getSingleObscuredMission(id: string): Promise<Mission | null> {
+    return Mission.findOne({where: { id: id, isVisible: false, status: "suspended" }});
+}
+
+export async function getMissionEvenIfNotVisible(id: string): Promise<Mission | null> {
+    return Mission.findOne({where: { id: id }});
+}
+
+export async function adminDeleteMission(mission: Mission): Promise<void> {
+    await mission.destroy();
 }

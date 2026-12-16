@@ -47,5 +47,5 @@ export async function checkMissionHasActiveParticipations(req: Request, res: Res
         return;
     }
     next();
-
 }
+

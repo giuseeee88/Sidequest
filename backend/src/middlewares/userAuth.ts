@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { authService } from "../services/authService.ts";
 
 export const userAuth = {
-    checkAuth: (req: Request, res: Response, next: NextFunction) => {
+    checkAuth: async (req: Request, res: Response, next: NextFunction) => {
         console.log("checkAuth middleware called");
         const token = req.cookies?.access_token;
         if (!token) {
@@ -10,9 +10,14 @@ export const userAuth = {
             return;
         }
         try {
-            const payload = authService.checkToken(token);
+            const payload = await authService.checkToken(token);
             if (!payload || typeof payload === "string" || typeof payload.id !== "number") {
                 res.status(401).json({ message: "Token non valido." });
+                return;
+            }
+            const checkUserStillExists = await authService.getUserById(payload.id);
+            if (!checkUserStillExists) {
+                res.status(401).json({ message: "Utente non trovato." });
                 return;
             }
             res.locals.userId = payload.id;
@@ -74,7 +79,7 @@ export const userAuth = {
         next();
     },
 
-    checkSelf: (req: Request, res: Response, next: NextFunction) => {
+    checkSelf: async (req: Request, res: Response, next: NextFunction) => {
         const userId = res.locals.userId as number | undefined;
         
         if (typeof userId !== "number") {

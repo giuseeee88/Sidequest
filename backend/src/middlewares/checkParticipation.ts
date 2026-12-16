@@ -12,7 +12,7 @@ export const checkParticipation = {
         }
 
         try {
-            const singleMission = await missionService.getSingleMission(String(missionId));
+            const singleMission = await missionService.getMissionEvenIfNotVisible(String(missionId));
 
             if (!singleMission) {
                 res.status(404).json({ error: "Missione non trovata." });
@@ -28,14 +28,6 @@ export const checkParticipation = {
                 res.status(400).json({ error: "Non puoi partecipare alla tua missione." });
                 return;
             }
-
-            const alreadyParticipated = await missionService.checkIfAlreadyParticipated(userId, missionId);
-
-            if (alreadyParticipated) {
-                res.status(409).json({ error: "Hai già partecipato a questa missione." });
-                return;
-            }
-
             const userHasParticipated = await missionService.checkIfAlreadyParticipated(userId, missionId);
 
             if(singleMission.timer !== null && userHasParticipated) {

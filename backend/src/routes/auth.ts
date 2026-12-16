@@ -162,7 +162,7 @@ routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
  *             example:
  *               error: Errore interno del server
  */
-routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, authController.getAllUsers);
+routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, authController.getAllUsers);
 
 /**
  * @swagger

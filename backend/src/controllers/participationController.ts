@@ -25,9 +25,9 @@ const participationController = {
         }
     },
 
-    deleteParticipation: async (req: Request, res: Response) => {
+    deleteParticipation: async (req: Request<{ missionId: string }, {}>, res: Response) => {
         const userId = res.locals.userId;
-        const { missionId } = req.body ?? {};
+        const missionId  = parseInt(req.params.missionId);
         try {
             const participation = await participationService.deleteParticipation(userId, missionId);
             if (!participation) {

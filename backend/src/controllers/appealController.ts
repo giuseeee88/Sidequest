@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import * as appealService from '../services/appealService.ts';
 import { parseId } from '../utils/parseId.ts';
 import { authService } from "../services/authService.ts";
-import { getSingleMission } from "../services/missionService.ts";
+import { getSingleObscuredMission } from "../services/missionService.ts";
 
 export async function getAllAppeals(req: Request, res: Response): Promise<void> {
     const appeals = await appealService.getAllAppeals();
@@ -42,7 +42,7 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         res.status(403).json({ error: "Account sospeso: puoi inviare solo un ricorso di ban." });
         return;
     }
-    if (missionId !== null && !(await getSingleMission(missionId.toString()))) {
+    if (missionId !== null && !(await getSingleObscuredMission(missionId.toString()))) {
         res.status(404).json({ error: "Missione non trovata." });
         return;
     }

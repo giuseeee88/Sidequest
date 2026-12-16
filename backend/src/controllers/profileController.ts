@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authService } from '../services/authService.ts';
 import authController from "./authController.ts";
+import { formatProfile } from '../schemas/profileSchema.ts';
 
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
 
@@ -15,7 +16,7 @@ const suspendedDateSchema = z.string().transform((val) => {
 
 const profileController = {
     findExistingUserById: async (id: number, res: Response): Promise<UserResult> => {
-        if (!Number.isInteger(id) || id <= 0) {
+        if (!Number.isInteger(id) || id <= 0 || isNaN(id)) {
             res.status(400).json({ error: 'ID utente non valido.' });
             return null;
         }
@@ -37,8 +38,12 @@ const profileController = {
     getProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {
         const user = await profileController.findExistingUser(req, res);
         if (!user) return;
-        const { password, ...userWithoutPassword } = user; 
-        res.status(200).json(userWithoutPassword);
+
+        const requesterId = res.locals.userId as number | undefined;
+        const isOwner = requesterId === user.id;
+        const isAdmin = requesterId !== undefined ? await authService.checkIsAdmin(requesterId) : false;
+        const formatted = formatProfile(user.toJSON(), { isAdmin, isOwner });
+        res.status(200).json(formatted);
     },
 
     patchUserProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {
@@ -112,13 +117,10 @@ const profileController = {
         let updatedUser: UserResult;
 
         if (dataSuspended === 'ban') 
-            {
-                updatedUser = await authService.updateBanStatus(user.id);
-                
-                authController.logoutBannedUser(req, res, user.id);
-                return;
-            }
-        else if (dataSuspended === null) updatedUser = await authService.updateSuspendedUser(user.id, null);
+            updatedUser = await authService.updateBanStatus(user.id);
+            
+        else if (dataSuspended === null) 
+            updatedUser = await authService.updateSuspendedUser(user.id, null);
         else {
             if (typeof dataSuspended !== 'string') {
                 res.status(400).json({ error: 'Formato data non valido. Usa YYYY-MM-DD, DD-MM-YYYY, "ban" oppure null.' });
