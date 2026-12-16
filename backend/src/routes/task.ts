@@ -73,8 +73,8 @@ taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIs
 
 taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
 
-taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
+taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
 
-taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
+taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
 
 export default taskRouter;
