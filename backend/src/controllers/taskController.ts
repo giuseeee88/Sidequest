@@ -63,3 +63,39 @@ export async function getSingleTaskById(req: Request<{ id: string }>, res: Respo
 
     res.status(200).json(task);
 }
+
+export async function updateTask(req: Request<{ id: string }, {}, { description?: string }>, res: Response): Promise<void> {
+    const taskId = parseId(req.params.id);
+    
+    if (taskId === null) {
+        res.status(400).json({ error: 'ID del task non valido.' });
+        return;
+    }
+
+    const updatedTask = await taskService.updateTask(taskId, req.body);
+    
+    if (!updatedTask) {
+        res.status(404).json({ error: 'Task non trovato.' });
+        return;
+    }
+
+    res.status(200).json(updatedTask);
+}
+
+export async function deleteTask(req: Request<{ id: string }>, res: Response): Promise<void> {
+    const taskId = parseId(req.params.id);
+    
+    if (taskId === null) {
+        res.status(400).json({ error: 'ID del task non valido.' });
+        return;
+    }
+
+    const deleted = await taskService.deleteTask(taskId);
+    
+    if (!deleted) {
+        res.status(404).json({ error: 'Task non trovato.' });
+        return;
+    }
+    
+    res.status(200).json({ message: 'Task eliminato con successo.' });
+}

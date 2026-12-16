@@ -7,8 +7,8 @@ export async function createMissionController(req: Request, res: Response): Prom
     const { name, description, tasks } = req.body ?? {};
     const FkUserId = res.locals.userId as number | undefined;
 
-    if (typeof name !== 'string' || !name.trim() || typeof description !== 'string' || !description.trim() || tasks.length === 0 || typeof FkUserId !== 'number') {
-        res.status(400).json({ message: 'Dati non validi.' });
+    if (typeof name !== 'string' || !name.trim() || typeof description !== 'string' || !description.trim() || !Array.isArray(tasks) || tasks.length === 0 || typeof FkUserId !== 'number') {
+        res.status(400).json({ message: 'I dati della missione non sono validi.' });
         return;
     }
 

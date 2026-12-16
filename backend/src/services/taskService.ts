@@ -16,7 +16,7 @@ export async function getSingleTaskById(taskId: number): Promise<Task | null> {
   return Task.findByPk(taskId);
 }
 
-export async function updateTask(taskId: number,updatedData: { description?: string }): Promise<Task | null> {
+export async function updateTask(taskId: number, updatedData: { description?: string }): Promise<Task | null> {
   const task = await Task.findByPk(taskId);
   if (!task) {
     return null;
@@ -26,7 +26,23 @@ export async function updateTask(taskId: number,updatedData: { description?: str
 }
 
 export async function deleteTask(taskId: number): Promise<boolean> {
-  const deletedCount = await Task.destroy({ where: { id: taskId } });
-  return deletedCount > 0;
+  const task = await getSingleTaskById(taskId);
+
+  if (!task) {
+    return false;
+  }
+
+  const taskCount = await countTasksByMissionId(task.FkMissionId);
+
+  if (taskCount <= 1) {
+    return false;
+  }
+
+  await task.destroy();
+  
+  return true;
 }
 
+export async function countTasksByMissionId(missionId: number): Promise<number> {
+  return Task.count({ where: { FkMissionId: missionId } });
+}
