@@ -69,12 +69,12 @@ taskRouter.use('/', taskIdMethod);
  */
 taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getAllTaskByMissionId);
 
-taskRouter.get('/:id', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, taskController.getSingleTaskById);
 
 taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
 
-taskRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
+taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
 
-taskRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
+taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
 
 export default taskRouter;

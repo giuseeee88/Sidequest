@@ -46,15 +46,15 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
     res.status(200).json(tasks);
 }
 
-export async function getSingleTaskById(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const taskId = parseId(req.params.id);
+export async function getSingleTaskById(req: Request<{ idTask: string }>, res: Response): Promise<void> {
+    const idTask = parseId(req.params.idTask);
     
-    if(taskId === null) {
+    if(idTask === null) {
         res.status(400).json({ error: 'ID del task non valido.' });
         return;
     }
 
-    const task = await taskService.getSingleTaskById(taskId);
+    const task = await taskService.getSingleTaskById(idTask);
     
     if(!task) {
         res.status(404).json({ error: 'Task non trovato.' });
@@ -64,15 +64,15 @@ export async function getSingleTaskById(req: Request<{ id: string }>, res: Respo
     res.status(200).json(task);
 }
 
-export async function updateTask(req: Request<{ id: string }, {}, { description?: string }>, res: Response): Promise<void> {
-    const taskId = parseId(req.params.id);
+export async function updateTask(req: Request<{ idTask: string }, {}, { description?: string }>, res: Response): Promise<void> {
+    const idTask = parseId(req.params.idTask);
     
-    if (taskId === null) {
+    if (idTask === null) {
         res.status(400).json({ error: 'ID del task non valido.' });
         return;
     }
 
-    const updatedTask = await taskService.updateTask(taskId, req.body);
+    const updatedTask = await taskService.updateTask(idTask, req.body);
     
     if (!updatedTask) {
         res.status(404).json({ error: 'Task non trovato.' });
@@ -82,15 +82,15 @@ export async function updateTask(req: Request<{ id: string }, {}, { description?
     res.status(200).json(updatedTask);
 }
 
-export async function deleteTask(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const taskId = parseId(req.params.id);
+export async function deleteTask(req: Request<{ idTask: string }>, res: Response): Promise<void> {
+    const idTask = parseId(req.params.idTask);
     
-    if (taskId === null) {
+    if (idTask === null) {
         res.status(400).json({ error: 'ID del task non valido.' });
         return;
     }
 
-    const deleted = await taskService.deleteTask(taskId);
+    const deleted = await taskService.deleteTask(idTask);
     
     if (!deleted) {
         res.status(404).json({ error: 'Task non trovato.' });
