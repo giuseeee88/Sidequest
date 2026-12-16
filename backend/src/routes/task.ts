@@ -67,9 +67,9 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: Errore interno del server
  */
-taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkIfMissionIsSecret, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
 
-taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkIfMissionIsSecret, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
 
 taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, missionMiddlewares.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
 

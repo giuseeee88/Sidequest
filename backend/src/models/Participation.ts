@@ -12,12 +12,11 @@ import type { Mission } from "./Mission.ts";
 
 export class Participation extends Model<
   InferAttributes<Participation>,
-  InferCreationAttributes<Participation>
-> {
+  InferCreationAttributes<Participation>> {
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: ForeignKey<Mission["id"]>;
   declare createdAt: CreationOptional<Date>;
-  declare status: CreationOptional<"pending" | "approved" | "rejected" | "abbandoned">;
+  declare status: CreationOptional<"pending" | "approved" | "rejected" | "abbandoned" | "expired">;
   declare expiresAt: CreationOptional<Date | null>;
 
   isExpired(): boolean {
@@ -50,7 +49,7 @@ export class Participation extends Model<
           onUpdate: "CASCADE",
         },
         status: {
-          type: DataTypes.ENUM("pending", "approved", "rejected", "abbandoned"),
+          type: DataTypes.ENUM("pending", "approved", "rejected", "abbandoned", "expired"),
           allowNull: false,
           defaultValue: "pending",
         },

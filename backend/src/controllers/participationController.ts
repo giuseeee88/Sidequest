@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import participationService from '../services/participationService.ts';
 import { getRemainingTime } from '../utils/parseTimer.ts';
+import { parseId } from '../utils/parseId.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
@@ -37,13 +38,25 @@ const participationController = {
         }
     },
 
-    deleteParticipation: async (req: Request<{ missionId: string }, {}>, res: Response) => {
+    deleteParticipation: async (req: Request<{ id: string }, {}>, res: Response) => {
         const userId = res.locals.userId;
-        const missionId  = parseInt(req.params.missionId);
+        const missionId = parseId(req.params.id);
+        if (missionId === null) {
+            res.status(400).json({ error: "ID della missione non valido." });
+            return;
+        }
         try {
-            const participation = await participationService.deleteParticipation(userId, missionId);
-            if (!participation) {
+            const result = await participationService.deleteParticipation(userId, missionId);
+            if (result === "not_found") {
                 res.status(404).json({ error: "Partecipazione non trovata." });
+                return;
+            }
+            if (result === "expired") {
+                res.status(400).json({ error: "La missione a tempo è già scaduta e non può essere abbandonata." });
+                return;
+            }
+            if (result === "not_pending") {
+                res.status(400).json({ error: "La partecipazione non è più in corso e non può essere abbandonata." });
                 return;
             }
             res.status(200).json({ message: "Partecipazione eliminata con successo." });

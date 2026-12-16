@@ -80,6 +80,15 @@ export async function updateAppealStatus(req: Request<{ id: string }>, res: Resp
         res.status(404).json({ error: "Ricorso non trovato." });
         return;
     }
+    const appeal = await appealService.getAppealById(appealId);
+    if (!appeal) {
+        res.status(404).json({ error: "Ricorso non trovato." });
+        return;
+    }
+    if(appeal.status !== "pending") {
+        res.status(400).json({ error: "Lo stato del ricorso non può essere modificato perché non è più in attesa." });
+        return;
+    }
     
     const { status } = req.body ?? {};
 
@@ -87,7 +96,7 @@ export async function updateAppealStatus(req: Request<{ id: string }>, res: Resp
         res.status(400).json({ error: "Stato del ricorso non valido. Deve essere 'approved', 'rejected' o 'pending'." });
         return;
     }
-
+    
     const updatedAppeal = await appealService.updateAppealStatus(checkAppealExists, status);
     res.status(200).json(updatedAppeal);
 }

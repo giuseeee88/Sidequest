@@ -36,7 +36,6 @@ const participationService = {
                 FkUserId: userId,
                 createdAt: { [Op.gte]: startOfTodayUTC },
                 expiresAt: { [Op.ne]: null },
-                status: { [Op.ne]: "abbandoned" },
             },
             });
 
@@ -71,7 +70,7 @@ const participationService = {
             throw new Error("Errore durante la partecipazione alla missione.");
         }
     },
-    deleteParticipation: async (userId: number, missionId: number) : Promise<boolean> => {
+    deleteParticipation: async (userId: number, missionId: number) : Promise<"abandoned" | "expired" | "not_pending" | "not_found"> => {
         try {
             const participation = await Participation.findOne({
                 where: {
@@ -80,14 +79,18 @@ const participationService = {
                 },
             });
             if (!participation) {
-                return false;
+                return "not_found";
             }
-            if(participation.status === "pending") 
-            {
-                await participation.update({status: "abbandoned"});
-                return true;
+            if (participation.status !== "pending") {
+                return "not_pending";
             }
-            return false;
+            const mission = await Mission.findByPk(missionId);
+            if (mission && mission.timer !== null && participation.isExpired()) {
+                await participation.update({ status: "expired" });
+                return "expired";
+            }
+            await participation.update({ status: "abbandoned" });
+            return "abandoned";
         } catch (error) {
             console.error("Errore durante l'eliminazione della partecipazione:", error);
             throw new Error("Errore durante l'eliminazione della partecipazione.");
@@ -116,7 +119,6 @@ const participationService = {
         where: {
             FkUserId: userId,
             createdAt: { [Op.gte]: startOfUtcDay, [Op.lt]: startOfNextUtcDay },
-            status: { [Op.ne]: "abbandoned" }
             }
         });
     },

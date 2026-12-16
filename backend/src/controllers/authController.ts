@@ -38,7 +38,7 @@ const authController = {
   
   async signUp(req: Request, res: Response): Promise<void> {
     const isAdmin = false;
-    const { email, nickname, password, isActive, dataSuspended } = req.body ?? {};
+    const { email, nickname, password} = req.body ?? {};
 
     if (typeof email !== "string" || typeof nickname !== "string" || typeof password !== "string" ||
     !email.trim() || !nickname.trim() || !password) {
@@ -51,8 +51,8 @@ const authController = {
       nickname,
       password,
       isAdmin,
-      isActive,
-      dataSuspended,
+      isActive: true,
+      dataSuspended: null
     });
     
     if (!user) {

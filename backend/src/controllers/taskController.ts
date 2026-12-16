@@ -3,6 +3,7 @@ import * as taskService from '../services/taskService.ts';
 import * as missionService from '../services/missionService.ts';
 import { authService } from '../services/authService.ts';
 import { parseId } from '../utils/parseId.ts';
+import participationService from '../services/participationService.ts';
 
 export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: Response): Promise<void> {
     const missionId = parseId(req.params.id);
@@ -46,36 +47,65 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
     res.status(200).json(tasks);
 }
 
-export async function getSingleTaskById(req: Request<{ idTask: string }>, res: Response): Promise<void> {
-    const idTask = parseId(req.params.idTask);
-    
-    if(idTask === null) {
-        res.status(400).json({ error: 'ID del task non valido.' });
-        return;
+export async function getSingleTaskById(
+  req: Request<{ id: string; idTask: string }>,
+  res: Response
+): Promise<void> {
+  const missionId = parseId(req.params.id);
+  const idTask = parseId(req.params.idTask);
+
+  if (missionId === null || idTask === null) {
+    res.status(400).json({ error: "Parametri ID non validi." });
+    return;
+  }
+
+  const task = await taskService.getSingleTaskById(idTask);
+  if (!task) {
+    res.status(404).json({ error: "Task non trovato." });
+    return;
+  }
+
+  // Verifica subito che il task appartenga alla missione richiesta nell'URL
+  if (task.FkMissionId !== missionId) {
+    res.status(400).json({ error: "Il task non appartiene alla missione specificata." });
+    return;
+  }
+
+  
+  const mission = await missionService.getSingleMission(missionId.toString());
+  if (!mission) {
+    res.status(404).json({ error: "Missione non trovata." });
+    return;
+  }
+
+  if (!mission.isVisible) {
+    res.status(403).json({ error: "Non sei autorizzato a visualizzare i task di questa missione." });
+    return;
+  }
+
+  // Se la missione ha un timer (missione segreta a tempo), l'utente deve essere autore, admin o partecipante
+  const hasTimer = mission.timer !== null && mission.timer !== undefined;
+  if (hasTimer) {
+    const userId = res.locals.userId as number | undefined;
+    if (!userId) {
+      res.status(401).json({ error: "Utente non autenticato." });
+      return;
     }
 
-    const task = await taskService.getSingleTaskById(idTask);
-    if(!task) {
-        res.status(404).json({ error: 'Task non trovato.' });
+    const isCreator = mission.FkUserId === userId;
+    const isAdmin = await authService.checkIsAdmin(userId);
+    if (!isCreator && !isAdmin) {
+      const isParticipant = await participationService.checkIfAlreadyParticipated(userId, missionId);
+      if (!isParticipant) {
+        res.status(403).json({
+          error: "Devi partecipare alla missione segreta a tempo per visualizzarne gli obiettivi.",
+        });
         return;
+      }
     }
-    const mission = await missionService.getMissionByIdTask(idTask);
-    if(!mission) {
-        res.status(404).json({ error: 'Missione non trovata.' });
-        return;
-    }
+  }
 
-    if(!mission.isVisible) {
-        res.status(403).json({ error: 'Non sei autorizzato a visualizzare i task di questa missione.' });
-        return;
-    }
-
-    if(mission?.id !== task?.FkMissionId) {
-        res.status(400).json({ error: 'Il task non appartiene alla missione specificata.' });
-        return;
-    }
-
-    res.status(200).json(task);
+  res.status(200).json(task);
 }
 
 export async function updateTask(req: Request<{ idTask: string }, {}, { description?: string }>, res: Response): Promise<void> {
@@ -85,8 +115,9 @@ export async function updateTask(req: Request<{ idTask: string }, {}, { descript
         res.status(400).json({ error: 'ID del task non valido.' });
         return;
     }
+    const task = {id: idTask, description: req.body.description};
 
-    const updatedTask = await taskService.updateTask(idTask, req.body);
+    const updatedTask = await taskService.updateTask(idTask, task);
     
     if (!updatedTask) {
         res.status(404).json({ error: 'Task non trovato.' });
@@ -115,8 +146,10 @@ export async function deleteTask(req: Request<{ idTask: string }>, res: Response
 }
 
 
-export async function createTask(req: Request<{}, {}, { description: string, missionId: number }>, res: Response): Promise<void> {
-    const missionId = parseId(req.body.missionId);
+
+export async function createTask(req: Request<{id: string}, {}, { description: string, missionId: string }>, res: Response): Promise<void> {
+    
+    const missionId = parseId(req.params.id ?? req.params.id);
     if (missionId === null) {
         res.status(400).json({ error: 'ID della missione non valido.' });
         return;
