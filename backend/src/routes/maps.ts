@@ -4,6 +4,42 @@ import mapsRateLimiter from "../middlewares/rateLimiterMaps.ts";
 
 const geocodingRouter: Router = Router();
 
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     GeocodeResult:
+ *       type: object
+ *       required:
+ *         - lat
+ *         - lng
+ *         - attribution
+ *       properties:
+ *         lat:
+ *           type: number
+ *           format: double
+ *           example: 45.070312
+ *         lng:
+ *           type: number
+ *           format: double
+ *           example: 7.6868565
+ *         city:
+ *           type: string
+ *           nullable: true
+ *           example: Torino
+ *         formattedAddress:
+ *           type: string
+ *           nullable: true
+ *           example: Piazza Castello, Centro, Circoscrizione 1, Torino, Piemonte, 10121, Italia
+ *         placeId:
+ *           type: string
+ *           nullable: true
+ *           example: "123456789"
+ *         attribution:
+ *           type: string
+ *           example: Data © OpenStreetMap contributors, ODbL 1.0
+ */
+
 geocodingRouter.use(mapsRateLimiter);
 
 /**
@@ -13,9 +49,7 @@ geocodingRouter.use(mapsRateLimiter);
  *     tags:
  *       - Maps
  *     summary: Converte un indirizzo in coordinate geografiche
- *     description: Effettua il forward geocoding tramite OpenStreetMap (Nominatim) a partire dal parametro query `address`. Richiede autenticazione ed è soggetto a rate limiting.
- *     security:
- *       - cookieAuth: []
+ *     description: Effettua il forward geocoding tramite OpenStreetMap (Nominatim) a partire dal parametro query `address`. Soggetto a rate limiting.
  *     parameters:
  *       - in: query
  *         name: address
@@ -40,14 +74,6 @@ geocodingRouter.use(mapsRateLimiter);
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               error: Parametro query 'address' mancante o troppo corto (min 2 caratteri).
- *       401:
- *         description: Non autorizzato (token mancante, non valido o scaduto).
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
- *             example:
- *               message: Token mancante.
  *       404:
  *         description: Nessuna coordinata trovata per questo indirizzo.
  *         content:
@@ -82,9 +108,7 @@ geocodingRouter.get("/forward", handleForwardGeocode);
  *     tags:
  *       - Maps
  *     summary: Converte coordinate geografiche in un indirizzo
- *     description: Effettua il reverse geocoding tramite OpenStreetMap (Nominatim) a partire dai parametri query `lat` e `lng`. Richiede autenticazione ed è soggetto a rate limiting.
- *     security:
- *       - cookieAuth: []
+ *     description: Effettua il reverse geocoding tramite OpenStreetMap (Nominatim) a partire dai parametri query `lat` e `lng`. Soggetto a rate limiting.
  *     parameters:
  *       - in: query
  *         name: lat
@@ -121,14 +145,6 @@ geocodingRouter.get("/forward", handleForwardGeocode);
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
  *               error: Parametri query 'lat' (-90..90) e 'lng' (-180..180) non validi.
- *       401:
- *         description: Non autorizzato (token mancante, non valido o scaduto).
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
- *             example:
- *               message: Token mancante.
  *       404:
  *         description: Nessun indirizzo trovato per queste coordinate.
  *         content:
