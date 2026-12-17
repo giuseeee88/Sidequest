@@ -466,7 +466,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *     tags:
  *       - Auth
  *     summary: Elimina un account utente
- *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON ed elimina l'account corrispondente.
+ *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON, anonimizza/oscura le missioni create dall'utente preservando le partecipazioni altrui ed elimina l'account. Consentito anche ad account sospesi/bannati.
  *     security:
  *       - cookieAuth: []
  *     parameters:

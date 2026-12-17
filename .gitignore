@@ -6,3 +6,4 @@ restarter.js
 report_sidequest.*
 !report_sidequest.tex
 !report_sidequest.pdf
+local-tests/

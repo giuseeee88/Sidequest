@@ -72,6 +72,12 @@ const missionRouter: Router = Router();
  *             - deleted_by_author
  *           default: active
  *           example: active
+ *         moderationReason:
+ *           type: string
+ *           nullable: true
+ *           default: null
+ *           description: Eventuale motivazione dell'ultima decisione di moderazione.
+ *           example: null
  *         timer:
  *           type: integer
  *           nullable: true
@@ -96,6 +102,8 @@ const missionRouter: Router = Router();
  *           example: "2026-12-17T17:00:00.000Z"
  *         FkUserId:
  *           type: integer
+ *           nullable: true
+ *           description: ID dell'autore (null se l'autore ha eliminato il proprio account).
  *           example: 1
  *     Task:
  *       type: object
@@ -235,6 +243,26 @@ const missionRouter: Router = Router();
  *             - creative_challenge
  *             - other
  *           example: exploration
+ *     ModerateMissionRequest:
+ *       type: object
+ *       required:
+ *         - status
+ *         - moderationReason
+ *       properties:
+ *         status:
+ *           type: string
+ *           enum:
+ *             - active
+ *             - suspended
+ *             - removed
+ *           description: Nuovo stato di moderazione della missione (`active`, `suspended` oppure `removed`).
+ *           example: suspended
+ *         moderationReason:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 500
+ *           description: Motivazione obbligatoria della decisione di moderazione.
+ *           example: Contenuto non conforme alle linee guida della piattaforma.
  */
 
 missionRouter.all('/', missionMethod);
@@ -516,6 +544,9 @@ missionRouter.all('/:id', missionIdMethod);
  *       - Missions
  *     summary: Restituisce una missione specifica
  *     description: Recupera una singola missione tramite il suo ID. Le missioni non visibili sono accessibili solo al loro autore o agli amministratori (se autenticati tramite cookie JWT).
+ *     security:
+ *       - {}
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -563,8 +594,8 @@ missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMiss
  *   patch:
  *     tags:
  *       - Missions
- *     summary: Inverti la visibilità di una missione
- *     description: Inverti il campo `isVisible` (e aggiorna `status` tra `active` e `suspended`) di una missione esistente tramite il suo ID. Riservato agli amministratori.
+ *     summary: Modera lo stato e la visibilità di una missione
+ *     description: Consente a un amministratore di impostare lo stato di una missione (`active`, `suspended` o `removed`) con una motivazione obbligatoria (`moderationReason`).
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -573,16 +604,22 @@ missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMiss
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID della missione di cui cambiare la visibilità.
+ *         description: ID della missione da moderare.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ModerateMissionRequest'
  *     responses:
  *       200:
- *         description: Visibilità della missione aggiornata con successo.
+ *         description: Stato e visibilità della missione aggiornati con successo.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
  *       400:
- *         description: ID della missione non valido oppure missione già eliminata o rimossa definitivamente.
+ *         description: ID non valido, dati di moderazione non validi oppure missione già eliminata o rimossa definitivamente.
  *         content:
  *           application/json:
  *             schema:

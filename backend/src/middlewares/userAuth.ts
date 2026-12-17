@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { authService } from "../services/authService.ts";
+import { parseId } from "../utils/parseId.ts";
 
 export const userAuth = {
     checkAuth: async (req: Request, res: Response, next: NextFunction) => {
@@ -43,7 +44,6 @@ export const userAuth = {
                 }
             }
         } catch {
-            // Token non valido o scaduto: prosegue come visitatore non autenticato
         }
         next();
     },
@@ -106,9 +106,9 @@ export const userAuth = {
             return;
         }
 
-        const paramId = Number(req.params.id);
+        const paramId = parseId(req.params.id);
 
-        if (!Number.isInteger(paramId) || paramId <= 0) {
+        if (paramId === null) {
             res.status(400).json({ error: "ID utente non valido." });
             return;
         }

@@ -53,8 +53,8 @@ const suspendedDateSchema = z
 
 // Schema Zod per sospendere, bannare o riattivare un utente (PATCH /profiles/suspension)
 export const updateSuspensionSchema = z.object({
-  // Deve essere un numero intero (.int) strettamente positivo > 0 (.positive)
-  userId: z.number().int("ID utente non valido.").positive("ID utente non valido."),
+  // Deve essere un numero intero 32-bit strettamente positivo (1..2147483647)
+  userId: z.number().int("ID utente non valido.").positive("ID utente non valido.").max(2147483647, "ID utente non valido."),
   // Accetta uno tra tre valori (z.union): la stringa esatta "ban" (z.literal), null (riattivazione) o una data valida
   dataSuspended: z.union([z.literal("ban"), z.null(), suspendedDateSchema]),
 });

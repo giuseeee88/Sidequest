@@ -47,7 +47,6 @@ export const checkParticipation = {
                     res.status(409).json({ error: "Hai già completato questa missione." });
                     return;
                 }
-                // Se missione ordinaria con ultimo tentativo "rejected" o "abbandoned", può riprovare (RD09)
             }
             
             next();

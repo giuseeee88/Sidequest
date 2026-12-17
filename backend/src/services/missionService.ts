@@ -28,7 +28,6 @@ async function resolveCoordinates(
       return { lat: geocoded.lat, lng: geocoded.lng };
     }
   } catch {
-    // Fallback silenzioso se Nominatim non è disponibile (Appendice A.8)
   }
   return { lat: null, lng: null };
 }
@@ -83,7 +82,6 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
   }
 
   if (filters.q) {
-    // Op.iLike è specifico di PostgreSQL: cerca sottostringhe ignorando maiuscole/minuscole
     where[Op.or] = [
       { name: { [Op.iLike]: `%${filters.q}%` } },
       { description: { [Op.iLike]: `%${filters.q}%` } },

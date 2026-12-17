@@ -21,14 +21,14 @@ export const participationResponseSchema = z.object({
 
 // Schema Zod per partecipare a una missione (POST /participations)
 export const createParticipationSchema = z.object({
-  // Deve essere un numero intero strettamente positivo > 0
-  missionId: z.number().int("L'id della missione deve essere un numero intero positivo.").positive("L'id della missione deve essere un numero intero positivo."),
+  // Deve essere un numero intero 32-bit strettamente positivo (1..2147483647)
+  missionId: z.number().int("L'id della missione deve essere un numero intero positivo.").positive("L'id della missione deve essere un numero intero positivo.").max(2147483647, "L'id della missione deve essere un numero intero positivo."),
 });
 
 // Schema Zod per approvare o rifiutare una partecipazione da parte dell'autore (PATCH /participations/:id)
 export const updateParticipationStatusSchema = z.object({
-  // ID del partecipante di cui si sta valutando la partecipazione (intero positivo)
-  participantId: z.number().int("L'id del partecipante deve essere un numero intero positivo.").positive("L'id del partecipante deve essere un numero intero positivo."),
+  // ID del partecipante di cui si sta valutando la partecipazione (intero positivo 32-bit)
+  participantId: z.number().int("L'id del partecipante deve essere un numero intero positivo.").positive("L'id del partecipante deve essere un numero intero positivo.").max(2147483647, "L'id del partecipante deve essere un numero intero positivo."),
   // Esito della valutazione: ammessi solo "approved" o "rejected"
   status: z.enum(["approved", "rejected"], { error: "Stato della partecipazione non valido. Deve essere 'approved' o 'rejected'." }),
 });

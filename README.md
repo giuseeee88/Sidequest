@@ -32,7 +32,9 @@ npm run build && npm start
 ```
 
 Una volta avviato, il server è raggiungibile su `http://localhost:3000` (e la documentazione Swagger su `http://localhost:3000/api-docs` con `NODE_ENV=development`).
-
+### Script Seed
+Per poter testare l'app con un database popolato si può utilizzare il seguente comando:
+`docker compose exec server npm run seed`
 ## Configurazione
 File `backend/.env`:
 

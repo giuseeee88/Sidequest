@@ -10,6 +10,11 @@ export function errorHandler(
   
   console.error(err);
 
+  if (err instanceof SyntaxError && "status" in err && (err as { status?: number }).status === 400) {
+    res.status(400).json({ error: "Body JSON non valido." });
+    return;
+  }
+
   if (err instanceof ConnectionError) {
     res.status(500).json({ error: "Connessione al database fallita." });
     return;

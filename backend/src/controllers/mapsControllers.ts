@@ -43,10 +43,7 @@ export async function handleForwardGeocode(
   }
 }
 
-export async function handleReverseGeocode(
-  req: Request,
-  res: Response
-): Promise<void> {
+export async function handleReverseGeocode(req: Request,res: Response): Promise<void> {
   const parsed = reverseQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     res

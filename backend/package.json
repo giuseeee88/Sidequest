@@ -11,6 +11,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "seed": "tsx src/seed.ts",
     "start": "node dist/server.js"
   },
   "dependencies": {

@@ -53,7 +53,6 @@ async checkCredentialsById(id: number, email: string, password: string): Promise
   async deleteAccount(id: number): Promise<boolean> {
     const user = await User.findByPk(id);
     if (!user) return false;
-    // RD11: anonimizza e oscura le missioni create dall'autore preservando le partecipazioni altrui
     await Mission.update(
       { isVisible: false, status: "deleted_by_author", FkUserId: null },
       { where: { FkUserId: id } }
