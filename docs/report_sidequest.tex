@@ -7,12 +7,12 @@
 \renewcommand{\familydefault}{\sfdefault}
 
 \usepackage[
-  top=1.65cm,
+  top=2.05cm,
   bottom=1.65cm,
   left=1.7cm,
   right=1.7cm,
   headheight=14pt,
-  headsep=9pt,
+  headsep=26pt,
   footskip=18pt
 ]{geometry}
 
@@ -46,7 +46,7 @@
   {\large\bfseries\color{HeadingDark}}
   {\thesection}{0.6em}{}
   [\vspace{-0.35em}\color{RuleGray}\rule{\linewidth}{0.55pt}]
-\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\section}{0pt}{14pt}{7pt}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -80,7 +80,7 @@
 \setlength{\extrarowheight}{2pt}
 \setlength{\arrayrulewidth}{0.45pt}
 \arrayrulecolor{GridLight}
-\setlist[itemize]{leftmargin=1.25em, itemsep=2.5pt, topsep=2.5pt, parsep=0pt}
+\setlist[itemize]{leftmargin=1.25em, itemsep=3.5pt, topsep=3.5pt, parsep=0pt}
 
 \begin{document}
 \thispagestyle{firstpage}
@@ -104,18 +104,23 @@
   title={Informazioni di Progetto},
   arc=2.5pt,
   boxrule=0.5pt,
-  left=8pt, right=8pt, top=5pt, bottom=5pt,
-  toptitle=3pt, bottomtitle=3pt
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  toptitle=3.5pt, bottomtitle=3.5pt
 ]
-  \renewcommand{\arraystretch}{1.25}
-  \scriptsize
-  \begin{tabularx}{\linewidth}{@{} l L{5.9cm} l Y @{}}
-    \textbf{ID Gruppo:} & \texttt{2627\_012} &
-    \textbf{Tipologia:} & Ingegneria del Software + TechWeb \\
-    \textbf{Componenti:} & Giuseppe Cautiero, Pasquale Anacleria &
-    \textbf{Requisiti:} & Nucleo Comune (R01--R06) + Moderazione (R13--R15) \\
-    \textbf{Repository:} & \url{https://github.com/giuseeee88/Sidequest} &
-    \textbf{Specifica API:} & Swagger UI (\texttt{/api-docs}) --- OpenAPI 3.1
+  \renewcommand{\arraystretch}{1.28}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{} B{3.3cm} Y @{}}
+    ID Gruppo & \texttt{2627\_012} \\
+    \hline
+    Componenti & Giuseppe Cautiero (\texttt{N86005564}), Pasquale Anacleria (\texttt{N86005532}) \\
+    \hline
+    Tipologia & Ingegneria del Software + TechWeb \\
+    \hline
+    Requisiti Assegnati & Nucleo Comune (R01--R06) + Moderazione (R13--R15) \\
+    \hline
+    Repository & \url{https://github.com/giuseeee88/Sidequest} \\
+    \hline
+    Specifica API & Swagger UI (\texttt{/api-docs}) --- OpenAPI 3.1
   \end{tabularx}
 \end{tcolorbox}
 
@@ -131,39 +136,39 @@
 \section{Requisiti Assegnati}
 La Tabella~1 riepiloga i requisiti del \textbf{Nucleo Comune (R01--R06)} e i \textbf{Requisiti di Moderazione (R13--R15)} assegnati al gruppo.
 
-\vspace{3pt}
-\renewcommand{\arraystretch}{1.15}
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.34}
 \footnotesize
-\begin{tabularx}{\linewidth}{| B{0.95cm} | L{2.4cm} | L{1.9cm} | Y |}
+\begin{tabularx}{\linewidth}{| B{0.95cm} | L{2.8cm} | Y |}
   \hline
   \rowcolor{TableHeader}
-  \textbf{ID} & \textbf{Area} & \textbf{Casi d'Uso} & \textbf{Funzionalità principali} \\
+  \textbf{ID} & \textbf{Area} & \textbf{Funzionalità principali} \\
   \hline
-  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Nucleo Comune (R01--R06)}} \\
+  \multicolumn{3}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Nucleo Comune (R01--R06)}} \\
   \hline
-  R01 & Account e profilo & UC03, UC22 & Registrazione con termini, login/logout JWT, profili per ruolo, reset password ed eliminazione account. \\
-  \hline
-  \rowcolor{RowAlt}
-  R02 & Gestione missioni & UC04, UC12 & Creazione, modifica e soft-delete di missioni con task e timer opzionale (blocco con partecipanti attivi). \\
-  \hline
-  R03 & Ricerca e mappa & UC01, UC02 & Bacheca pubblica con filtri (\texttt{q}, \texttt{category}, \texttt{type}), coordinate e geocoding OpenStreetMap. \\
+  R01 & Account e profilo & Registrazione con termini, login/logout JWT, profili per ruolo, reset password ed eliminazione account. \\
   \hline
   \rowcolor{RowAlt}
-  R04 & Partecipazione & UC05, UC14 & Iscrizione a missioni altrui, limiti giornalieri, svelamento task e timer lato server per missioni a tempo. \\
+  R02 & Gestione missioni & Creazione, modifica e soft-delete di missioni con task e timer opzionale (blocco con partecipanti attivi). \\
   \hline
-  R05 & Progresso ed esito & UC13--UC17 & Gestione obiettivi della missione, abbandono volontario, scadenza timer e aggiornamento stato. \\
-  \hline
-  \rowcolor{RowAlt}
-  R06 & Area personale & UC06, UC07, UC10 & Consultazione delle missioni create e delle partecipazioni con tempo residuo sincronizzato dal server. \\
-  \hline
-  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Requisiti di Moderazione (R13--R15)}} \\
-  \hline
-  R13 & Segnalazioni & UC08, UC09 & Invio segnalazioni motivate su missioni o utenti con visibilità riservata al mittente e agli admin. \\
+  R03 & Ricerca e mappa & Bacheca pubblica con filtri (\texttt{q}, \texttt{category}, \texttt{type}), coordinate e geocoding OpenStreetMap. \\
   \hline
   \rowcolor{RowAlt}
-  R14 & Moderazione e ban & UC18--UC20 & Esame motivato dei report, oscuramento/rimozione missioni e sospensione temporanea o ban permanente. \\
+  R04 & Partecipazione & Iscrizione a missioni altrui, limiti giornalieri, svelamento task e timer lato server per missioni a tempo. \\
   \hline
-  R15 & Ricorsi e riesame & UC11, UC21 & Richiesta di riesame (massimo una per decisione) su ban o missioni oscurate e valutazione admin. \\
+  R05 & Progresso ed esito & Gestione obiettivi della missione, abbandono volontario, scadenza timer e aggiornamento stato. \\
+  \hline
+  \rowcolor{RowAlt}
+  R06 & Area personale & Consultazione delle missioni create e delle partecipazioni con tempo residuo sincronizzato dal server. \\
+  \hline
+  \multicolumn{3}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Requisiti di Moderazione (R13--R15)}} \\
+  \hline
+  R13 & Segnalazioni & Invio segnalazioni motivate su missioni o utenti con visibilità riservata al mittente e agli admin. \\
+  \hline
+  \rowcolor{RowAlt}
+  R14 & Moderazione e ban & Esame motivato dei report, oscuramento/rimozione missioni e sospensione temporanea o ban permanente. \\
+  \hline
+  R15 & Ricorsi e riesame & Richiesta di riesame (massimo una per decisione) su ban o missioni oscurate e valutazione admin. \\
   \hline
 \end{tabularx}
 \vspace{2pt}
@@ -204,7 +209,7 @@ La Tabella~2 riassume lo stack tecnologico presente nel \texttt{README.md} del p
 \begin{center}\footnotesize\textbf{Tabella 2.} Stack tecnologico adottato per lo sviluppo del back-end.\end{center}
 
 \section{Principali API REST (Documentazione Swagger UI)}
-Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e consultabili nell'interfaccia \textbf{Swagger UI} (\texttt{http://localhost:3000/api-docs}, con export JSON su \texttt{/api-docs.json}). Le Tabelle~3 e~4 riportano tutti gli endpoint ordinati per tag Swagger.
+Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e consultabili nell'interfaccia \textbf{Swagger UI} all'indirizzo \texttt{/api-docs} (con specifica JSON su \texttt{/api-docs.json}, su \texttt{localhost:3000}). Le Tabelle~3 e~4 riportano gli endpoint ordinati per tag Swagger.
 
 \vspace{3pt}
 \renewcommand{\arraystretch}{1.20}
