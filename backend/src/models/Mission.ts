@@ -12,18 +12,20 @@ import {
   MAX_MISSION_TIMER_SECONDS,
   MIN_MISSION_TIMER_SECONDS,
 } from "../utils/parseTimer.ts";
-
+import { missionCategoryEnum } from "../schemas/missionSchema.ts";
+import { z } from "zod";
 export class Mission extends Model<InferAttributes<Mission>, InferCreationAttributes<Mission>> {
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string;
   declare preconditions: CreationOptional<string | null>;
-  declare luogo: CreationOptional<string | null>;
+  declare location: CreationOptional<string | null>;
   declare isVisible: CreationOptional<boolean>;
   declare status: CreationOptional<"active" | "suspended" | "removed" | "deleted_by_author">;
   declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
   declare timer: CreationOptional<number | null>;
   declare createdAt: CreationOptional<Date>;
+  declare category: CreationOptional<z.infer<typeof missionCategoryEnum>>;
   
   static createModel(database: Sequelize) {
     return Mission.init(
@@ -46,7 +48,7 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           allowNull: true,
           defaultValue: null,
         },
-        luogo: {
+        location: {
           type: DataTypes.TEXT,
           allowNull: true,
           defaultValue: null,
@@ -91,6 +93,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
             model: "Users",
             key: "id",
           },
+        },
+        category: {
+          type: DataTypes.ENUM(...missionCategoryEnum.options),
+          allowNull: false,
+          defaultValue: "other",
         },
       },
       {

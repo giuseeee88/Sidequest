@@ -3,25 +3,16 @@ import { User } from "../models/Database.ts";
 
 export const authService = {
   async checkCredentials(email: string, password: string): Promise<boolean> {
-    const found = await User.findOne({
-      where: {
-        email,
-        password: User.hashPassword(password),
-      },
-    });
-    return found !== null;
-  },
-  
-  async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
-    const found = await User.findOne({
-      where: {
-        id,
-        email,
-        password: User.hashPassword(password),
-      },
-    });
-    return found !== null;
-  },
+  const found = await User.findOne({ where: { email } });
+  if (!found) return false;
+  return User.verifyPassword(password, found.password);
+},
+
+async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
+  const found = await User.findOne({ where: { id, email } });
+  if (!found) return false;
+  return User.verifyPassword(password, found.password);
+},
 
   issueToken(id: number): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";

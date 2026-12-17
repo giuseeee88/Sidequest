@@ -1,7 +1,7 @@
 import * as missionService from '../services/missionService.ts';
 import type { Request, Response } from 'express';
 import { parseId } from '../utils/parseId.ts';
-import { createMissionSchema, updateMissionSchema, type MissionListDTO } from '../schemas/missionSchema.ts';
+import { createMissionSchema, searchMissionsQuerySchema, updateMissionSchema, type MissionListDTO } from '../schemas/missionSchema.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
     const parsed = createMissionSchema.safeParse(req.body ?? {});
@@ -16,7 +16,7 @@ export async function createMissionController(req: Request, res: Response): Prom
         return;
     }
 
-    const { name, description, tasks, timer, preconditions, luogo } = parsed.data;
+    const { name, description, tasks, timer, preconditions, location, category } = parsed.data;
 
     const mission = await missionService.createMission({
         name,
@@ -25,30 +25,39 @@ export async function createMissionController(req: Request, res: Response): Prom
         FkUserId,
         timer,
         preconditions,
-        luogo,
+        location,
+        category,
+        
     });
     res.status(201).json(mission);
 }
 
 export async function getAllMissionsController(req: Request, res: Response): Promise<void> {
-    const missions = await missionService.getAllMissions();
-    res.status(200).json(missions);
+  const parsed = searchMissionsQuerySchema.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Parametri di ricerca non validi." });
+    return;
+  }
+  const missions = await missionService.getAllMissions(parsed.data);
+  res.status(200).json(missions);
 }
 
 export async function patchMissionController(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const { id } = req.params;
-    const mission = await missionService.findMissionById(id);
-    if (!mission) {
-        res.status(404).json({ message: 'Missione non trovata.' });
-        return;
-    }
-
     const parsed = updateMissionSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
         res.status(400).json({ message: parsed.error.issues[0]?.message ?? 'Dati non validi.' });
         return;
     }
 
+    const { id } = req.params;
+    
+    const mission = await missionService.findMissionById(id);
+    if (!mission) {
+        res.status(404).json({ message: 'Missione non trovata.' });
+        return;
+    }
+
+   
     const updatedMission = await missionService.updateMission(parsed.data, mission);
     res.status(200).json(updatedMission);
 }

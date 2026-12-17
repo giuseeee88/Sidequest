@@ -1,16 +1,16 @@
 import { Mission, Participation, Task } from '../models/Database.ts';
-import {missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
+import {missionCategoryEnum, missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
-
-export async function createMission(newMission: {
-  name: string;
-  description: string;
+import { z } from "zod";
+import type { SearchMissionsQueryDTO } from "../schemas/missionSchema.ts";
+export async function createMission(newMission: {name: string; description: string;
   tasks: Array<{ description: string }>;
   FkUserId: number;
   timer?: number | null;
   preconditions?: string | null;
-  luogo?: string | null;
+  location?: string | null;
+  category?: z.infer<typeof missionCategoryEnum>;
 }): Promise<Mission> {
   const mission = await Mission.create({
     name: newMission.name,
@@ -18,7 +18,8 @@ export async function createMission(newMission: {
     FkUserId: newMission.FkUserId,
     timer: newMission.timer ?? null,
     preconditions: newMission.preconditions ?? null,
-    luogo: newMission.luogo ?? null,
+    location: newMission.location ?? null,
+    category: newMission.category ?? "other",
   });
 
   for (const task of newMission.tasks) {
@@ -28,8 +29,31 @@ export async function createMission(newMission: {
   return mission;
 }
 
-export async function getAllMissions(): Promise<Mission[]> {
-  return Mission.findAll({ where: { isVisible: true } });
+export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Promise<Mission[]> {
+  const where: Record<string | symbol, unknown> = {
+    isVisible: true,
+    status: "active",
+  };
+
+  if (filters.category) {
+    where.category = filters.category;
+  }
+
+  if (filters.type === "ordinary") {
+    where.timer = { [Op.is]: null };
+  } else if (filters.type === "timed") {
+    where.timer = { [Op.not]: null };
+  }
+
+  if (filters.q) {
+    // Op.iLike è specifico di PostgreSQL: cerca sottostringhe ignorando maiuscole/minuscole
+    where[Op.or] = [
+      { name: { [Op.iLike]: `%${filters.q}%` } },
+      { description: { [Op.iLike]: `%${filters.q}%` } },
+    ];
+  }
+
+  return Mission.findAll({ where });
 }
 
 export async function findMissionById(id: string): Promise<Mission | null> {
@@ -48,7 +72,7 @@ export async function deleteMissionOwnUser(mission: Mission): Promise<void> {
     name: "Missione eliminata",
     description: "Questa missione è stata eliminata.",
     preconditions: "",
-    luogo: null,
+    location: null,
     isVisible: false,
     status: "deleted_by_author",
   });
