@@ -44,6 +44,9 @@ File `backend/.env`:
 | `DIALECT` | No | `postgres` | Dialetto del database usato da Sequelize. |
 | `JWT_SECRET` | Consigliata (dai 32 ai 128 caratteri) | `dev-secret` | Chiave segreta per firmare i token JWT. |
 | `NOMINATIM_USER_AGENT` | Si | — | User agent necessario per poter utilizzare OpenStreetMap |
+| `FRONTEND_ORIGIN` | Si | — | URI dove è hostato il frontend, durante lo sviluppo mettere l'URI specificato nel Docker compose |
+| `SMTP_HOST` | Si | — | Server su cui è hostato SMTP, mettere localhost |
+| `SMTP_PORT` | Si | — | Porta del server su cui è hostato SMTP, mettere la stessa porta indicata sul Docker compose |
 
 
 ## Principali funzionalità
