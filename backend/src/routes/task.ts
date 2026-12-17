@@ -76,7 +76,7 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
 
 /**
  * @swagger
@@ -149,7 +149,7 @@ taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
 
 /**
  * @swagger

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { checkIfMissionHasActiveParticipations, findMissionById } from '../services/missionService.ts';
+import { checkIfMissionHasActiveParticipations, findMissionById, getMissionEvenIfNotVisible } from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
 import participationService  from '../services/participationService.ts';
 import { authService } from '../services/authService.ts';
@@ -83,15 +83,18 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
     return;
   }
 
-  const userId = res.locals.userId as number | undefined;
-  if (typeof userId !== "number") {
-    res.status(401).json({ error: "Utente non autenticato." });
+  const mission = await getMissionEvenIfNotVisible(String(missionId));
+  if (!mission) {
+    res.status(404).json({ error: "Missione non trovata." });
     return;
   }
 
-  const mission = await findMissionById(missionId.toString());
-  if (!mission) {
-    res.status(404).json({ error: "Missione non trovata." });
+  const userId = res.locals.userId as number | undefined;
+  const isAdmin = typeof userId === "number" ? await authService.checkIsAdmin(userId) : false;
+  const isAuthor = typeof userId === "number" && mission.FkUserId === userId;
+
+  if (!mission.isVisible && !isAdmin && !isAuthor) {
+    res.status(403).json({ error: "Non sei autorizzato a visualizzare i task di questa missione." });
     return;
   }
 
@@ -99,8 +102,12 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
     next();
     return;
   }
-  const isAdmin = await authService.checkIsAdmin(userId);
-  const isAuthor = mission.FkUserId === userId;
+
+  if (typeof userId !== "number") {
+    res.status(401).json({ error: "Utente non autenticato." });
+    return;
+  }
+
   const isUserParticipating = await participationService.checkIfUserParticipatedInMission(userId, missionId);
 
   if (!isAdmin && !isAuthor && !isUserParticipating) {

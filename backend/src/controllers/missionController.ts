@@ -5,6 +5,7 @@ import { parseId } from '../utils/parseId.ts';
 import {
     adminSearchMissionsQuerySchema,
     createMissionSchema,
+    moderateMissionSchema,
     searchMissionsQuerySchema,
     updateMissionSchema,
     type MissionListDTO,
@@ -138,6 +139,12 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
         return;
     }
 
+    const parsed = moderateMissionSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati di moderazione non validi.' });
+        return;
+    }
+
     const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
 
     if (!mission) {
@@ -150,7 +157,11 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
         return;
     }
 
-    const updatedMission = await missionService.updateMissionVisibility(mission, !mission.isVisible);
+    const updatedMission = await missionService.updateMissionVisibility(
+        mission,
+        parsed.data.status,
+        parsed.data.moderationReason
+    );
 
     res.status(200).json(updatedMission);
 }

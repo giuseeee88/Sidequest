@@ -39,6 +39,7 @@ export async function createAppeal(newAppeal: {description: string; FkUserId: nu
     where: {
       FkUserId: newAppeal.FkUserId,
       FkMissionId: missionId,
+      status: "pending",
     },
   });
 

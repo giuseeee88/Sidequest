@@ -53,7 +53,7 @@ export async function adminApproveReport(
     if (report.FkMissionId !== null) {
         const newMissionStatus = options.missionAction === "remove" ? "removed" : "suspended";
         await Mission.update(
-            { isVisible: false, status: newMissionStatus },
+            { isVisible: false, status: newMissionStatus, moderationReason: decisionReason },
             { where: { id: report.FkMissionId } }
         );
     }

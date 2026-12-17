@@ -33,10 +33,6 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         return;
     }
 
-    if (missionId !== null && isBanned) {
-        res.status(403).json({ error: "Account sospeso: puoi inviare solo un ricorso di ban." });
-        return;
-    }
     if (missionId !== null && !(await getSingleObscuredMission(missionId.toString()))) {
         res.status(404).json({ error: "Missione non trovata." });
         return;

@@ -70,16 +70,18 @@ const participationRouter: Router = Router();
  *     UpdateParticipationStatusRequest:
  *       type: object
  *       required:
+ *         - participantId
  *         - status
  *       properties:
+ *         participantId:
+ *           type: integer
+ *           description: ID dell'utente partecipante di cui si sta valutando la partecipazione.
+ *           example: 3
  *         status:
  *           type: string
  *           enum:
- *             - pending
  *             - approved
  *             - rejected
- *             - abbandoned
- *             - expired
  *           example: approved
  */
 

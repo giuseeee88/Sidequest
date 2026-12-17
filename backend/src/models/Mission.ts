@@ -23,7 +23,8 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
   declare lng: CreationOptional<number | null>;
   declare isVisible: CreationOptional<boolean>;
   declare status: CreationOptional<MissionStatus>;
-  declare FkUserId: CreationOptional<ForeignKey<User["id"]>>;
+  declare moderationReason: CreationOptional<string | null>;
+  declare FkUserId: CreationOptional<ForeignKey<User["id"]> | null>;
   declare timer: CreationOptional<number | null>;
   declare createdAt: CreationOptional<Date>;
   declare category: CreationOptional<MissionCategory>;
@@ -74,6 +75,11 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
           allowNull: false,
           defaultValue: "active",
         },
+        moderationReason: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          defaultValue: null,
+        },
         timer: {
           type: DataTypes.INTEGER,
           allowNull: true,
@@ -99,7 +105,8 @@ export class Mission extends Model<InferAttributes<Mission>, InferCreationAttrib
         },
         FkUserId: {
           type: DataTypes.INTEGER,
-          allowNull: false,
+          allowNull: true,
+          defaultValue: null,
           references: {
             model: "Users",
             key: "id",

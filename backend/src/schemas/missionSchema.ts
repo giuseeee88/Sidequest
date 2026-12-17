@@ -41,14 +41,16 @@ export const missionResponseSchema = z.object({
   isVisible: z.boolean(),
   // Stato della missione validato tramite missionStatusEnum
   status: missionStatusEnum.optional(),
+  // Eventuale motivazione dell'ultima decisione di moderazione
+  moderationReason: z.string().nullable().optional(),
   // Categoria della missione validata tramite missionCategoryEnum
   category: missionCategoryEnum.optional(),
   // Durata in secondi (intero) oppure null se è una missione ordinaria
   timer: z.number().int().nullable(),
   // Data di creazione convertita automaticamente in oggetto Date (z.coerce.date)
   createdAt: z.coerce.date(),
-  // ID dell'utente autore della missione
-  FkUserId: z.number(),
+  // ID dell'utente autore della missione (null se l'autore ha eliminato l'account, RD11)
+  FkUserId: z.number().nullable(),
 });
 
 // Schema Zod per la creazione di una missione (POST /missions): valida req.body con .safeParse() e rimuove campi extra
@@ -98,6 +100,14 @@ export const updateMissionSchema = z
     message: "Fornisci almeno un campo da aggiornare.",
   });
 
+// Schema Zod per la moderazione diretta della visibilità di una missione (PATCH /missions/:id/visibility, R14/UC19)
+export const moderateMissionSchema = z.object({
+  // Nuovo stato scelto dall'admin: "active" (visibile), "suspended" (oscurata temporaneamente) o "removed" (rimossa definitivamente)
+  status: z.enum(["active", "suspended", "removed"], { error: "Stato non valido. Deve essere 'active', 'suspended' o 'removed'." }),
+  // Motivazione obbligatoria della decisione (R14, RD15): trimmata, tra 1 e 500 caratteri, no soli simboli/emoji
+  moderationReason: z.string().trim().min(1, "La motivazione della decisione è obbligatoria.").max(500, "La motivazione non può superare i 500 caratteri.").regex(/[\p{L}\p{N}]/u, "La motivazione non può contenere solo simboli o emoji."),
+});
+
 export const missionListResponseSchema = z.array(missionResponseSchema);
 
 export type SearchMissionsQueryDTO = z.infer<typeof searchMissionsQuerySchema>;
@@ -108,3 +118,4 @@ export type MissionDTO = z.infer<typeof missionResponseSchema>;
 export type MissionListDTO = z.infer<typeof missionListResponseSchema>;
 export type CreateMissionDTO = z.infer<typeof createMissionSchema>;
 export type UpdateMissionDTO = z.infer<typeof updateMissionSchema>;
+export type ModerateMissionDTO = z.infer<typeof moderateMissionSchema>;

@@ -175,10 +175,15 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
     return mission.FkUserId;
 }
 
-export async function updateMissionVisibility(mission: Mission, visibility: boolean): Promise<Mission> {
+export async function updateMissionVisibility(
+  mission: Mission,
+  status: "active" | "suspended" | "removed",
+  moderationReason: string
+): Promise<Mission> {
     return mission.update({
-      isVisible: visibility,
-      status: visibility ? "active" : "suspended",
+      isVisible: status === "active",
+      status,
+      moderationReason,
     });
 }
 
@@ -237,7 +242,13 @@ export async function getAllTasksByMissionId(missionId: number): Promise<Task[]>
 }
 
 export async function getSingleObscuredMission(id: string): Promise<Mission | null> {
-    return Mission.findOne({where: { id: id, isVisible: false, status: "suspended" }});
+    return Mission.findOne({
+      where: {
+        id: id,
+        isVisible: false,
+        status: { [Op.in]: ["suspended", "removed"] },
+      },
+    });
 }
 
 export async function getMissionEvenIfNotVisible(id: string): Promise<Mission | null> {
