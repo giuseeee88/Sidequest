@@ -139,5 +139,39 @@ async checkCredentialsById(id: number, email: string, password: string): Promise
     return this.getUserById(id);
   },
 
+  async createPasswordResetToken(email: string): Promise<string | null> {
+    const user = await User.findOne({ where: { email } });
+    if (!user) return null;
+
+    const baseSecret = process.env.JWT_SECRET ?? "dev-secret";
+    const resetSecret = `${baseSecret}:${user.password}`;
+    return jwt.sign({ id: user.id, purpose: "password_reset" }, resetSecret, { expiresIn: "15m" });
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<boolean> {
+    const decoded = jwt.decode(token);
+    if (!decoded || typeof decoded === "string" || typeof decoded.id !== "number" || decoded.purpose !== "password_reset") {
+      return false;
+    }
+
+    const user = await User.findByPk(decoded.id);
+    if (!user) return false;
+
+    const baseSecret = process.env.JWT_SECRET ?? "dev-secret";
+    const resetSecret = `${baseSecret}:${user.password}`;
+
+    try {
+      const verified = jwt.verify(token, resetSecret);
+      if (typeof verified === "string" || verified.id !== user.id || verified.purpose !== "password_reset") {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+
+    await user.update({ password: newPassword });
+    return true;
+  },
+
 
 }

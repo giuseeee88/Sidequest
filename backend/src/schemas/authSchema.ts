@@ -22,6 +22,22 @@ export const signUpSchema = z.object({
 // Schema per l'eliminazione account richiedele stesse credenziali del login
 export const deleteAccountSchema = loginSchema;
 
+// Schema Zod per la richiesta di reset password (POST /auth/password-resets)
+export const requestPasswordResetSchema = z.object({
+  // Email ripulita da spazi e normalizzata in minuscolo, poi validata come email
+  email: z.string().trim().toLowerCase().pipe(z.email("Email non valida.")),
+});
+
+// Schema Zod per impostare la nuova password tramite token (PATCH /auth/password)
+export const resetPasswordSchema = z.object({
+  // Token JWT di reset ricevuto via email, stringa non vuota dopo il trim
+  token: z.string().trim().min(1, "Il token di reset è obbligatorio."),
+  // Nuova password di almeno 8 caratteri
+  newPassword: z.string().min(8, "La nuova password deve avere almeno 8 caratteri."),
+});
+
 export type LoginDTO = z.infer<typeof loginSchema>;
 export type SignUpDTO = z.infer<typeof signUpSchema>;
 export type DeleteAccountDTO = z.infer<typeof deleteAccountSchema>;
+export type RequestPasswordResetDTO = z.infer<typeof requestPasswordResetSchema>;
+export type ResetPasswordDTO = z.infer<typeof resetPasswordSchema>;

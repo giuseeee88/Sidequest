@@ -125,6 +125,8 @@ routerAuthentication.all('/users', checkMethod.userMethod);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
+routerAuthentication.all('/password-resets', checkMethod.authPasswordResetsMethod);
+routerAuthentication.all('/password', checkMethod.authPasswordMethod);
 
 /**
  * @swagger
@@ -328,6 +330,88 @@ routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
  */
 routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
 
+/**
+ * @swagger
+ * /auth/password-resets:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Richiede il recupero password via email
+ *     description: Genera un token JWT stateless valido 15 minuti (automaticamente invalidato al cambio password) e invia un'email con il link di reset.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: mario.rossi@sidequest.it
+ *     responses:
+ *       202:
+ *         description: Richiesta accettata (risposta identica anche se l'email non è registrata).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       400:
+ *         description: Email non valida.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Troppe richieste.
+ */
+routerAuthentication.post('/password-resets', authRateLimiter, authController.requestPasswordReset);
+
+/**
+ * @swagger
+ * /auth/password:
+ *   patch:
+ *     tags:
+ *       - Auth
+ *     summary: Reimposta la password usando il token di reset
+ *     description: Verifica il token JWT stateless ricevuto via email e aggiorna la password dell'utente invalidando automaticamente il token.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - token
+ *               - newPassword
+ *             properties:
+ *               token:
+ *                 type: string
+ *                 example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+ *               newPassword:
+ *                 type: string
+ *                 format: password
+ *                 example: NuovaPassword123!
+ *     responses:
+ *       200:
+ *         description: Password aggiornata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *       400:
+ *         description: Dati non validi oppure token non valido o scaduto.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       429:
+ *         description: Troppe richieste.
+ */
+routerAuthentication.patch('/password', authRateLimiter, authController.resetPassword);
+
 routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
 /**
@@ -417,5 +501,6 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *               error: Errore interno del server.
  */
 routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
+
 
 export default routerAuthentication;

@@ -7,6 +7,9 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
 } from "sequelize";
+
+import {participationEnumSchema} from "../schemas/participationSchema.ts";
+import {z} from "zod";
 import type { User } from "./User.ts";
 import type { Mission } from "./Mission.ts";
 
@@ -16,7 +19,7 @@ export class Participation extends Model<
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: ForeignKey<Mission["id"]>;
   declare createdAt: CreationOptional<Date>;
-  declare status: CreationOptional<"pending" | "approved" | "rejected" | "abbandoned" | "expired">;
+  declare status: CreationOptional<z.infer<typeof participationEnumSchema>>;
   declare expiresAt: CreationOptional<Date | null>;
 
   isExpired(): boolean {
@@ -28,7 +31,7 @@ export class Participation extends Model<
       {
         FkUserId: {
           type: DataTypes.INTEGER,
-          allowNull: false, // essendo primaryKey, in SQL non può essere null
+          allowNull: false, 
           primaryKey: true,
           references: {
             model: "Users",
