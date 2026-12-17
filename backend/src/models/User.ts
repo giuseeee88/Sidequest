@@ -6,21 +6,35 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
 } from "sequelize";
-import { createHash } from "crypto";
-
+import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<number>;
   declare email: string;
   declare nickname: string;
   declare password: string;
   declare isAdmin: CreationOptional<boolean>;
-  declare isActive: CreationOptional<boolean>;
   declare dataSuspended: CreationOptional<string | null>;
   declare isBanned: CreationOptional<boolean>;
+  declare lastAccess: CreationOptional<Date | null>;
+ static hashPassword(password: string): string {
+  // salto la password con un salt casuale di 16 byte
+  const salt = randomBytes(16).toString("hex");
+  // calcolo l'hash della password con il salt usando scrypt e 64 byte di output
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
 
-  static hashPassword(password: string): string {
-    return createHash("sha256").update(password).digest("hex");
-  }
+static verifyPassword(password: string, stored: string): boolean {
+  // stored è nel formato "salt:hash", lo splitto
+  const [salt, hashHex] = stored.split(":");
+  if (!salt || !hashHex) return false;
+  // calcolo l'hash della password fornita con lo stesso salt
+  const derived = scryptSync(password, salt, 64);
+  // confronto l'hash calcolato con quello memorizzato in modo sicuro
+  const storedBuf = Buffer.from(hashHex, "hex");
+  if (derived.length !== storedBuf.length) return false;
+  return timingSafeEqual(derived, storedBuf);
+}
 
   static createModel(database: Sequelize) {
     return User.init(
@@ -55,10 +69,10 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           allowNull: false,
           defaultValue: false,
         },
-        isActive: {
-          type: DataTypes.BOOLEAN,
-          allowNull: false,
-          defaultValue: true,
+        lastAccess: {
+          type: DataTypes.DATE,
+          allowNull: true,
+          defaultValue: null,
         },
         dataSuspended: {
           type: DataTypes.DATEONLY,
@@ -71,7 +85,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
           defaultValue: false,
         },
       },
-      {
+        {
         sequelize: database,
         modelName: "User",
       }
@@ -81,11 +95,12 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
 
 /*
 {
-  "email": "mario.rossi@sidequest.it",
-  "nickname": "mariorossi",
-  "password": "Password123!",
+  "email": "ciao1@sidequest.it",
+  "nickname": "ciao1",
+  "password": "ciao1",
   "isAdmin": false,
-  "isActive": true,
-  "dataSuspended": null
+  "lastAccess": null,
+  "dataSuspended": null,
+  "isBanned": false
 }
 */

@@ -3,25 +3,16 @@ import { User } from "../models/Database.ts";
 
 export const authService = {
   async checkCredentials(email: string, password: string): Promise<boolean> {
-    const found = await User.findOne({
-      where: {
-        email,
-        password: User.hashPassword(password),
-      },
-    });
-    return found !== null;
-  },
-  
-  async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
-    const found = await User.findOne({
-      where: {
-        id,
-        email,
-        password: User.hashPassword(password),
-      },
-    });
-    return found !== null;
-  },
+  const found = await User.findOne({ where: { email } });
+  if (!found) return false;
+  return User.verifyPassword(password, found.password);
+},
+
+async checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
+  const found = await User.findOne({ where: { id, email } });
+  if (!found) return false;
+  return User.verifyPassword(password, found.password);
+},
 
   issueToken(id: number): string {
     const secret = process.env.JWT_SECRET ?? "dev-secret";
@@ -55,7 +46,6 @@ export const authService = {
       nickname: newUser.nickname,
       password: newUser.password,
       isAdmin: newUser.isAdmin ?? false,
-      isActive: newUser.isActive ?? true,
       dataSuspended: newUser.dataSuspended ?? null,
     });
   },
@@ -147,5 +137,41 @@ export const authService = {
     if (!user) return null;
     await user.update({ dataSuspended: null, isBanned: true });
     return this.getUserById(id);
-  }
+  },
+
+  async createPasswordResetToken(email: string): Promise<string | null> {
+    const user = await User.findOne({ where: { email } });
+    if (!user) return null;
+
+    const baseSecret = process.env.JWT_SECRET ?? "dev-secret";
+    const resetSecret = `${baseSecret}:${user.password}`;
+    return jwt.sign({ id: user.id, purpose: "password_reset" }, resetSecret, { expiresIn: "15m" });
+  },
+
+  async resetPassword(token: string, newPassword: string): Promise<boolean> {
+    const decoded = jwt.decode(token);
+    if (!decoded || typeof decoded === "string" || typeof decoded.id !== "number" || decoded.purpose !== "password_reset") {
+      return false;
+    }
+
+    const user = await User.findByPk(decoded.id);
+    if (!user) return false;
+
+    const baseSecret = process.env.JWT_SECRET ?? "dev-secret";
+    const resetSecret = `${baseSecret}:${user.password}`;
+
+    try {
+      const verified = jwt.verify(token, resetSecret);
+      if (typeof verified === "string" || verified.id !== user.id || verified.purpose !== "password_reset") {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+
+    await user.update({ password: newPassword });
+    return true;
+  },
+
+
 }

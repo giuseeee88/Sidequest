@@ -111,8 +111,7 @@ export async function forwardGeocode(address: string): Promise<GeocodeOutput | n
     q: address.trim(),
     format: "jsonv2",
     addressdetails: "1",
-    limit: "1",
-    countrycodes: "it",
+    limit: "1"
   });
 
   const data = await fetchNominatim<NominatimPlace[]>("/search", params);

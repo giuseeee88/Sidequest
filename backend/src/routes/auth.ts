@@ -23,7 +23,6 @@ const routerAuthentication: Router = Router();
  *         - nickname
  *         - password
  *         - isAdmin
- *         - isActive
  *         - isBanned
  *       properties:
  *         id:
@@ -44,10 +43,12 @@ const routerAuthentication: Router = Router();
  *           type: boolean
  *           default: false
  *           example: false
- *         isActive:
- *           type: boolean
- *           default: true
- *           example: true
+ *         lastAccess:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           default: null
+ *           example: "2026-12-17T17:00:00.000Z"
  *         dataSuspended:
  *           type: string
  *           format: date
@@ -71,6 +72,7 @@ const routerAuthentication: Router = Router();
  *         password:
  *           type: string
  *           format: password
+ *           minLength: 8
  *           example: Password123!
  *     SignUpRequest:
  *       type: object
@@ -78,6 +80,7 @@ const routerAuthentication: Router = Router();
  *         - email
  *         - nickname
  *         - password
+ *         - termsAccepted
  *       properties:
  *         email:
  *           type: string
@@ -89,21 +92,37 @@ const routerAuthentication: Router = Router();
  *         password:
  *           type: string
  *           format: password
+ *           minLength: 8
  *           example: Password123!
- *         isAdmin:
+ *         termsAccepted:
  *           type: boolean
- *           default: false
- *           example: false
- *         isActive:
- *           type: boolean
- *           default: true
+ *           enum:
+ *             - true
+ *           description: Accettazione obbligatoria dei termini d'uso.
  *           example: true
- *         dataSuspended:
+ *     RequestPasswordResetRequest:
+ *       type: object
+ *       required:
+ *         - email
+ *       properties:
+ *         email:
  *           type: string
- *           format: date
- *           nullable: true
- *           default: null
- *           example: null
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *     ResetPasswordRequest:
+ *       type: object
+ *       required:
+ *         - token
+ *         - newPassword
+ *       properties:
+ *         token:
+ *           type: string
+ *           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+ *         newPassword:
+ *           type: string
+ *           format: password
+ *           minLength: 8
+ *           example: NuovaPassword123!
  *     MessageResponse:
  *       type: object
  *       required:
@@ -121,10 +140,58 @@ const routerAuthentication: Router = Router();
  */
 
 routerAuthentication.all('/', checkMethod.authAllMethod);
-routerAuthentication.get('/users', authController.getAllUsers);
+routerAuthentication.all('/users', checkMethod.userMethod);
 routerAuthentication.all('/login', checkMethod.authLoginMethod);
 routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
 routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
+routerAuthentication.all('/password-resets', checkMethod.authPasswordResetsMethod);
+routerAuthentication.all('/password', checkMethod.authPasswordMethod);
+
+/**
+ * @swagger
+ * /auth/users:
+ *   get:
+ *     tags:
+ *       - Auth
+ *     summary: Restituisce tutti gli utenti registrati
+ *     description: Recupera la lista completa di tutti gli utenti presenti nel database (senza esporre le password). Riservato agli amministratori attivi.
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista degli utenti recuperata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/UserProfile'
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente bannato/sospeso oppure non amministratore).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, authController.getAllUsers);
 
 /**
  * @swagger
@@ -290,6 +357,106 @@ routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
  */
 routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
 
+/**
+ * @swagger
+ * /auth/password-resets:
+ *   post:
+ *     tags:
+ *       - Auth
+ *     summary: Richiede il recupero password via email
+ *     description: Genera un token JWT stateless valido 15 minuti (automaticamente invalidato al cambio password) e invia un'email con il link di reset.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RequestPasswordResetRequest'
+ *     responses:
+ *       202:
+ *         description: Richiesta accettata (risposta identica anche se l'email non è registrata).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Se l'email è registrata, riceverai le istruzioni per reimpostare la password.
+ *       400:
+ *         description: Email non valida.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Email non valida.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+routerAuthentication.post('/password-resets', authRateLimiter, authController.requestPasswordReset);
+
+/**
+ * @swagger
+ * /auth/password:
+ *   patch:
+ *     tags:
+ *       - Auth
+ *     summary: Reimposta la password usando il token di reset
+ *     description: Verifica il token JWT stateless ricevuto via email e aggiorna la password dell'utente invalidando automaticamente il token.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ResetPasswordRequest'
+ *     responses:
+ *       200:
+ *         description: Password aggiornata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Password aggiornata con successo.
+ *       400:
+ *         description: Dati non validi oppure token non valido o scaduto.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Token non valido o scaduto.
+ *       429:
+ *         description: Troppe richieste.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Troppe richieste, riprova più tardi.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+routerAuthentication.patch('/password', authRateLimiter, authController.resetPassword);
+
 routerAuthentication.all('/:id', checkMethod.authIdMethod);
 
 /**
@@ -318,6 +485,11 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *     responses:
  *       200:
  *         description: Utente eliminato con successo.
+ *         headers:
+ *           Set-Cookie:
+ *             description: Rimozione del cookie HttpOnly `access_token`.
+ *             schema:
+ *               type: string
  *         content:
  *           application/json:
  *             schema:
@@ -341,13 +513,13 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Credenziali non valide.
  *       403:
- *         description: Accesso negato (tentativo di eliminare l'account di un altro utente).
+ *         description: Accesso negato (tentativo di eliminare l'account di un altro utente oppure account bannato/sospeso).
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *               message: Non puoi accedere al profilo di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
@@ -373,6 +545,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
+
 
 export default routerAuthentication;

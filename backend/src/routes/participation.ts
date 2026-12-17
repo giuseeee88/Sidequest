@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import participationController from '../controllers/participationController.ts';
+import { checkParticipation } from '../middlewares/checkParticipation.ts';
+import { participationMethod } from '../middlewares/checkMethod.ts';
+import { checkMissionOwner } from '../middlewares/checkMission.ts';
+import dailyUserActions from '../middlewares/dailyUserActions.ts';
 
 const participationRouter: Router = Router();
 
@@ -11,15 +15,50 @@ const participationRouter: Router = Router();
  *     Participation:
  *       type: object
  *       required:
+ *         - idParticipation
  *         - FkUserId
  *         - FkMissionId
+ *         - status
+ *         - createdAt
  *       properties:
+ *         idParticipation:
+ *           type: integer
+ *           example: 1
  *         FkUserId:
  *           type: integer
  *           example: 1
  *         FkMissionId:
  *           type: integer
  *           example: 2
+ *         status:
+ *           type: string
+ *           enum:
+ *             - pending
+ *             - approved
+ *             - rejected
+ *             - abbandoned
+ *             - expired
+ *           default: pending
+ *           example: pending
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *           example: "2026-12-17T17:00:00.000Z"
+ *         expiresAt:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           example: null
+ *         remainingTime:
+ *           type: integer
+ *           nullable: true
+ *           description: Tempo rimanente in secondi per le missioni a tempo (null per missioni ordinarie).
+ *           example: null
+ *         serverNow:
+ *           type: string
+ *           format: date-time
+ *           description: Timestamp corrente del server per sincronizzare il timer sul client.
+ *           example: "2026-12-17T17:05:00.000Z"
  *     ParticipationRequest:
  *       type: object
  *       required:
@@ -28,9 +67,23 @@ const participationRouter: Router = Router();
  *         missionId:
  *           type: integer
  *           example: 2
+ *     UpdateParticipationStatusRequest:
+ *       type: object
+ *       required:
+ *         - status
+ *       properties:
+ *         status:
+ *           type: string
+ *           enum:
+ *             - pending
+ *             - approved
+ *             - rejected
+ *             - abbandoned
+ *             - expired
+ *           example: approved
  */
 
-participationRouter.use('/', userAuth.checkAuth);
+participationRouter.all('/', participationMethod);
 
 /**
  * @swagger
@@ -39,7 +92,7 @@ participationRouter.use('/', userAuth.checkAuth);
  *     tags:
  *       - Participations
  *     summary: Restituisce tutte le partecipazioni dell'utente autenticato
- *     description: Recupera la lista di tutte le partecipazioni alle missioni associate all'utente autenticato tramite il cookie JWT.
+ *     description: Recupera la lista di tutte le partecipazioni alle missioni associate all'utente autenticato tramite il cookie JWT, includendo `remainingTime` e `serverNow`.
  *     security:
  *       - cookieAuth: []
  *     responses:
@@ -59,6 +112,14 @@ participationRouter.use('/', userAuth.checkAuth);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (gli amministratori non possono accedere alle partecipazioni).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       500:
  *         description: Errore interno del server.
  *         content:
@@ -68,7 +129,7 @@ participationRouter.use('/', userAuth.checkAuth);
  *             example:
  *               error: Errore durante il recupero delle partecipazioni.
  */
-participationRouter.get('/', participationController.getAllSelfParticipations);
+participationRouter.get('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, participationController.getAllSelfParticipations);
 
 /**
  * @swagger
@@ -76,8 +137,8 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *   post:
  *     tags:
  *       - Participations
- *     summary: Registra la partecipazione a una missione
- *     description: Aggiunge l'utente autenticato come partecipante alla missione specificata nel body JSON. Non è consentito partecipare a una missione creata da sé stessi.
+ *     summary: Crea una nuova partecipazione a una missione
+ *     description: Registra l'utente autenticato come partecipante alla missione specificata nel body JSON. Non è consentito partecipare a una propria missione, superare i limiti giornalieri o agire con account bannato/amministratore.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -94,7 +155,7 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *             schema:
  *               $ref: '#/components/schemas/Participation'
  *       400:
- *         description: Richiesta non valida (es. l'utente tenta di partecipare alla propria missione).
+ *         description: Richiesta non valida (missionId non valido, missione chiusa, creata dall'utente stesso o limite giornaliero raggiunto).
  *         content:
  *           application/json:
  *             schema:
@@ -109,6 +170,30 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente amministratore oppure account bannato/sospeso).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
+ *       404:
+ *         description: Missione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Missione non trovata.
+ *       409:
+ *         description: L'utente ha già partecipato a questa missione.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Hai già partecipato a questa missione.
  *       500:
  *         description: Errore interno del server.
  *         content:
@@ -118,24 +203,100 @@ participationRouter.get('/', participationController.getAllSelfParticipations);
  *             example:
  *               error: Errore durante la partecipazione alla missione.
  */
-participationRouter.post('/', participationController.participateInMission);
+participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkParticipation.checkValidParticipation, dailyUserActions.checkParticipations, participationController.participateInMission);
 
 /**
  * @swagger
- * /participations:
- *   delete:
+ * /participations/{id}:
+ *   patch:
  *     tags:
  *       - Participations
- *     summary: Elimina una partecipazione a una missione
- *     description: Rimuove la partecipazione dell'utente autenticato dalla missione specificata nel body JSON.
+ *     summary: Aggiorna lo stato di una partecipazione
+ *     description: Aggiorna lo stato (`status`) di una partecipazione in stato `pending` relativa alla missione identificata da `id`. Riservato all'autore della missione (non amministratore e non bannato).
  *     security:
  *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione associata alla partecipazione da aggiornare.
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/ParticipationRequest'
+ *             $ref: '#/components/schemas/UpdateParticipationStatusRequest'
+ *     responses:
+ *       200:
+ *         description: Stato della partecipazione aggiornato con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Status della partecipazione aggiornata con successo a approved.
+ *       400:
+ *         description: ID non valido, stato non valido oppure partecipazione non più in stato pending.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Stato della partecipazione non valido.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente amministratore, account bannato/sospeso oppure non autore della missione).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Non sei l'autore di questa missione
+ *       404:
+ *         description: Missione o partecipazione non trovata.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Partecipazione non trovata.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore durante l'accettazione della partecipazione.
+ */
+participationRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, participationController.updateUserParticipation);
+
+/**
+ * @swagger
+ * /participations/{id}:
+ *   delete:
+ *     tags:
+ *       - Participations
+ *     summary: Abbandona una partecipazione a una missione
+ *     description: Imposta come abbandonata (o scaduta se il timer è terminato) la partecipazione in stato `pending` dell'utente autenticato per la missione identificata da `id`.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID della missione da cui rimuovere la partecipazione.
  *     responses:
  *       200:
  *         description: Partecipazione eliminata con successo.
@@ -145,6 +306,14 @@ participationRouter.post('/', participationController.participateInMission);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Partecipazione eliminata con successo.
+ *       400:
+ *         description: ID della missione non valido, missione a tempo già scaduta oppure partecipazione non più in corso.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: La partecipazione non è più in corso e non può essere abbandonata.
  *       401:
  *         description: Non autorizzato (token mancante, non valido o scaduto).
  *         content:
@@ -153,6 +322,14 @@ participationRouter.post('/', participationController.participateInMission);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (utente amministratore oppure account bannato/sospeso).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
  *       404:
  *         description: Partecipazione non trovata.
  *         content:
@@ -170,6 +347,6 @@ participationRouter.post('/', participationController.participateInMission);
  *             example:
  *               error: Errore durante l'eliminazione della partecipazione.
  */
-participationRouter.delete('/', participationController.deleteParticipation);
+participationRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, participationController.deleteParticipation);
 
 export default participationRouter;

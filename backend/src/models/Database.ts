@@ -2,7 +2,10 @@ import { Sequelize, type Dialect } from "sequelize";
 import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
 import { Appeal } from "./Appeal.ts";
+import { Report } from "./Report.ts";
 import Participation from "./Participation.ts";
+import { Task } from "./Task.ts";
+
 try {
   process.loadEnvFile();
 } catch (err) {
@@ -25,6 +28,8 @@ User.createModel(database);
 Mission.createModel(database);
 Appeal.createModel(database);
 Participation.createModel(database);
+Task.createModel(database);
+Report.createModel(database);
 
 User.hasMany(Mission, {
   foreignKey: {
@@ -32,7 +37,7 @@ User.hasMany(Mission, {
     allowNull: false,
   },
   as: "createdMissions",
-  onDelete: "CASCADE",
+  onDelete: "SET NULL",
   onUpdate: "CASCADE",
 });
 
@@ -100,7 +105,83 @@ Appeal.belongsTo(Mission, {
   onUpdate: "CASCADE",
 });
 
-export { User, Mission, Appeal, Participation };
+Mission.hasMany(Task, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "tasks",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Task.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "mission",
+});
+
+Report.belongsTo(User, {
+  foreignKey: {
+    name: "fkUserIdReporter",
+    allowNull: true,
+  },
+  as: "user",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+User.hasMany(Report, {
+  foreignKey: {
+    name: "fkUserIdReporter",
+    allowNull: true,
+  },
+  as: "reports",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+
+User.hasMany(Report, {
+  foreignKey: {
+    name: "fkUserIdReported",
+    allowNull: true,
+  },
+  as: "reportedReports",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+Report.belongsTo(User, {
+  foreignKey: {
+    name: "fkUserIdReported",
+    allowNull: true,
+  },
+  as: "reportedUser",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+
+Mission.hasMany(Report, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "reports",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+Report.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: true,
+  },
+  as: "mission",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+
+
+export { User, Mission, Appeal, Participation, Task, Report };
 
 export async function initDatabase(): Promise<void> {
   try {

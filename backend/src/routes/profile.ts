@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
-import { profileMethod } from '../middlewares/checkMethod.ts';
+import { profileMethod, profileSuspensionMethod } from '../middlewares/checkMethod.ts';
 import profileController from '../controllers/profileController.ts';
 
 const profileRouter: Router = Router();
@@ -9,6 +9,45 @@ const profileRouter: Router = Router();
  * @swagger
  * components:
  *   schemas:
+ *     PublicProfile:
+ *       type: object
+ *       required:
+ *         - id
+ *         - nickname
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
+ *     OwnerProfile:
+ *       type: object
+ *       required:
+ *         - id
+ *         - nickname
+ *         - email
+ *         - isBanned
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 1
+ *         nickname:
+ *           type: string
+ *           example: mariorossi
+ *         email:
+ *           type: string
+ *           format: email
+ *           example: mario.rossi@sidequest.it
+ *         dataSuspended:
+ *           type: string
+ *           format: date
+ *           nullable: true
+ *           example: null
+ *         isBanned:
+ *           type: boolean
+ *           default: false
+ *           example: false
  *     UserProfile:
  *       type: object
  *       required:
@@ -16,7 +55,6 @@ const profileRouter: Router = Router();
  *         - email
  *         - nickname
  *         - isAdmin
- *         - isActive
  *         - isBanned
  *       properties:
  *         id:
@@ -32,9 +70,11 @@ const profileRouter: Router = Router();
  *         isAdmin:
  *           type: boolean
  *           example: false
- *         isActive:
- *           type: boolean
- *           example: true
+ *         lastAccess:
+ *           type: string
+ *           format: date-time
+ *           nullable: true
+ *           example: "2026-12-17T17:00:00.000Z"
  *         dataSuspended:
  *           type: string
  *           format: date
@@ -57,6 +97,7 @@ const profileRouter: Router = Router();
  *         password:
  *           type: string
  *           format: password
+ *           minLength: 8
  *           example: NuovaPassword123!
  *     UpdateSuspensionRequest:
  *       type: object
@@ -74,6 +115,8 @@ const profileRouter: Router = Router();
  *           example: "2026-12-20"
  *           description: Data di fine sospensione (YYYY-MM-DD oppure DD-MM-YYYY, successiva a oggi), "ban" per ban permanente (isBanned = true), oppure null per rimuovere sospensione e ban.
  */
+
+profileRouter.all('/suspension', profileSuspensionMethod);
 
 /**
  * @swagger
@@ -149,8 +192,8 @@ profileRouter.all('/:id', profileMethod);
  *   get:
  *     tags:
  *       - Profiles
- *     summary: Restituisce il profilo dell'utente autenticato
- *     description: Recupera i dati del profilo dell'utente tramite il suo ID (senza esporre la password). Consentito solo al proprietario dell'account.
+ *     summary: Restituisce il profilo di un utente
+ *     description: Recupera i dati del profilo tramite ID filtrati in base al ruolo di chi richiede (profilo pubblico per altri utenti, profilo completo personale per il proprietario, profilo con campi di moderazione per gli amministratori).
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -159,14 +202,17 @@ profileRouter.all('/:id', profileMethod);
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID dell'utente di cui recuperare il profilo
+ *         description: ID dell'utente di cui recuperare il profilo.
  *     responses:
  *       200:
  *         description: Profilo utente recuperato con successo.
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/UserProfile'
+ *               oneOf:
+ *                 - $ref: '#/components/schemas/PublicProfile'
+ *                 - $ref: '#/components/schemas/OwnerProfile'
+ *                 - $ref: '#/components/schemas/UserProfile'
  *       400:
  *         description: ID utente non valido.
  *         content:
@@ -183,14 +229,6 @@ profileRouter.all('/:id', profileMethod);
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
  *               message: Token mancante.
- *       403:
- *         description: Accesso negato (tentativo di accedere al profilo di un altro utente).
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
- *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
@@ -208,7 +246,7 @@ profileRouter.all('/:id', profileMethod);
  *             example:
  *               error: Errore interno del server.
  */
-profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileController.getProfile);
+profileRouter.get('/:id', userAuth.checkAuth, profileController.getProfile);
 
 /**
  * @swagger
@@ -217,7 +255,7 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *     tags:
  *       - Profiles
  *     summary: Aggiorna parzialmente il profilo dell'utente autenticato
- *     description: Aggiorna uno o più campi del profilo (email, nickname, password) dell'utente autenticato. Consentito solo al proprietario dell'account.
+ *     description: Aggiorna uno o più campi del profilo (`email`, `nickname`, `password`) dell'utente autenticato. Consentito solo al proprietario dell'account non bannato/sospeso.
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -226,7 +264,7 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID dell'utente di cui aggiornare il profilo
+ *         description: ID dell'utente di cui aggiornare il profilo.
  *     requestBody:
  *       required: true
  *       content:
@@ -257,13 +295,13 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (utente amministratore oppure tentativo di modificare il profilo di un altro utente).
+ *         description: Accesso negato (account bannato/sospeso oppure tentativo di modificare il profilo di un altro utente).
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               message: Accesso negato. Non puoi accedere alle risorse di un altro utente.
+ *               message: Non puoi accedere al profilo di un altro utente.
  *       404:
  *         description: Utente non trovato.
  *         content:
@@ -289,6 +327,6 @@ profileRouter.get('/:id', userAuth.checkAuth, userAuth.checkSelf, profileControl
  *             example:
  *               error: Errore interno del server.
  */
-profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkSelf, profileController.patchUserProfile);
+profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkSelf, profileController.patchUserProfile);
 
 export default profileRouter;

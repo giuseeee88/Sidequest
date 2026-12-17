@@ -1,7 +1,15 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 
 export function missionMethod(req: Request, res: Response, next: Function) {
     if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "POST")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+export function missionGetOnlyMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
         res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
@@ -49,6 +57,24 @@ export function authSignUpMethod(req: Request, res: Response, next: Function) {
     }
 }
 
+export function authPasswordResetsMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function authPasswordMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
 export function authMethod(req: Request, res: Response, next: Function) {
     if(req.method === "GET" || req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "PATCH"){
         next();
@@ -87,6 +113,51 @@ export function userMethod(req: Request, res: Response, next: Function) {
 }
 
 export function profileMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function profileSuspensionMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function participationMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function taskIdMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "POST" || req.method === "PATCH" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function reportMethod(req: Request, res: Response, next: Function) {
+    if(req.method === "GET" || req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
+        next();
+    else{
+        res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
+        return;
+    }
+}
+
+export function reportIdMethod(req: Request, res: Response, next: Function) {
     if(req.method === "GET" || req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{

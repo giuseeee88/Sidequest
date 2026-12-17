@@ -15,6 +15,12 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8026:8025"
+
   server:
     build:
       context: .
@@ -24,11 +30,16 @@ services:
       NODE_ENV: development
       DB_CONNECTION_URI: postgres://${POSTGRES_USER:-sidequest}:${POSTGRES_PASSWORD:-sidequest}@db:5432/${POSTGRES_DB:-sidequest}
       DIALECT: postgres
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      FRONTEND_ORIGIN: http://localhost:5173
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     develop:
       watch:
         - action: sync+restart
