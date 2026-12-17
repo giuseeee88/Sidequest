@@ -3,8 +3,9 @@ import { userAuth } from '../middlewares/userAuth.ts';
 import participationController from '../controllers/participationController.ts';
 import { checkParticipation } from '../middlewares/checkParticipation.ts';
 import { participationMethod } from '../middlewares/checkMethod.ts';
-
+import { checkMissionOwner } from '../middlewares/checkMission.ts';
 import dailyUserActions from '../middlewares/dailyUserActions.ts';
+
 const participationRouter: Router = Router();
 
 /**
@@ -154,6 +155,8 @@ participationRouter.get('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, parti
  *               error: Errore durante la partecipazione alla missione.
  */
 participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkParticipation.checkValidParticipation, dailyUserActions.checkParticipations, participationController.participateInMission);
+
+participationRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, participationController.updateUserParticipation);
 
 /**
  * @swagger

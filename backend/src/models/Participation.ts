@@ -13,9 +13,8 @@ import {z} from "zod";
 import type { User } from "./User.ts";
 import type { Mission } from "./Mission.ts";
 
-export class Participation extends Model<
-  InferAttributes<Participation>,
-  InferCreationAttributes<Participation>> {
+export class Participation extends Model<InferAttributes<Participation>, InferCreationAttributes<Participation>> {
+  declare idParticipation: CreationOptional<number>;
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: ForeignKey<Mission["id"]>;
   declare createdAt: CreationOptional<Date>;
@@ -29,6 +28,11 @@ export class Participation extends Model<
   static createModel(database: Sequelize) {
     return Participation.init(
       {
+        idParticipation: {
+          type: DataTypes.INTEGER,
+          autoIncrement: true,
+          primaryKey: true,
+        },
         FkUserId: {
           type: DataTypes.INTEGER,
           allowNull: false, 

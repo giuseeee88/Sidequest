@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import participationService from '../services/participationService.ts';
 import { getRemainingTime } from '../utils/parseTimer.ts';
 import { parseId } from '../utils/parseId.ts';
-import { createParticipationSchema } from '../schemas/participationSchema.ts';
+import { createParticipationSchema, participationEnumSchema } from '../schemas/participationSchema.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
@@ -44,7 +44,7 @@ const participationController = {
         }
     },
 
-    deleteParticipation: async (req: Request<{ id: string }, {}>, res: Response) => {
+    deleteParticipation: async (req: Request, res: Response) => {
         const userId = res.locals.userId;
         const missionId = parseId(req.params.id);
         if (missionId === null) {
@@ -69,6 +69,59 @@ const participationController = {
         } catch (error) {
             console.error("Errore durante l'eliminazione della partecipazione:", error);
             res.status(500).json({ error: "Errore durante l'eliminazione della partecipazione." });
+        }
+    },
+
+    updateUserParticipation: async(req: Request, res: Response) => {
+        const userId = res.locals.userId;
+        const parsedStatus = participationEnumSchema.safeParse(req.body?.status);
+        const missionId = parseId(req.params.id);
+
+        if (typeof userId !== 'number') {
+            res.status(400).json({ error: "ID dell'utente non valido." });
+            return;
+        }
+
+        if (missionId === null) {
+            res.status(400).json({ error: "ID della missione non valido." });
+            return;
+        }
+
+        if (!parsedStatus.success) {
+            res.status(400).json({ error: "Stato della partecipazione non valido." });
+            return;
+        }
+
+        const newParticipationState = parsedStatus.data;
+
+        if(newParticipationState !== "approved" && newParticipationState !== "rejected") {
+            res.status(400).json({ error: "Stato della partecipazione non valido. Deve essere 'accepted' o 'rejected'." });
+            return;
+        }
+
+        try {
+            const participation = await participationService.getSingleParticipation(userId, missionId);
+            if (participation === null) {
+                res.status(404).json({ error: "Partecipazione non trovata." });
+                return;
+            }
+
+            if (participation.status !== "pending") {
+                res.status(400).json({ error: "La partecipazione non è più in corso e non può essere accettata." });
+                return;
+            }
+
+            const result = await participationService.updateParticipationStatus(participation, newParticipationState);
+
+            if (!result) {
+                res.status(400).json({ error: "Impossibile aggiornare lo stato della partecipazione." });
+                return;
+            }
+            
+            res.status(200).json({ message: `Status della partecipazione aggiornata con successo a ${newParticipationState}.` });
+        } catch (error) {
+            console.error("Errore durante l'accettazione della partecipazione:", error);
+            res.status(500).json({ error: "Errore durante l'accettazione della partecipazione." });
         }
     }
 }

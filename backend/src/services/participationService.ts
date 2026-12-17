@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import { Participation, Mission } from "../models/Database.ts";
 import { calculateExpiresAt } from "../utils/parseTimer.ts";
+import type { ParticipationStatus } from "../schemas/participationSchema.ts";
 
 const participationService = {
     getAllSelfParticipations: async (userId: number) : Promise<Participation[]> => {
@@ -14,7 +15,6 @@ const participationService = {
             throw new Error("Errore durante il recupero delle partecipazioni.");
         }
     },
-
     getAllMissionParticipationsToday: async (userId: number) : Promise<Participation[]> => {
          try {
             const participations = await Participation.findAll({
@@ -44,7 +44,7 @@ const participationService = {
             console.error("Errore durante il recupero delle partecipazioni:", error);
             throw new Error("Errore durante il recupero delle partecipazioni.");
         }
-        },
+    },
     participateInMission: async (userId: number, missionId: number) : Promise<Participation> => {
         try {
             const mission = await Mission.findByPk(missionId);
@@ -133,7 +133,26 @@ const participationService = {
             throw new Error("Errore durante il controllo della partecipazione.");
         }
     },
-   
+    getSingleParticipation: async (userId: number, missionId: number): Promise<Participation | null> => {
+        try {
+            const participation = await Participation.findOne({
+                where: { FkUserId: userId, FkMissionId: missionId },
+            });
+            return participation;
+        } catch (error) {
+            console.error("Errore durante il recupero della partecipazione:", error);
+            throw new Error("Errore durante il recupero della partecipazione.");
+        }
+    },
+    updateParticipationStatus: async (participation: Participation, newStatus: ParticipationStatus): Promise<Participation> => {
+        try {
+            const updatedParticipation = await participation.update({ status: newStatus });
+            return updatedParticipation;
+        } catch (error) {
+            console.error("Errore durante l'aggiornamento dello stato della partecipazione:", error);
+            throw new Error("Errore durante l'aggiornamento dello stato della partecipazione.");
+        }
+    }
 };  
 
 export default participationService; 

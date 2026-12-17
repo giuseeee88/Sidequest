@@ -3,6 +3,7 @@ import { checkIfMissionHasActiveParticipations, findMissionById } from '../servi
 import { parseId } from '../utils/parseId.ts';
 import participationService  from '../services/participationService.ts';
 import { authService } from '../services/authService.ts';
+
 export async function checkMissionOwner(req: Request, res: Response, next: Function) {
     const userId = res.locals.userId as number | undefined;
 
