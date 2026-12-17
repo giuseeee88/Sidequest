@@ -166,7 +166,7 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *     tags:
  *       - Appeals
  *     summary: Crea un nuovo ricorso
- *     description: Crea un nuovo ricorso di ban (se bannato e FkMissionId è null/omesso) o relativo a una missione (se non bannato e FkMissionId è valorizzato). Non consentito agli amministratori.
+ *     description: Crea un nuovo ricorso di ban (se bannato e `FkMissionId` è `null` o omesso) oppure relativo a una missione sospesa/oscurata (se non bannato e `FkMissionId` è valorizzato). Non consentito agli amministratori.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -240,7 +240,7 @@ appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealContr
  *     tags:
  *       - Appeals
  *     summary: Aggiorna lo stato di un ricorso
- *     description: Approva o rifiuta un ricorso esistente tramite il suo ID. Riservato agli amministratori attivi. Se un ricorso di ban (FkMissionId null) viene approvato, l'utente viene automaticamente riattivato.
+ *     description: Approva o rifiuta un ricorso in stato `pending` tramite il suo ID. Riservato agli amministratori. Se un ricorso di ban (`FkMissionId` null) viene approvato, l'utente viene automaticamente riattivato.
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -249,7 +249,7 @@ appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealContr
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID del ricorso da aggiornare
+ *         description: ID del ricorso da aggiornare.
  *     requestBody:
  *       required: true
  *       content:
@@ -264,13 +264,13 @@ appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealContr
  *             schema:
  *               $ref: '#/components/schemas/Appeal'
  *       400:
- *         description: ID del ricorso non valido o stato non valido (ammessi approved o rejected).
+ *         description: ID del ricorso non valido, ricorso non più in attesa oppure stato non valido (ammessi `approved` o `rejected`).
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               error: Stato del ricorso non valido. Deve essere 'approved', 'rejected' o 'pending'.
+ *               error: Stato del ricorso non valido. Deve essere 'approved' o 'rejected'.
  *       401:
  *         description: Non autorizzato (token mancante, non valido o scaduto).
  *         content:
@@ -280,7 +280,7 @@ appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealContr
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (utente bannato o non amministratore).
+ *         description: Accesso negato (riservato agli amministratori).
  *         content:
  *           application/json:
  *             schema:
