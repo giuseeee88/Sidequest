@@ -1,17 +1,52 @@
 import { Mission, Participation, Task } from '../models/Database.ts';
-import {missionCategoryEnum, missionListResponseSchema, type MissionListDTO} from "../schemas/missionSchema.ts";
+import {
+  missionListResponseSchema,
+  type AdminSearchMissionsQueryDTO,
+  type MissionCategory,
+  type MissionListDTO,
+  type SearchMissionsQueryDTO,
+  type UpdateMissionDTO,
+} from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
-import { z } from "zod";
-import type { SearchMissionsQueryDTO } from "../schemas/missionSchema.ts";
-export async function createMission(newMission: {name: string; description: string;
+import { forwardGeocode } from './openStreetMapService.ts';
+
+async function resolveCoordinates(
+  location: string | null | undefined,
+  lat: number | null | undefined,
+  lng: number | null | undefined
+): Promise<{ lat: number | null; lng: number | null }> {
+  if (lat != null && lng != null) {
+    return { lat, lng };
+  }
+  if (!location) {
+    return { lat: null, lng: null };
+  }
+  try {
+    const geocoded = await forwardGeocode(location);
+    if (geocoded) {
+      return { lat: geocoded.lat, lng: geocoded.lng };
+    }
+  } catch {
+    // Fallback silenzioso se Nominatim non è disponibile (Appendice A.8)
+  }
+  return { lat: null, lng: null };
+}
+
+export async function createMission(newMission: {
+  name: string;
+  description: string;
   tasks: Array<{ description: string }>;
   FkUserId: number;
   timer?: number | null;
   preconditions?: string | null;
   location?: string | null;
-  category?: z.infer<typeof missionCategoryEnum>;
+  lat?: number | null;
+  lng?: number | null;
+  category?: MissionCategory;
 }): Promise<Mission> {
+  const coords = await resolveCoordinates(newMission.location, newMission.lat, newMission.lng);
+
   const mission = await Mission.create({
     name: newMission.name,
     description: newMission.description,
@@ -19,6 +54,8 @@ export async function createMission(newMission: {name: string; description: stri
     timer: newMission.timer ?? null,
     preconditions: newMission.preconditions ?? null,
     location: newMission.location ?? null,
+    lat: coords.lat,
+    lng: coords.lng,
     category: newMission.category ?? "other",
   });
 
@@ -56,15 +93,62 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
   return Mission.findAll({ where });
 }
 
+export async function getAllMissionsAdmin(filters: AdminSearchMissionsQueryDTO = {}): Promise<Mission[]> {
+  const where: Record<string | symbol, unknown> = {};
+
+  if (filters.status) {
+    where.status = filters.status;
+  }
+
+  if (filters.category) {
+    where.category = filters.category;
+  }
+
+  if (filters.type === "ordinary") {
+    where.timer = { [Op.is]: null };
+  } else if (filters.type === "timed") {
+    where.timer = { [Op.not]: null };
+  }
+
+  if (filters.q) {
+    where[Op.or] = [
+      { name: { [Op.iLike]: `%${filters.q}%` } },
+      { description: { [Op.iLike]: `%${filters.q}%` } },
+    ];
+  }
+
+  return Mission.findAll({ where });
+}
+
 export async function findMissionById(id: string): Promise<Mission | null> {
   return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
 export async function updateMission(
-  updates: { name?: string; description?: string },
+  updates: UpdateMissionDTO,
   mission: Mission
 ): Promise<Mission> {
-    return mission.update(updates);
+  const payload: Partial<Mission> = {};
+
+  if (updates.name !== undefined) payload.name = updates.name;
+  if (updates.description !== undefined) payload.description = updates.description;
+  if (updates.timer !== undefined) payload.timer = updates.timer;
+  if (updates.preconditions !== undefined) payload.preconditions = updates.preconditions;
+  if (updates.category !== undefined) payload.category = updates.category;
+
+  if (updates.location !== undefined) {
+    payload.location = updates.location;
+    if (updates.lat === undefined && updates.lng === undefined) {
+      const coords = await resolveCoordinates(updates.location, null, null);
+      payload.lat = coords.lat;
+      payload.lng = coords.lng;
+    }
+  }
+
+  if (updates.lat !== undefined) payload.lat = updates.lat;
+  if (updates.lng !== undefined) payload.lng = updates.lng;
+
+  return mission.update(payload);
 }
 
 export async function deleteMissionOwnUser(mission: Mission): Promise<void> {

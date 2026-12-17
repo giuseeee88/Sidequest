@@ -10,11 +10,12 @@ import {
 } from "sequelize";
 import type { User } from "./User.ts";
 import type { Mission } from "./Mission.ts";
+import { appealStatusSchema, type AppealStatus } from "../schemas/appealSchema.ts";
 
 export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttributes<Appeal>> {
   declare id: CreationOptional<number>;
   declare description: string;
-  declare status: CreationOptional<"pending" | "approved" | "rejected">;
+  declare status: CreationOptional<AppealStatus>;
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: CreationOptional<ForeignKey<Mission["id"]> | null>;
 
@@ -31,7 +32,7 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
           allowNull: false,
         },
         status: {
-          type: DataTypes.ENUM("pending", "approved", "rejected"),
+          type: DataTypes.ENUM(...appealStatusSchema.options),
           allowNull: false,
           defaultValue: "pending",
         },

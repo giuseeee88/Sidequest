@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import reportController from '../controllers/reportController.ts';
-
+import { userAuth } from '../middlewares/userAuth.ts';
+import { checkReportOwnerOrAdmin } from '../middlewares/checkReport.ts';
+import { reportMethod, reportIdMethod } from '../middlewares/checkMethod.ts';
 const reportRouter: Router = Router();
 
 /**
@@ -94,5 +96,20 @@ const reportRouter: Router = Router();
  *               error: Errore interno del server.
  */
 reportRouter.post('/', reportController.createReport);
+
+
+
+reportRouter.all('/', reportMethod);
+reportRouter.all('/:id', reportIdMethod);
+
+reportRouter.use(userAuth.checkAuth);
+
+reportRouter.get('/', reportController.getReports);
+
+reportRouter.post('/', userAuth.checkIsNotAdmin, userAuth.checkNotBanned, reportController.createReport);
+
+reportRouter.get('/:id', checkReportOwnerOrAdmin, reportController.getReport);
+
+reportRouter.patch('/:id', userAuth.checkIsAdmin, checkReportOwnerOrAdmin, reportController.adminReport);
 
 export default reportRouter;

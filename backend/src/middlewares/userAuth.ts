@@ -27,6 +27,26 @@ export const userAuth = {
             return;
         }
     },
+
+    optionalAuth: async (req: Request, res: Response, next: NextFunction) => {
+        const token = req.cookies?.access_token;
+        if (!token) {
+            next();
+            return;
+        }
+        try {
+            const payload = await authService.checkToken(token);
+            if (payload && typeof payload !== "string" && typeof payload.id === "number") {
+                const user = await authService.getUserById(payload.id);
+                if (user) {
+                    res.locals.userId = payload.id;
+                }
+            }
+        } catch {
+            // Token non valido o scaduto: prosegue come visitatore non autenticato
+        }
+        next();
+    },
     
     checkNotBanned: async (req: Request, res: Response, next: NextFunction) => {
         const userId = res.locals.userId as number | undefined;

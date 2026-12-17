@@ -6,6 +6,7 @@ import {
   type InferAttributes,
   type InferCreationAttributes,
 } from "sequelize";
+import { reportStatusSchema, type ReportStatus } from "../schemas/reportSchema.ts";
 
 export class Report extends Model<InferAttributes<Report>, InferCreationAttributes<Report>> {
   declare id: CreationOptional<number>;
@@ -13,7 +14,8 @@ export class Report extends Model<InferAttributes<Report>, InferCreationAttribut
   declare fkUserIdReporter: CreationOptional<number | null>;
   declare fkUserIdReported: CreationOptional<number | null>;
   declare reason: string;
-
+  declare status: CreationOptional<ReportStatus>;
+  declare decisionReason: CreationOptional<string | null>;
   static createModel(database: Sequelize) {
     return Report.init(
       {
@@ -37,6 +39,16 @@ export class Report extends Model<InferAttributes<Report>, InferCreationAttribut
         reason: {
           type: DataTypes.STRING,
           allowNull: false,
+        },
+        status: {
+          type: DataTypes.ENUM(...reportStatusSchema.options),
+          allowNull: false,
+          defaultValue: "pending",
+        },
+        decisionReason: {
+          type: DataTypes.TEXT,
+          allowNull: true,
+          defaultValue: null,
         },
       },
       {

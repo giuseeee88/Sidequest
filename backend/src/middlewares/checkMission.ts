@@ -36,6 +36,10 @@ export async function checkMissionOwner(req: Request, res: Response, next: Funct
 
 export async function checkMissionHasActiveParticipations(req: Request, res: Response, next: Function) {
     const missionId = parseId(req.params.id);
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
     const missionexists = await findMissionById(String(missionId));
 
     if (!missionexists) {
@@ -53,6 +57,10 @@ export async function checkMissionHasActiveParticipations(req: Request, res: Res
 
 export async function checkMissionIsVisible(req: Request, res: Response, next: Function) {
     const missionId = parseId(req.params.id);
+    if (missionId === null) {
+        res.status(400).json({ error: 'ID della missione non valido.' });
+        return;
+    }
     const missionexists = await findMissionById(String(missionId));
 
     if (!missionexists) {

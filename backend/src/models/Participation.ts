@@ -8,8 +8,7 @@ import {
   type InferCreationAttributes,
 } from "sequelize";
 
-import {participationEnumSchema} from "../schemas/participationSchema.ts";
-import {z} from "zod";
+import { participationEnumSchema, type ParticipationStatus } from "../schemas/participationSchema.ts";
 import type { User } from "./User.ts";
 import type { Mission } from "./Mission.ts";
 
@@ -18,7 +17,7 @@ export class Participation extends Model<InferAttributes<Participation>, InferCr
   declare FkUserId: ForeignKey<User["id"]>;
   declare FkMissionId: ForeignKey<Mission["id"]>;
   declare createdAt: CreationOptional<Date>;
-  declare status: CreationOptional<z.infer<typeof participationEnumSchema>>;
+  declare status: CreationOptional<ParticipationStatus>;
   declare expiresAt: CreationOptional<Date | null>;
 
   isExpired(): boolean {
@@ -56,7 +55,7 @@ export class Participation extends Model<InferAttributes<Participation>, InferCr
           onUpdate: "CASCADE",
         },
         status: {
-          type: DataTypes.ENUM("pending", "approved", "rejected", "abbandoned", "expired"),
+          type: DataTypes.ENUM(...participationEnumSchema.options),
           allowNull: false,
           defaultValue: "pending",
         },

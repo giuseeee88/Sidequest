@@ -1,47 +1,10 @@
 import { Router } from "express";
 import { handleForwardGeocode, handleReverseGeocode } from "../controllers/mapsControllers.ts";
-import { userAuth } from "../middlewares/userAuth.ts";
 import mapsRateLimiter from "../middlewares/rateLimiterMaps.ts";
 
 const geocodingRouter: Router = Router();
 
-/**
- * @swagger
- * components:
- *   schemas:
- *     GeocodeResult:
- *       type: object
- *       required:
- *         - lat
- *         - lng
- *         - attribution
- *       properties:
- *         lat:
- *           type: number
- *           format: double
- *           example: 45.070312
- *         lng:
- *           type: number
- *           format: double
- *           example: 7.6868565
- *         city:
- *           type: string
- *           nullable: true
- *           example: Torino
- *         formattedAddress:
- *           type: string
- *           nullable: true
- *           example: Piazza Castello, Centro, Circoscrizione 1, Torino, Piemonte, 10121, Italia
- *         placeId:
- *           type: string
- *           nullable: true
- *           example: "123456789"
- *         attribution:
- *           type: string
- *           example: Data © OpenStreetMap contributors, ODbL 1.0
- */
-
-geocodingRouter.use(userAuth.checkAuth, mapsRateLimiter);
+geocodingRouter.use(mapsRateLimiter);
 
 /**
  * @swagger

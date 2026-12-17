@@ -1,6 +1,7 @@
 import { Router } from 'express';
+
 import { userAuth } from '../middlewares/userAuth.ts';
-import { missionMethod, missionIdMethod } from '../middlewares/checkMethod.ts';
+    import { missionMethod, missionIdMethod, missionGetOnlyMethod } from '../middlewares/checkMethod.ts';
 import { checkMissionHasActiveParticipations, checkMissionOwner } from '../middlewares/checkMission.ts';
 import * as missionController from '../controllers/missionController.ts';
 import dailyUserActions from '../middlewares/dailyUserActions.ts';
@@ -335,6 +336,54 @@ missionRouter.all('/:id', missionIdMethod);
  *               error: Errore interno del server.
  */
 missionRouter.get('/:id', missionController.getSingleMissionController);
+missionRouter.all('/owned', missionGetOnlyMethod);
+missionRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.getOwnedMissionsController);
+
+missionRouter.all('/admin', missionGetOnlyMethod);
+missionRouter.get('/admin', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.getAllMissionsAdminController);
+
+missionRouter.all('/:id', missionIdMethod);
+
+    /**
+     * @swagger
+     * /missions/{id}:
+     *   get:
+     *     tags:
+     *       - Missions
+     *     summary: Restituisce una missione specifica
+     *     description: Recupera una singola missione tramite il suo ID
+     *     parameters:
+     *       - in: path
+     *         name: id
+     *         required: true
+     *         schema:
+     *           type: integer
+     *         description: ID della missione da recuperare
+     *     responses:
+     *       200:
+     *         description: Missione recuperata con successo
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/Mission'
+     *       404:
+     *         description: Missione non trovata.
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/MessageResponse'
+     *             example:
+     *               message: Missione non trovata
+     *       500:
+     *         description: Errore interno del server
+     *         content:
+     *           application/json:
+     *             schema:
+     *               $ref: '#/components/schemas/ErrorResponse'
+     *             example:
+     *               error: Errore interno del server
+     */
+    missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMissionController);
 
 /**
  * @swagger

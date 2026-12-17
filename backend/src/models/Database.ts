@@ -125,7 +125,7 @@ Task.belongsTo(Mission, {
 
 Report.belongsTo(User, {
   foreignKey: {
-    name: "FkUserId" as "senderID",
+    name: "fkUserIdReporter",
     allowNull: true,
   },
   as: "user",
@@ -134,7 +134,7 @@ Report.belongsTo(User, {
 });
 User.hasMany(Report, {
   foreignKey: {
-    name: "FkUserId" as "senderID",
+    name: "fkUserIdReporter",
     allowNull: true,
   },
   as: "reports",
@@ -144,7 +144,7 @@ User.hasMany(Report, {
 
 User.hasMany(Report, {
   foreignKey: {
-    name: "fkUserIdReported" as "reportedID",
+    name: "fkUserIdReported",
     allowNull: true,
   },
   as: "reportedReports",
@@ -153,13 +153,13 @@ User.hasMany(Report, {
 });
 Report.belongsTo(User, {
   foreignKey: {
-    name: "fkUserIdReported" as "reportedID",
+    name: "fkUserIdReported",
     allowNull: true,
   },
   as: "reportedUser",
   onDelete: "SET NULL",
   onUpdate: "CASCADE",
-})
+});
 
 Mission.hasMany(Report, {
   foreignKey: {
