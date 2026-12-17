@@ -16,9 +16,7 @@ taskRouter.use('/', taskIdMethod);
  *     tags:
  *       - Tasks
  *     summary: Restituisce tutti i task di una missione
- *     description: Recupera la lista completa dei task associati alla missione identificata da `id`. Per le missioni segrete a tempo richiede di essere partecipante, autore o amministratore.
- *     security:
- *       - cookieAuth: []
+ *     description: Recupera la lista completa dei task associati alla missione identificata da `id`. Accessibile pubblicamente per le missioni ordinarie visibili; per le missioni segrete a tempo o non visibili richiede autenticazione come partecipante, autore o amministratore.
  *     parameters:
  *       - in: path
  *         name: id
@@ -85,9 +83,7 @@ taskRouter.get('/', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecr
  *     tags:
  *       - Tasks
  *     summary: Restituisce un singolo task di una missione
- *     description: Recupera il task identificato da `idTask` appartenente alla missione `id`. Per le missioni segrete a tempo richiede di essere partecipante, autore o amministratore.
- *     security:
- *       - cookieAuth: []
+ *     description: Recupera il task identificato da `idTask` appartenente alla missione `id`. Accessibile pubblicamente per le missioni ordinarie visibili; per le missioni segrete a tempo o non visibili richiede autenticazione come partecipante, autore o amministratore.
  *     parameters:
  *       - in: path
  *         name: id

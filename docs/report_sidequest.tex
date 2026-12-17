@@ -87,10 +87,6 @@
 \color{BodyText}
 
 \begin{center}
-  {\footnotesize\color{MutedGray}\textsc{Università degli Studi di Napoli Federico II}}\\[2pt]
-  {\scriptsize\color{MutedGray}\textsc{Scuola Politecnica e delle Scienze di Base} \;\textbullet\;
-  \textsc{DIETI} \;\textbullet\;
-  \textsc{Corso di Laurea in Informatica}}\\[6pt]
   {\huge\bfseries\color{HeadingDark}\textsc{SideQuest}}\\[2pt]
   {\normalsize\color{RuleGray}\textsc{Sistema di Gestione Missioni} --- \textnormal{\color{MutedGray}Report Sintetico di Progetto}}\\[1pt]
   {\footnotesize\color{MutedGray}Anno Accademico 2026--2027}
@@ -208,7 +204,7 @@ La Tabella~2 riassume lo stack tecnologico presente nel \texttt{README.md} del p
 \begin{center}\footnotesize\textbf{Tabella 2.} Stack tecnologico adottato per lo sviluppo del back-end.\end{center}
 
 \section{Principali API REST (Documentazione Swagger UI)}
-Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e consultabili nell'interfaccia \textbf{Swagger UI} su \url{http://localhost:3000/api-docs} (con export JSON su \texttt{/api-docs.json}). Le Tabelle~3 e~4 riportano gli endpoint ordinati per tag Swagger.
+Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e consultabili nell'interfaccia \textbf{Swagger UI} (\texttt{http://localhost:3000/api-docs}, con export JSON su \texttt{/api-docs.json}). Le Tabelle~3 e~4 riportano tutti gli endpoint ordinati per tag Swagger.
 
 \vspace{3pt}
 \renewcommand{\arraystretch}{1.20}
@@ -275,11 +271,11 @@ Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e
   \hline
   \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Tasks}} \\
   \hline
-  \GET    & /missions/\{id\}/tasks & Autenticato & Restituisce tutti i task di una missione. \\
+  \GET    & /missions/\{id\}/tasks & Pubblico / Auth & Restituisce tutti i task di una missione. \\
   \hline
   \POST   & /missions/\{id\}/tasks & Autore & Aggiunge un nuovo task a una missione. \\
   \hline
-  \GET    & /missions/\{id\}/tasks/\{idTask\} & Autenticato & Restituisce un singolo task di una missione. \\
+  \GET    & /missions/\{id\}/tasks/\{idTask\} & Pubblico / Auth & Restituisce un singolo task di una missione. \\
   \hline
   \PATCH  & /missions/\{id\}/tasks/\{idTask\} & Autore & Aggiorna un task esistente. \\
   \hline

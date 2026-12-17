@@ -513,7 +513,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Credenziali non valide.
  *       403:
- *         description: Accesso negato (tentativo di eliminare l'account di un altro utente oppure account bannato/sospeso).
+ *         description: Accesso negato (tentativo di eliminare l'account di un altro utente).
  *         content:
  *           application/json:
  *             schema:
