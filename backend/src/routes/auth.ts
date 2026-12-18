@@ -466,7 +466,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *     tags:
  *       - Auth
  *     summary: Elimina un account utente
- *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON ed elimina l'account corrispondente.
+ *     description: Verifica l'autenticazione e le credenziali (email e password) nel body JSON, anonimizza/oscura le missioni create dall'utente preservando le partecipazioni altrui ed elimina l'account. Consentito anche ad account sospesi/bannati.
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -513,7 +513,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Credenziali non valide.
  *       403:
- *         description: Accesso negato (tentativo di eliminare l'account di un altro utente oppure account bannato/sospeso).
+ *         description: Accesso negato (tentativo di eliminare l'account di un altro utente).
  *         content:
  *           application/json:
  *             schema:
@@ -545,7 +545,7 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, userAuth.checkNotBanned, authRateLimiter, authController.deleteAccount);
+routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
 
 
 export default routerAuthentication;

@@ -16,19 +16,14 @@ async function resolveCoordinates(
   lat: number | null | undefined,
   lng: number | null | undefined
 ): Promise<{ lat: number | null; lng: number | null }> {
-  if (lat != null && lng != null) {
-    return { lat, lng };
-  }
-  if (!location) {
-    return { lat: null, lng: null };
-  }
+
+  if (lat != null && lng != null) return { lat, lng };
+  if (!location) return { lat: null, lng: null };
   try {
     const geocoded = await forwardGeocode(location);
-    if (geocoded) {
-      return { lat: geocoded.lat, lng: geocoded.lng };
-    }
-  } catch {
-    // Fallback silenzioso se Nominatim non è disponibile (Appendice A.8)
+    if (geocoded) return { lat: geocoded.lat, lng: geocoded.lng };
+  } catch (error) {
+    console.warn(`Geocoding fallito per la località "${location}":`, error);
   }
   return { lat: null, lng: null };
 }
@@ -72,18 +67,12 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
     status: "active",
   };
 
-  if (filters.category) {
-    where.category = filters.category;
-  }
+  if (filters.category) where.category = filters.category;
 
-  if (filters.type === "ordinary") {
-    where.timer = { [Op.is]: null };
-  } else if (filters.type === "timed") {
-    where.timer = { [Op.not]: null };
-  }
+  if (filters.type === "ordinary") where.timer = { [Op.is]: null };
+  else if (filters.type === "timed") where.timer = { [Op.not]: null };
 
   if (filters.q) {
-    // Op.iLike è specifico di PostgreSQL: cerca sottostringhe ignorando maiuscole/minuscole
     where[Op.or] = [
       { name: { [Op.iLike]: `%${filters.q}%` } },
       { description: { [Op.iLike]: `%${filters.q}%` } },
@@ -96,19 +85,12 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
 export async function getAllMissionsAdmin(filters: AdminSearchMissionsQueryDTO = {}): Promise<Mission[]> {
   const where: Record<string | symbol, unknown> = {};
 
-  if (filters.status) {
-    where.status = filters.status;
-  }
+  if (filters.status) where.status = filters.status;
 
-  if (filters.category) {
-    where.category = filters.category;
-  }
+  if (filters.category) where.category = filters.category;
 
-  if (filters.type === "ordinary") {
-    where.timer = { [Op.is]: null };
-  } else if (filters.type === "timed") {
-    where.timer = { [Op.not]: null };
-  }
+  if (filters.type === "ordinary") where.timer = { [Op.is]: null };
+  else if (filters.type === "timed")where.timer = { [Op.not]: null };
 
   if (filters.q) {
     where[Op.or] = [
@@ -124,10 +106,7 @@ export async function findMissionById(id: string): Promise<Mission | null> {
   return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
-export async function updateMission(
-  updates: UpdateMissionDTO,
-  mission: Mission
-): Promise<Mission> {
+export async function updateMission(updates: UpdateMissionDTO, mission: Mission): Promise<Mission> {
   const payload: Partial<Mission> = {};
 
   if (updates.name !== undefined) payload.name = updates.name;
@@ -175,10 +154,15 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
     return mission.FkUserId;
 }
 
-export async function updateMissionVisibility(mission: Mission, visibility: boolean): Promise<Mission> {
+export async function updateMissionVisibility(
+  mission: Mission,
+  status: "active" | "suspended" | "removed",
+  moderationReason: string
+): Promise<Mission> {
     return mission.update({
-      isVisible: visibility,
-      status: visibility ? "active" : "suspended",
+      isVisible: status === "active",
+      status,
+      moderationReason,
     });
 }
 
@@ -188,6 +172,7 @@ export async function checkIfAlreadyParticipated(userId: number, missionId: numb
     });
     return existing !== null;
 }
+
 export async function getMissionsByUserId(userId: number): Promise<MissionListDTO> {
   const missions = await Mission.findAll({
     where: { FkUserId: userId },
@@ -237,7 +222,13 @@ export async function getAllTasksByMissionId(missionId: number): Promise<Task[]>
 }
 
 export async function getSingleObscuredMission(id: string): Promise<Mission | null> {
-    return Mission.findOne({where: { id: id, isVisible: false, status: "suspended" }});
+    return Mission.findOne({
+      where: {
+        id: id,
+        isVisible: false,
+        status: { [Op.in]: ["suspended", "removed"] },
+      },
+    });
 }
 
 export async function getMissionEvenIfNotVisible(id: string): Promise<Mission | null> {
@@ -250,8 +241,6 @@ export async function adminDeleteMission(mission: Mission): Promise<void> {
 
 export async function getMissionByIdTask(taskId: number): Promise<Mission | null> {
     const task = await Task.findByPk(taskId);
-    if (!task) {
-        return null;
-    }
+    if (!task) return null;
     return Mission.findByPk(task.FkMissionId);
 }

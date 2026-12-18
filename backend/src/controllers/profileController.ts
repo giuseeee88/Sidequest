@@ -1,12 +1,15 @@
 import type { Request, Response } from 'express';
 import { authService } from '../services/authService.ts';
 import { formatProfile, updateProfileSchema, updateSuspensionSchema } from '../schemas/profileSchema.ts';
+import { parseId } from '../utils/parseId.ts';
 
 type UserResult = Awaited<ReturnType<typeof authService.getUserById>>;
 
+const MAX_INT32 = 2147483647;
+
 const profileController = {
     findExistingUserById: async (id: number, res: Response): Promise<UserResult> => {
-        if (!Number.isInteger(id) || id <= 0 || isNaN(id)) {
+        if (!Number.isInteger(id) || id <= 0 || id > MAX_INT32) {
             res.status(400).json({ error: 'ID utente non valido.' });
             return null;
         }
@@ -22,7 +25,12 @@ const profileController = {
     },
 
     findExistingUser: async (req: Request<{ id: string }>, res: Response): Promise<UserResult> => {
-        return profileController.findExistingUserById(Number(req.params.id), res);
+        const parsedId = parseId(req.params.id);
+        if (parsedId === null) {
+            res.status(400).json({ error: 'ID utente non valido.' });
+            return null;
+        }
+        return profileController.findExistingUserById(parsedId, res);
     },
 
     getProfile: async (req: Request<{ id: string }>, res: Response): Promise<void> => {

@@ -5,6 +5,7 @@ import { Appeal } from "./Appeal.ts";
 import { Report } from "./Report.ts";
 import Participation from "./Participation.ts";
 import { Task } from "./Task.ts";
+import { Evidence } from "./Evidence.ts";
 
 try {
   process.loadEnvFile();
@@ -30,11 +31,13 @@ Appeal.createModel(database);
 Participation.createModel(database);
 Task.createModel(database);
 Report.createModel(database);
+Evidence.createModel(database);
+
 
 User.hasMany(Mission, {
   foreignKey: {
     name: "FkUserId",
-    allowNull: false,
+    allowNull: true,
   },
   as: "createdMissions",
   onDelete: "SET NULL",
@@ -44,22 +47,22 @@ User.hasMany(Mission, {
 Mission.belongsTo(User, {
   foreignKey: {
     name: "FkUserId",
-    allowNull: false,
+    allowNull: true,
   },
   as: "creator",
-  onDelete: "CASCADE",
+  onDelete: "SET NULL",
   onUpdate: "CASCADE",
 });
 
 User.belongsToMany(Mission, {
-  through: Participation,
+  through: { model: Participation, unique: false },
   foreignKey: "FkUserId",
   otherKey: "FkMissionId",
   as: "participatedMissions",
 });
 
 Mission.belongsToMany(User, {
-  through: Participation,
+  through: { model: Participation, unique: false },
   foreignKey: "FkMissionId",
   otherKey: "FkUserId",
   as: "participants",
@@ -180,8 +183,67 @@ Report.belongsTo(Mission, {
   onUpdate: "CASCADE",
 });
 
+Participation.hasMany(Evidence, {
+  foreignKey: {
+    name: "FkParticipationId",
+    allowNull: false,
+  },
+  as: "evidences",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+Evidence.belongsTo(Participation, {
+  foreignKey: {
+    name: "FkParticipationId",
+    allowNull: false,
+  },
+  as: "participation",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
 
-export { User, Mission, Appeal, Participation, Task, Report };
+Mission.hasMany(Evidence, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "evidences",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+Evidence.belongsTo(Mission, {
+  foreignKey: {
+    name: "FkMissionId",
+    allowNull: false,
+  },
+  as: "mission",
+  onDelete: "CASCADE",
+  onUpdate: "CASCADE",
+});
+
+Task.hasMany(Evidence, {
+  foreignKey: {
+    name: "FkTaskId",
+    allowNull: true,
+  },
+  as: "evidences",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+
+Evidence.belongsTo(Task, {
+  foreignKey: {
+    name: "FkTaskId",
+    allowNull: true,
+  },
+  as: "task",
+  onDelete: "SET NULL",
+  onUpdate: "CASCADE",
+});
+
+
+
+export { User, Mission, Appeal, Participation, Task, Report, Evidence };
 
 export async function initDatabase(): Promise<void> {
   try {

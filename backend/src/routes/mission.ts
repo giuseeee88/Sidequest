@@ -1,7 +1,6 @@
 import { Router } from 'express';
-
 import { userAuth } from '../middlewares/userAuth.ts';
-    import { missionMethod, missionIdMethod, missionGetOnlyMethod } from '../middlewares/checkMethod.ts';
+import { missionMethod, missionIdMethod, missionGetOnlyMethod } from '../middlewares/checkMethod.ts';
 import { checkMissionHasActiveParticipations, checkMissionOwner } from '../middlewares/checkMission.ts';
 import * as missionController from '../controllers/missionController.ts';
 import dailyUserActions from '../middlewares/dailyUserActions.ts';
@@ -44,6 +43,22 @@ const missionRouter: Router = Router();
  *           nullable: true
  *           default: null
  *           example: Parco Regionale della Mandria, Torino
+ *         lat:
+ *           type: number
+ *           format: double
+ *           minimum: -90
+ *           maximum: 90
+ *           nullable: true
+ *           default: null
+ *           example: 45.1456
+ *         lng:
+ *           type: number
+ *           format: double
+ *           minimum: -180
+ *           maximum: 180
+ *           nullable: true
+ *           default: null
+ *           example: 7.6012
  *         isVisible:
  *           type: boolean
  *           default: true
@@ -57,6 +72,12 @@ const missionRouter: Router = Router();
  *             - deleted_by_author
  *           default: active
  *           example: active
+ *         moderationReason:
+ *           type: string
+ *           nullable: true
+ *           default: null
+ *           description: Eventuale motivazione dell'ultima decisione di moderazione.
+ *           example: null
  *         timer:
  *           type: integer
  *           nullable: true
@@ -81,6 +102,8 @@ const missionRouter: Router = Router();
  *           example: "2026-12-17T17:00:00.000Z"
  *         FkUserId:
  *           type: integer
+ *           nullable: true
+ *           description: ID dell'autore (null se l'autore ha eliminato il proprio account).
  *           example: 1
  *     Task:
  *       type: object
@@ -147,6 +170,20 @@ const missionRouter: Router = Router();
  *           type: string
  *           nullable: true
  *           example: Parco Regionale della Mandria, Torino
+ *         lat:
+ *           type: number
+ *           format: double
+ *           minimum: -90
+ *           maximum: 90
+ *           nullable: true
+ *           example: 45.1456
+ *         lng:
+ *           type: number
+ *           format: double
+ *           minimum: -180
+ *           maximum: 180
+ *           nullable: true
+ *           example: 7.6012
  *         category:
  *           type: string
  *           enum:
@@ -160,6 +197,7 @@ const missionRouter: Router = Router();
  *           example: exploration
  *     UpdateMissionRequest:
  *       type: object
+ *       description: Fornire almeno uno dei campi opzionali da aggiornare.
  *       properties:
  *         name:
  *           type: string
@@ -167,6 +205,64 @@ const missionRouter: Router = Router();
  *         description:
  *           type: string
  *           example: Nuova descrizione missione
+ *         timer:
+ *           type: integer
+ *           nullable: true
+ *           minimum: 60
+ *           maximum: 2592000
+ *           example: 7200
+ *         preconditions:
+ *           type: string
+ *           nullable: true
+ *           example: Torcia consigliata
+ *         location:
+ *           type: string
+ *           nullable: true
+ *           example: Piazza Castello, Torino
+ *         lat:
+ *           type: number
+ *           format: double
+ *           minimum: -90
+ *           maximum: 90
+ *           nullable: true
+ *           example: 45.070312
+ *         lng:
+ *           type: number
+ *           format: double
+ *           minimum: -180
+ *           maximum: 180
+ *           nullable: true
+ *           example: 7.6868565
+ *         category:
+ *           type: string
+ *           enum:
+ *             - exploration
+ *             - riddle
+ *             - cultural_activity
+ *             - photography
+ *             - creative_challenge
+ *             - other
+ *           example: exploration
+ *     ModerateMissionRequest:
+ *       type: object
+ *       required:
+ *         - status
+ *         - moderationReason
+ *       properties:
+ *         status:
+ *           type: string
+ *           enum:
+ *             - active
+ *             - suspended
+ *             - removed
+ *           description: Nuovo stato di moderazione della missione (`active`, `suspended` oppure `removed`).
+ *           example: suspended
+ *         moderationReason:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 500
+ *           description: Motivazione obbligatoria della decisione di moderazione.
+ *           example: Contenuto non conforme alle linee guida della piattaforma.
  */
 
 missionRouter.all('/', missionMethod);
@@ -294,6 +390,150 @@ missionRouter.get('/', missionController.getAllMissionsController);
  */
 missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, dailyUserActions.checkMissions, missionController.createMissionController);
 
+missionRouter.all('/owned', missionGetOnlyMethod);
+
+/**
+ * @swagger
+ * /missions/owned:
+ *   get:
+ *     tags:
+ *       - Missions
+ *     summary: Restituisce le missioni create dall'utente autenticato
+ *     description: Recupera la lista di tutte le missioni create dall'utente autenticato (incluse quelle non visibili o sospese). Non consentito agli amministratori.
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Lista delle proprie missioni recuperata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Mission'
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (gli amministratori non possono accedere a questo endpoint).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente è un admin.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+missionRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.getOwnedMissionsController);
+
+missionRouter.all('/admin', missionGetOnlyMethod);
+
+/**
+ * @swagger
+ * /missions/admin:
+ *   get:
+ *     tags:
+ *       - Missions
+ *     summary: Restituisce tutte le missioni per la moderazione (Admin)
+ *     description: Recupera tutte le missioni presenti nel database (anche oscurate, sospese o rimosse) con filtri opzionali per parola chiave (`q`), categoria (`category`), tipologia (`type`) e stato (`status`). Riservato agli amministratori.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Parola chiave da cercare nel nome e nella descrizione della missione (case-insensitive).
+ *       - in: query
+ *         name: category
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - exploration
+ *             - riddle
+ *             - cultural_activity
+ *             - photography
+ *             - creative_challenge
+ *             - other
+ *         description: Filtra le missioni per categoria.
+ *       - in: query
+ *         name: type
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - ordinary
+ *             - timed
+ *         description: Filtra tra missioni ordinarie (`ordinary`) o segrete a tempo (`timed`).
+ *       - in: query
+ *         name: status
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - active
+ *             - suspended
+ *             - removed
+ *             - deleted_by_author
+ *         description: Filtra le missioni per stato di moderazione.
+ *     responses:
+ *       200:
+ *         description: Lista completa delle missioni recuperata con successo.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Mission'
+ *       400:
+ *         description: Parametri di ricerca non validi.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Parametri di ricerca non validi.
+ *       401:
+ *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: Token mancante.
+ *       403:
+ *         description: Accesso negato (riservato agli amministratori).
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/MessageResponse'
+ *             example:
+ *               message: L'utente non è un admin.
+ *       500:
+ *         description: Errore interno del server.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: Errore interno del server.
+ */
+missionRouter.get('/admin', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.getAllMissionsAdminController);
+
 missionRouter.all('/:id', missionIdMethod);
 
 /**
@@ -303,7 +543,10 @@ missionRouter.all('/:id', missionIdMethod);
  *     tags:
  *       - Missions
  *     summary: Restituisce una missione specifica
- *     description: Recupera una singola missione visibile tramite il suo ID.
+ *     description: Recupera una singola missione tramite il suo ID. Le missioni non visibili sono accessibili solo al loro autore o agli amministratori (se autenticati tramite cookie JWT).
+ *     security:
+ *       - {}
+ *       - cookieAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -318,8 +561,16 @@ missionRouter.all('/:id', missionIdMethod);
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
+ *       400:
+ *         description: ID della missione non valido.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *             example:
+ *               error: ID della missione non valido.
  *       404:
- *         description: Missione non trovata.
+ *         description: Missione non trovata (o non visibile per l'utente corrente).
  *         content:
  *           application/json:
  *             schema:
@@ -335,55 +586,7 @@ missionRouter.all('/:id', missionIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.get('/:id', missionController.getSingleMissionController);
-missionRouter.all('/owned', missionGetOnlyMethod);
-missionRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.getOwnedMissionsController);
-
-missionRouter.all('/admin', missionGetOnlyMethod);
-missionRouter.get('/admin', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.getAllMissionsAdminController);
-
-missionRouter.all('/:id', missionIdMethod);
-
-    /**
-     * @swagger
-     * /missions/{id}:
-     *   get:
-     *     tags:
-     *       - Missions
-     *     summary: Restituisce una missione specifica
-     *     description: Recupera una singola missione tramite il suo ID
-     *     parameters:
-     *       - in: path
-     *         name: id
-     *         required: true
-     *         schema:
-     *           type: integer
-     *         description: ID della missione da recuperare
-     *     responses:
-     *       200:
-     *         description: Missione recuperata con successo
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/Mission'
-     *       404:
-     *         description: Missione non trovata.
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/MessageResponse'
-     *             example:
-     *               message: Missione non trovata
-     *       500:
-     *         description: Errore interno del server
-     *         content:
-     *           application/json:
-     *             schema:
-     *               $ref: '#/components/schemas/ErrorResponse'
-     *             example:
-     *               error: Errore interno del server
-     */
-    missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMissionController);
+missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMissionController);
 
 /**
  * @swagger
@@ -391,8 +594,8 @@ missionRouter.all('/:id', missionIdMethod);
  *   patch:
  *     tags:
  *       - Missions
- *     summary: Inverti la visibilità di una missione
- *     description: Inverti il campo `isVisible` (e aggiorna `status` tra `active` e `suspended`) di una missione esistente tramite il suo ID. Riservato agli amministratori.
+ *     summary: Modera lo stato e la visibilità di una missione
+ *     description: Consente a un amministratore di impostare lo stato di una missione (`active`, `suspended` o `removed`) con una motivazione obbligatoria (`moderationReason`).
  *     security:
  *       - cookieAuth: []
  *     parameters:
@@ -401,16 +604,22 @@ missionRouter.all('/:id', missionIdMethod);
  *         required: true
  *         schema:
  *           type: integer
- *         description: ID della missione di cui cambiare la visibilità.
+ *         description: ID della missione da moderare.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/ModerateMissionRequest'
  *     responses:
  *       200:
- *         description: Visibilità della missione aggiornata con successo.
+ *         description: Stato e visibilità della missione aggiornati con successo.
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Mission'
  *       400:
- *         description: ID della missione non valido oppure missione già eliminata o rimossa definitivamente.
+ *         description: ID non valido, dati di moderazione non validi oppure missione già eliminata o rimossa definitivamente.
  *         content:
  *           application/json:
  *             schema:
@@ -459,7 +668,7 @@ missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin
  *     tags:
  *       - Missions
  *     summary: Aggiorna parzialmente una missione esistente
- *     description: Aggiorna parzialmente una missione esistente tramite il suo ID (almeno uno tra `name` e `description`). Riservato all'autore della missione, purché non abbia partecipazioni attive.
+ *     description: Aggiorna uno o più campi di una missione esistente (`name`, `description`, `timer`, `preconditions`, `location`, `lat`, `lng`, `category`) tramite il suo ID. Riservato all'autore della missione, purché non abbia partecipazioni attive.
  *     security:
  *       - cookieAuth: []
  *     parameters:

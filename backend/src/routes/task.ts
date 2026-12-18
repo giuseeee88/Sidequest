@@ -16,9 +16,7 @@ taskRouter.use('/', taskIdMethod);
  *     tags:
  *       - Tasks
  *     summary: Restituisce tutti i task di una missione
- *     description: Recupera la lista completa dei task associati alla missione identificata da `id`. Per le missioni segrete a tempo richiede di essere partecipante, autore o amministratore.
- *     security:
- *       - cookieAuth: []
+ *     description: Recupera la lista completa dei task associati alla missione identificata da `id`. Accessibile pubblicamente per le missioni ordinarie visibili; per le missioni segrete a tempo o non visibili richiede autenticazione come partecipante, autore o amministratore.
  *     parameters:
  *       - in: path
  *         name: id
@@ -36,7 +34,7 @@ taskRouter.use('/', taskIdMethod);
  *               items:
  *                 $ref: '#/components/schemas/Task'
  *       400:
- *         description: ID della missione non valido oppure missione non visibile.
+ *         description: ID della missione non valido.
  *         content:
  *           application/json:
  *             schema:
@@ -44,13 +42,13 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: ID della missione non valido.
  *       401:
- *         description: Non autorizzato (token mancante, non valido o scaduto).
+ *         description: Non autorizzato (richiesta su missione segreta a tempo senza autenticazione).
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/MessageResponse'
+ *               $ref: '#/components/schemas/ErrorResponse'
  *             example:
- *               message: Token mancante.
+ *               error: Utente non autenticato.
  *       403:
  *         description: Accesso negato (missione non visibile oppure missione segreta a tempo senza partecipazione).
  *         content:
@@ -76,7 +74,7 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
 
 /**
  * @swagger
@@ -85,9 +83,7 @@ taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible
  *     tags:
  *       - Tasks
  *     summary: Restituisce un singolo task di una missione
- *     description: Recupera il task identificato da `idTask` appartenente alla missione `id`. Per le missioni segrete a tempo richiede di essere partecipante, autore o amministratore.
- *     security:
- *       - cookieAuth: []
+ *     description: Recupera il task identificato da `idTask` appartenente alla missione `id`. Accessibile pubblicamente per le missioni ordinarie visibili; per le missioni segrete a tempo o non visibili richiede autenticazione come partecipante, autore o amministratore.
  *     parameters:
  *       - in: path
  *         name: id
@@ -149,7 +145,7 @@ taskRouter.get('/', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/:idTask', userAuth.checkAuth, missionMiddlewares.checkMissionIsVisible, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
 
 /**
  * @swagger

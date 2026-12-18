@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import participationService from '../services/participationService.ts';
 import { getRemainingTime } from '../utils/parseTimer.ts';
 import { parseId } from '../utils/parseId.ts';
-import { createParticipationSchema, participationEnumSchema } from '../schemas/participationSchema.ts';
+import { createParticipationSchema, updateParticipationStatusSchema } from '../schemas/participationSchema.ts';
 
 const participationController = {
     getAllSelfParticipations: async(req: Request, res: Response) => {
@@ -72,42 +72,36 @@ const participationController = {
         }
     },
 
-    updateUserParticipation: async(req: Request, res: Response) => {
-        const userId = res.locals.userId;
-        const parsedStatus = participationEnumSchema.safeParse(req.body?.status);
+    updateUserParticipation: async (req: Request, res: Response) => {
         const missionId = parseId(req.params.id);
-
-        if (typeof userId !== 'number') {
-            res.status(400).json({ error: "ID dell'utente non valido." });
-            return;
-        }
-
         if (missionId === null) {
             res.status(400).json({ error: "ID della missione non valido." });
             return;
         }
 
-        if (!parsedStatus.success) {
-            res.status(400).json({ error: "Stato della partecipazione non valido." });
+        const parsed = updateParticipationStatusSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+            res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." });
             return;
         }
 
-        const newParticipationState = parsedStatus.data;
-
-        if(newParticipationState !== "approved" && newParticipationState !== "rejected") {
-            res.status(400).json({ error: "Stato della partecipazione non valido. Deve essere 'accepted' o 'rejected'." });
-            return;
-        }
+        const { participantId, status: newParticipationState } = parsed.data;
 
         try {
-            const participation = await participationService.getSingleParticipation(userId, missionId);
+            const participation = await participationService.getSingleParticipation(participantId, missionId);
             if (participation === null) {
                 res.status(404).json({ error: "Partecipazione non trovata." });
                 return;
             }
 
             if (participation.status !== "pending") {
-                res.status(400).json({ error: "La partecipazione non è più in corso e non può essere accettata." });
+                res.status(400).json({ error: "La partecipazione non è più in corso e non può essere valutata." });
+                return;
+            }
+
+            if (participation.isExpired()) {
+                await participationService.updateParticipationStatus(participation, "expired");
+                res.status(400).json({ error: "La missione a tempo è scaduta e la partecipazione non può essere approvata o rifiutata." });
                 return;
             }
 

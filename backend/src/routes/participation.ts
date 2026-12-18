@@ -50,10 +50,28 @@ const participationRouter: Router = Router();
  *           nullable: true
  *           example: null
  *         remainingTime:
- *           type: integer
+ *           type: object
  *           nullable: true
- *           description: Tempo rimanente in secondi per le missioni a tempo (null per missioni ordinarie).
- *           example: null
+ *           description: Tempo rimanente calcolato lato server per le missioni a tempo (null per missioni ordinarie).
+ *           properties:
+ *             days:
+ *               type: integer
+ *               example: 0
+ *             hours:
+ *               type: integer
+ *               example: 1
+ *             minutes:
+ *               type: integer
+ *               example: 25
+ *             seconds:
+ *               type: integer
+ *               example: 30
+ *             totalSeconds:
+ *               type: integer
+ *               example: 5130
+ *             isExpired:
+ *               type: boolean
+ *               example: false
  *         serverNow:
  *           type: string
  *           format: date-time
@@ -70,16 +88,18 @@ const participationRouter: Router = Router();
  *     UpdateParticipationStatusRequest:
  *       type: object
  *       required:
+ *         - participantId
  *         - status
  *       properties:
+ *         participantId:
+ *           type: integer
+ *           description: ID dell'utente partecipante di cui si sta valutando la partecipazione.
+ *           example: 3
  *         status:
  *           type: string
  *           enum:
- *             - pending
  *             - approved
  *             - rejected
- *             - abbandoned
- *             - expired
  *           example: approved
  */
 
@@ -212,7 +232,7 @@ participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, user
  *     tags:
  *       - Participations
  *     summary: Aggiorna lo stato di una partecipazione
- *     description: Aggiorna lo stato (`status`) di una partecipazione in stato `pending` relativa alla missione identificata da `id`. Riservato all'autore della missione (non amministratore e non bannato).
+ *     description: Approva (`approved`) o rifiuta (`rejected`) la partecipazione in stato `pending` (e non scaduta) dell'utente `participantId` relativa alla missione identificata da `id`. Riservato all'autore della missione (non amministratore e non bannato).
  *     security:
  *       - cookieAuth: []
  *     parameters:

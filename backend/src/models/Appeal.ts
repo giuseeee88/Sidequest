@@ -70,6 +70,7 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
            FkMissionId: {
              [Op.ne]: null,
            },
+           status: "pending",
          },
        },
        {
@@ -80,6 +81,7 @@ export class Appeal extends Model<InferAttributes<Appeal>, InferCreationAttribut
            FkMissionId: {
              [Op.is]: null,
            },
+           status: "pending",
          },
        },
      ],

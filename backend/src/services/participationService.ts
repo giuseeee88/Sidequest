@@ -77,6 +77,7 @@ const participationService = {
                     FkUserId: userId,
                     FkMissionId: missionId,
                 },
+                order: [["idParticipation", "DESC"]],
             });
             if (!participation) {
                 return "not_found";
@@ -137,6 +138,7 @@ const participationService = {
         try {
             const participation = await Participation.findOne({
                 where: { FkUserId: userId, FkMissionId: missionId },
+                order: [["idParticipation", "DESC"]],
             });
             return participation;
         } catch (error) {

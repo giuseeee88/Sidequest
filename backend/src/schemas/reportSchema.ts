@@ -7,10 +7,10 @@ export type ReportStatus = z.infer<typeof reportStatusSchema>;
 // Schema Zod per la creazione di un report (POST /reports): valida req.body con .safeParse() e rimuove campi extra
 export const createReportSchema = z
   .object({
-    // ID della missione segnalata (opzionale/nullable: diventa null se omesso per segnalare solo un utente)
-    FkMissionId: z.number().int("ID missione non valido.").positive("ID missione non valido.").nullable().optional().default(null),
-    // ID dell'utente segnalato (opzionale/nullable: diventa null se omesso per segnalare solo una missione)
-    fkUserIdReported: z.number().int("ID utente segnalato non valido.").positive("ID utente segnalato non valido.").nullable().optional().default(null),
+    // ID della missione segnalata (intero positivo 32-bit opzionale/nullable: diventa null se omesso per segnalare solo un utente)
+    FkMissionId: z.number().int("ID missione non valido.").positive("ID missione non valido.").max(2147483647, "ID missione non valido.").nullable().optional().default(null),
+    // ID dell'utente segnalato (intero positivo 32-bit opzionale/nullable: diventa null se omesso per segnalare solo una missione)
+    fkUserIdReported: z.number().int("ID utente segnalato non valido.").positive("ID utente segnalato non valido.").max(2147483647, "ID utente segnalato non valido.").nullable().optional().default(null),
     // Motivo della segnalazione: trimmato, tra 1 e 255 caratteri, regex /[\p{L}\p{N}]/u (vieta soli simboli o emoji)
     reason: z.string().trim().min(1, "Il motivo della segnalazione è obbligatorio.").max(255, "Il motivo non può superare i 255 caratteri.").regex(/[\p{L}\p{N}]/u, "Il motivo non può contenere solo simboli o emoji."),
   })

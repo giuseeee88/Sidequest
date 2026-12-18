@@ -1,0 +1,331 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage[
+  top=1.95cm,
+  bottom=1.55cm,
+  left=1.7cm,
+  right=1.7cm,
+  headheight=14pt,
+  headsep=26pt,
+  footskip=16pt
+]{geometry}
+
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{HeadingDark}{HTML}{1E293B}
+\definecolor{BodyText}{HTML}{262D38}
+\definecolor{MutedGray}{HTML}{64748B}
+\definecolor{TableHeader}{HTML}{DCE6F2}
+\definecolor{RowAlt}{HTML}{F6F9FC}
+\definecolor{CardHeader}{HTML}{E2E8F0}
+\definecolor{CardBg}{HTML}{F8FAFC}
+\definecolor{RuleGray}{HTML}{475569}
+\definecolor{BorderGray}{HTML}{94A3B8}
+\definecolor{GridLight}{HTML}{CBD5E1}
+\definecolor{GroupBand}{HTML}{EAF0F7}
+
+\definecolor{MethodGet}{HTML}{2E7DD1}
+\definecolor{MethodPost}{HTML}{2E9E6B}
+\definecolor{MethodPatch}{HTML}{229B93}
+\definecolor{MethodDelete}{HTML}{D64545}
+
+\titleformat{\section}
+  {\large\bfseries\color{HeadingDark}}
+  {\thesection}{0.6em}{}
+  [\vspace{-0.35em}\color{RuleGray}\rule{\linewidth}{0.55pt}]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{MutedGray}Sidequest  Report Tecnico di Progetto}
+\fancyhead[R]{\footnotesize\color{MutedGray}Gruppo 2627\_012 \,|\, Ingegneria del Software + Tecnologie Web}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{BorderGray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\footnotesize\color{MutedGray}\thepage}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\footnotesize\color{MutedGray}\thepage}
+}
+
+\newcommand{\httpbadge}[2]{{\setlength{\fboxsep}{2pt}\colorbox{#1}{\makebox[3.6em][c]{\color{white}\ttfamily\bfseries\scriptsize #2}}}}
+\newcommand{\GET}{\httpbadge{MethodGet}{GET}}
+\newcommand{\POST}{\httpbadge{MethodPost}{POST}}
+\newcommand{\PATCH}{\httpbadge{MethodPatch}{PATCH}}
+\newcommand{\DELETE}{\httpbadge{MethodDelete}{DELETE}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{B}[1]{>{\raggedright\arraybackslash\bfseries}p{#1}}
+\newcolumntype{T}[1]{>{\raggedright\arraybackslash\ttfamily}p{#1}}
+
+\linespread{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{5pt}
+\setlength{\extrarowheight}{2pt}
+\setlength{\arrayrulewidth}{0.45pt}
+\arrayrulecolor{GridLight}
+\setlist[itemize]{leftmargin=1.25em, itemsep=3.5pt, topsep=3.5pt, parsep=0pt}
+
+\begin{document}
+\thispagestyle{firstpage}
+\color{BodyText}
+
+\begin{center}
+  {\huge\bfseries\color{HeadingDark}\textsc{Sidequest}}\\[2pt]
+  {\normalsize\color{RuleGray}\textsc{Sistema di Gestione Missioni}  \textnormal{\color{MutedGray}Report Sintetico di Progetto}}\\[1pt]
+  {\footnotesize\color{MutedGray}Consegna anticipata (versione preliminare del back-end) \;\textbullet\; Anno Accademico 2026-2027}
+\end{center}
+\vspace{-3pt}
+{\color{RuleGray}\rule{\linewidth}{0.65pt}}
+\vspace{4pt}
+
+\begin{tcolorbox}[
+  colback=CardBg,
+  colframe=BorderGray,
+  colbacktitle=CardHeader,
+  coltitle=HeadingDark,
+  fonttitle=\footnotesize\bfseries,
+  title={Informazioni di Progetto},
+  arc=2.5pt,
+  boxrule=0.5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  toptitle=3.5pt, bottomtitle=3.5pt
+]
+  \renewcommand{\arraystretch}{1.16}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{} B{3.3cm} Y @{}}
+    ID Gruppo & \texttt{2627\_012} \\
+    \hline
+    Componenti & Giuseppe Cautiero (\texttt{N86005564}), Pasquale Anacleria (\texttt{N86005532}) \\
+    \hline
+    Tipologia & Progetto integrato (Ingegneria del Software + Tecnologie Web) \\
+    \hline
+    Requisiti Assegnati & Nucleo Comune (R01-R06) + Pacchetto C (R13-R15) \\
+    \hline
+    Repository & \url{https://github.com/giuseeee88/Sidequest} \\
+    \hline
+    Specifica API & Swagger UI (\texttt{/api-docs}), OpenAPI 3.1
+  \end{tabularx}
+\end{tcolorbox}
+
+\section{Panoramica e Architettura del Sistema}
+\textbf{Sidequest} è una web-app che consente agli utenti di pubblicare, esplorare e completare sfide (\textit{missioni}), ordinarie oppure segrete a tempo, articolate in uno o più obiettivi (\textit{task}). Il back-end adotta un'architettura stratificata containerizzata con Docker Compose (\texttt{server}, \texttt{db} PostgreSQL e \texttt{mailpit} SMTP), strutturata in quattro livelli:
+\begin{itemize}\footnotesize
+  \item \textbf{Routing e Documentazione:} moduli Express 5 dedicati alle risorse REST e annotati con specifiche OpenAPI 3.1 (\texttt{@swagger}).
+  \item \textbf{Middleware di Controllo:} autenticazione JWT in cookie \texttt{HttpOnly}, controllo ruoli (RBAC), stato account, rate limiting e limiti giornalieri.
+  \item \textbf{Controller e Validazione:} validazione runtime di body e query tramite schemi Zod 4 e gestione centralizzata degli errori.
+  \item \textbf{Servizi e Persistenza:} logica applicativa isolata nei service e persistenza relazionale gestita tramite Sequelize 6 su PostgreSQL 17.
+\end{itemize}
+
+\section{Requisiti Assegnati}
+La Tabella~1 riepiloga i requisiti del \textbf{Nucleo Comune (R01-R06)} e del \textbf{Pacchetto C: Moderazione (R13-R15)} assegnati al gruppo.
+
+\vspace{3pt}
+\renewcommand{\arraystretch}{1.18}
+\footnotesize
+\begin{tabularx}{\linewidth}{| B{0.95cm} | L{2.8cm} | Y |}
+  \hline
+  \rowcolor{TableHeader}
+  \textbf{ID} & \textbf{Area} & \textbf{Funzionalità principali} \\
+  \hline
+  \multicolumn{3}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Nucleo Comune (R01-R06)}} \\
+  \hline
+  R01 & Account e profilo & Registrazione con termini, login/logout JWT, profili per ruolo, reset password ed eliminazione account. \\
+  \hline
+  \rowcolor{RowAlt}
+  R02 & Gestione missioni & Creazione, modifica e soft-delete di missioni con task e timer opzionale (blocco con partecipanti attivi). \\
+  \hline
+  R03 & Ricerca e mappa & Bacheca pubblica con filtri (\texttt{q}, \texttt{category}, \texttt{type}), coordinate e geocoding OpenStreetMap. \\
+  \hline
+  \rowcolor{RowAlt}
+  R04 & Partecipazione & Iscrizione a missioni altrui, limiti giornalieri, svelamento task e timer lato server per missioni a tempo. \\
+  \hline
+  R05 & Progresso ed esito & Gestione obiettivi della missione, abbandono volontario, scadenza timer e aggiornamento stato. \\
+  \hline
+  \rowcolor{RowAlt}
+  R06 & Area personale & Consultazione delle missioni create e delle partecipazioni con tempo residuo sincronizzato dal server. \\
+  \hline
+  \multicolumn{3}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Pacchetto C  Moderazione (R13-R15)}} \\
+  \hline
+  R13 & Segnalazioni & Invio segnalazioni motivate su missioni o utenti con visibilità riservata al mittente e agli admin. \\
+  \hline
+  \rowcolor{RowAlt}
+  R14 & Moderazione e ban & Esame motivato dei report, oscuramento/rimozione missioni e sospensione temporanea o ban permanente. \\
+  \hline
+  R15 & Ricorsi e riesame & Richiesta di riesame (massimo una per decisione) su ban o missioni oscurate e valutazione admin. \\
+  \hline
+\end{tabularx}
+
+\vspace{4pt}
+{\centering\footnotesize\textbf{Tabella 1.} Riepilogo dei requisiti assegnati: Nucleo Comune (R01-R06) e Pacchetto C (R13-R15).\par}
+\vspace{5pt}
+{\footnotesize\textit{\textbf{Nota sullo stato di implementazione:} il calcolo dei punteggi, le notifiche real-time e la configurazione CORS definitiva con il front-end saranno completati nella consegna finale.}\par}
+\newpage
+
+\section{Tecnologie Utilizzate}
+La Tabella~2 riassume lo stack tecnologico presente nel \texttt{README.md} del progetto.
+
+\vspace{3pt}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\begin{tabularx}{\linewidth}{| B{3.1cm} | L{5.4cm} | Y |}
+  \hline
+  \rowcolor{TableHeader}
+  \textbf{Ambito} & \textbf{Tecnologie e Librerie} & \textbf{Ruolo nel progetto} \\
+  \hline
+  Runtime e Back-end & Node.js 24 (ESM), TypeScript 7, Express 5, \texttt{tsx} & Server REST tipizzato a moduli ES, routing modulare e gestione errori. \\
+  \hline
+  \rowcolor{RowAlt}
+  Database e ORM & PostgreSQL 17, Sequelize 6, \texttt{pg}, \texttt{pg-hstore} & Persistenza relazionale, associazioni tra entità e vincoli di integrità. \\
+  \hline
+  Sicurezza e Auth & \texttt{jsonwebtoken}, \texttt{cookie-parser}, \texttt{crypto}, \texttt{cors}, \texttt{express-rate-limit} & Cookie \texttt{HttpOnly} \texttt{access\_token} (24\,h), hashing \texttt{scrypt} con salt casuale, CORS e rate limiting. \\
+  \hline
+  \rowcolor{RowAlt}
+  Validazione e Log & Zod 4, \texttt{morgan} & Validazione runtime di payload, query e DTO; logging HTTP. \\
+  \hline
+  Documentazione API & OpenAPI 3.1, \texttt{swagger-jsdoc}, \texttt{swagger-ui-express} & Generazione automatica da \texttt{@swagger} e interfaccia su \texttt{/api-docs}. \\
+  \hline
+  \rowcolor{RowAlt}
+  Email e Mappe & \texttt{nodemailer}, Mailpit, OpenStreetMap (Nominatim) & Invio email di reset password (SMTP) e servizi di geocoding. \\
+  \hline
+  Containerizzazione & Docker Engine, Docker Compose v2 & Orchestrazione riproducibile dei container \texttt{server}, \texttt{db} e \texttt{mailpit}. \\
+  \hline
+\end{tabularx}
+\vspace{2pt}
+\begin{center}\footnotesize\textbf{Tabella 2.} Stack tecnologico adottato per lo sviluppo del back-end.\end{center}
+
+\section{Principali API REST (Documentazione Swagger UI)}
+Tutte le API sono documentate tramite commenti \texttt{@swagger} (OpenAPI 3.1) e consultabili nell'interfaccia \textbf{Swagger UI} all'indirizzo \texttt{/api-docs} (con specifica JSON su \texttt{/api-docs.json}, su \texttt{localhost:3000}). Le Tabelle~3 e~4 riportano gli endpoint ordinati per tag Swagger.
+
+\vspace{3pt}
+\renewcommand{\arraystretch}{1.20}
+\footnotesize
+\begin{tabularx}{\linewidth}{| c | T{5.0cm} | L{2.25cm} | Y |}
+  \hline
+  \rowcolor{TableHeader}
+  \textbf{Metodo} & \textnormal{\textbf{Endpoint}} & \textbf{Accesso} & \textbf{Descrizione (Swagger)} \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Auth}} \\
+  \hline
+  \GET    & /auth/users & Admin & Restituisce tutti gli utenti registrati. \\
+  \hline
+  \POST   & /auth/login & Pubblico & Effettua il login (cookie \texttt{access\_token}). \\
+  \hline
+  \POST   & /auth/sign-up & Pubblico & Registra un nuovo utente. \\
+  \hline
+  \POST   & /auth/logout & Autenticato & Effettua il logout rimuovendo il cookie JWT. \\
+  \hline
+  \POST   & /auth/password-resets & Pubblico & Richiede il recupero password via email. \\
+  \hline
+  \PATCH  & /auth/password & Pubblico & Reimposta la password usando il token di reset. \\
+  \hline
+  \DELETE & /auth/\{id\} & Proprietario & Elimina un account utente. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Profiles}} \\
+  \hline
+  \PATCH  & /profiles/suspension & Admin & Sospende, banna permanentemente o riattiva un utente. \\
+  \hline
+  \GET    & /profiles/\{id\} & Autenticato & Restituisce il profilo di un utente. \\
+  \hline
+  \PATCH  & /profiles/\{id\} & Proprietario & Aggiorna parzialmente il proprio profilo. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Missions}} \\
+  \hline
+  \GET    & /missions & Pubblico & Restituisce tutte le missioni visibili (con filtri). \\
+  \hline
+  \POST   & /missions & Utente & Crea una nuova missione. \\
+  \hline
+  \GET    & /missions/owned & Utente & Restituisce le missioni create dall'utente. \\
+  \hline
+  \GET    & /missions/admin & Admin & Restituisce tutte le missioni per la moderazione. \\
+  \hline
+  \GET    & /missions/\{id\} & Pubblico / Auth & Restituisce una missione specifica. \\
+  \hline
+  \PATCH  & /missions/\{id\} & Autore & Aggiorna parzialmente una missione esistente. \\
+  \hline
+  \DELETE & /missions/\{id\} & Autore & Elimina una missione esistente. \\
+  \hline
+  \PATCH  & /missions/\{id\}/visibility & Admin & Modera lo stato e la visibilità di una missione. \\
+  \hline
+\end{tabularx}
+\vspace{2pt}
+\begin{center}\footnotesize\textbf{Tabella 3.} Endpoint REST documentati in Swagger UI: gruppi \textit{Auth}, \textit{Profiles} e \textit{Missions}.\end{center}
+
+\newpage
+
+\renewcommand{\arraystretch}{1.28}
+\footnotesize
+\begin{tabularx}{\linewidth}{| c | T{5.0cm} | L{2.25cm} | Y |}
+  \hline
+  \rowcolor{TableHeader}
+  \textbf{Metodo} & \textnormal{\textbf{Endpoint}} & \textbf{Accesso} & \textbf{Descrizione (Swagger)} \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Tasks}} \\
+  \hline
+  \GET    & /missions/\{id\}/tasks & Pubblico / Auth & Restituisce tutti i task di una missione. \\
+  \hline
+  \POST   & /missions/\{id\}/tasks & Autore & Aggiunge un nuovo task a una missione. \\
+  \hline
+  \GET    & /missions/\{id\}/tasks/\{idTask\} & Pubblico / Auth & Restituisce un singolo task di una missione. \\
+  \hline
+  \PATCH  & /missions/\{id\}/tasks/\{idTask\} & Autore & Aggiorna un task esistente. \\
+  \hline
+  \DELETE & /missions/\{id\}/tasks/\{idTask\} & Autore & Elimina un task esistente. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Participations}} \\
+  \hline
+  \GET    & /participations & Utente & Restituisce tutte le partecipazioni dell'utente. \\
+  \hline
+  \POST   & /participations & Utente & Crea una nuova partecipazione a una missione. \\
+  \hline
+  \PATCH  & /participations/\{id\} & Autore & Aggiorna lo stato di una partecipazione. \\
+  \hline
+  \DELETE & /participations/\{id\} & Utente & Abbandona una partecipazione a una missione. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Appeals}} \\
+  \hline
+  \GET    & /appeals/owned & Utente & Restituisce tutti i ricorsi dell'utente autenticato. \\
+  \hline
+  \GET    & /appeals & Admin & Restituisce tutti i ricorsi. \\
+  \hline
+  \POST   & /appeals & Utente & Crea un nuovo ricorso. \\
+  \hline
+  \PATCH  & /appeals/\{id\} & Admin & Aggiorna lo stato di un ricorso. \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Reports}} \\
+  \hline
+  \GET    & /reports & Autenticato & Restituisce i report visibili all'utente autenticato. \\
+  \hline
+  \POST   & /reports & Utente & Crea una nuova segnalazione. \\
+  \hline
+  \GET    & /reports/\{id\} & Mittente / Admin & Restituisce un singolo report. \\
+  \hline
+  \PATCH  & /reports/\{id\} & Admin & Gestisce un report (approvazione o rifiuto motivato). \\
+  \hline
+  \multicolumn{4}{|l|}{\cellcolor{GroupBand}\textbf{\color{HeadingDark}Maps}} \\
+  \hline
+  \GET    & /maps/forward & Pubblico & Converte un indirizzo in coordinate geografiche. \\
+  \hline
+  \GET    & /maps/reverse & Pubblico & Converte coordinate geografiche in un indirizzo. \\
+  \hline
+\end{tabularx}
+\vspace{2pt}
+\begin{center}\footnotesize\textbf{Tabella 4.} Endpoint REST documentati in Swagger UI: gruppi \textit{Tasks}, \textit{Participations}, \textit{Appeals}, \textit{Reports} e \textit{Maps}.\end{center}
+
+\end{document}

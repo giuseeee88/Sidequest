@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as missionService from '../services/missionService.ts';
+import participationService from '../services/participationService.ts';
 import { createParticipationSchema } from '../schemas/participationSchema.ts';
 
 export const checkParticipation = {
@@ -30,11 +31,22 @@ export const checkParticipation = {
                 res.status(400).json({ error: "Non puoi partecipare alla tua missione." });
                 return;
             }
-            const userHasParticipated = await missionService.checkIfAlreadyParticipated(userId, missionId);
 
-            if(singleMission.timer !== null && userHasParticipated) {
-                    res.status(409).json({ error: "Hai già partecipato a questa missione." });
+            const existingParticipation = await participationService.getSingleParticipation(userId, missionId);
+
+            if (existingParticipation) {
+                if (singleMission.timer !== null) {
+                    res.status(409).json({ error: "Hai già partecipato a questa missione segreta a tempo." });
                     return;
+                }
+                if (existingParticipation.status === "pending") {
+                    res.status(409).json({ error: "Hai già una partecipazione attiva per questa missione." });
+                    return;
+                }
+                if (existingParticipation.status === "approved") {
+                    res.status(409).json({ error: "Hai già completato questa missione." });
+                    return;
+                }
             }
             
             next();

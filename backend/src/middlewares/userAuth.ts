@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { authService } from "../services/authService.ts";
+import { parseId } from "../utils/parseId.ts";
 
 export const userAuth = {
     checkAuth: async (req: Request, res: Response, next: NextFunction) => {
@@ -8,24 +9,28 @@ export const userAuth = {
             res.status(401).json({ message: "Token mancante." });
             return;
         }
+        let payload;
         try {
-            const payload = await authService.checkToken(token);
-            if (!payload || typeof payload === "string" || typeof payload.id !== "number") {
-                res.status(401).json({ message: "Token non valido." });
-                return;
-            }
-            const checkUserStillExists = await authService.getUserById(payload.id);
-            if (!checkUserStillExists) {
-                res.status(401).json({ message: "Utente non trovato." });
-                return;
-            }
-            res.locals.userId = payload.id;
-            next();
-
+            payload = await authService.checkToken(token);
         } catch (error) {
+            console.warn("Verifica token fallita:", error);
             res.status(401).json({ message: "Token non valido o scaduto." });
             return;
         }
+
+        if (!payload || typeof payload === "string" || typeof payload.id !== "number") {
+            res.status(401).json({ message: "Token non valido." });
+            return;
+        }
+
+        const checkUserStillExists = await authService.getUserById(payload.id);
+        if (!checkUserStillExists) {
+            res.status(401).json({ message: "Utente non trovato." });
+            return;
+        }
+
+        res.locals.userId = payload.id;
+        next();
     },
 
     optionalAuth: async (req: Request, res: Response, next: NextFunction) => {
@@ -34,16 +39,20 @@ export const userAuth = {
             next();
             return;
         }
+        let payload;
         try {
-            const payload = await authService.checkToken(token);
-            if (payload && typeof payload !== "string" && typeof payload.id === "number") {
-                const user = await authService.getUserById(payload.id);
-                if (user) {
-                    res.locals.userId = payload.id;
-                }
+            payload = await authService.checkToken(token);
+        } catch (error) {
+            console.warn("Token opzionale non valido o scaduto:", error);
+            next();
+            return;
+        }
+
+        if (payload && typeof payload !== "string" && typeof payload.id === "number") {
+            const user = await authService.getUserById(payload.id);
+            if (user) {
+                res.locals.userId = payload.id;
             }
-        } catch {
-            // Token non valido o scaduto: prosegue come visitatore non autenticato
         }
         next();
     },
@@ -106,9 +115,9 @@ export const userAuth = {
             return;
         }
 
-        const paramId = Number(req.params.id);
+        const paramId = parseId(req.params.id);
 
-        if (!Number.isInteger(paramId) || paramId <= 0) {
+        if (paramId === null) {
             res.status(400).json({ error: "ID utente non valido." });
             return;
         }

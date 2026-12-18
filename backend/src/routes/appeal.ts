@@ -166,7 +166,7 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *     tags:
  *       - Appeals
  *     summary: Crea un nuovo ricorso
- *     description: Crea un nuovo ricorso di ban (se bannato e `FkMissionId` è `null` o omesso) oppure relativo a una missione sospesa/oscurata (se non bannato e `FkMissionId` è valorizzato). Non consentito agli amministratori.
+ *     description: Crea un nuovo ricorso di ban (se bannato/sospeso e `FkMissionId` è `null` o omesso) oppure relativo a una missione sospesa o rimossa (`FkMissionId` valorizzato, consentito ad autore o partecipante anche se sospeso). Non consentito agli amministratori.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -183,7 +183,7 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *             schema:
  *               $ref: '#/components/schemas/Appeal'
  *       400:
- *         description: Descrizione mancante, FkMissionId non valido o tentativo di inviare un ricorso di ban senza essere bannati.
+ *         description: Descrizione mancante, FkMissionId non valido, tentativo di inviare un ricorso di ban senza essere bannati oppure utente non coinvolto nella missione.
  *         content:
  *           application/json:
  *             schema:
@@ -199,13 +199,13 @@ appealRouter.get('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.chec
  *             example:
  *               message: Token mancante.
  *       403:
- *         description: Accesso negato (utente amministratore oppure account sospeso che tenta di inviare un ricorso su una missione).
+ *         description: Accesso negato (riservato agli utenti non amministratori).
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
+ *               $ref: '#/components/schemas/MessageResponse'
  *             example:
- *               error: "Account sospeso: puoi inviare solo un ricorso di ban."
+ *               message: L'utente è un admin.
  *       404:
  *         description: Missione non trovata.
  *         content:

@@ -34,8 +34,7 @@ export class Participation extends Model<InferAttributes<Participation>, InferCr
         },
         FkUserId: {
           type: DataTypes.INTEGER,
-          allowNull: false, 
-          primaryKey: true,
+          allowNull: false,
           references: {
             model: "Users",
             key: "id",
@@ -46,7 +45,6 @@ export class Participation extends Model<InferAttributes<Participation>, InferCr
         FkMissionId: {
           type: DataTypes.INTEGER,
           allowNull: false,
-          primaryKey: true,
           references: {
             model: "Missions",
             key: "id",

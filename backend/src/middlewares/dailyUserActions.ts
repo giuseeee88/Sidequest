@@ -33,33 +33,33 @@ const dailyUserActions = {
   },
 
   async checkParticipations(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const userId = res.locals.userId as number;
-  const participations = await participationService.getAllSelfParticipationsToday(userId);
+    const userId = res.locals.userId as number;
+    const participations = await participationService.getAllSelfParticipationsToday(userId);
 
-  if (participations.length >= 20) {
-    res.status(400).json({
-      message: "Hai raggiunto il limite massimo di 20 partecipazioni in un giorno. Riprova domani.",
-    });
-    return;
-  }
+    if (participations.length >= 20) {
+      res.status(400).json({
+        message: "Hai raggiunto il limite massimo di 20 partecipazioni in un giorno. Riprova domani.",
+      });
+      return;
+    }
 
-  const missionId = req.body?.missionId ?? null;
-  if (missionId !== null) {
-    const targetMission = await missionService.getSingleMission(String(missionId));
+    const missionId = req.body?.missionId ?? null;
+    if (missionId !== null) {
+      const targetMission = await missionService.getSingleMission(String(missionId));
 
-    if (targetMission && targetMission.timer !== null) { 
-      const secretMissions = await participationService.getAllSecretMissionParticipationsToday(userId);
-      if (secretMissions.length >= 10) {
-        res.status(400).json({
-          message: "Hai raggiunto il limite massimo di 10 partecipazioni a missioni segrete. Riprova domani.",
-        });
-        return;
+      if (targetMission && targetMission.timer !== null) { 
+        const secretMissions = await participationService.getAllSecretMissionParticipationsToday(userId);
+        if (secretMissions.length >= 10) {
+          res.status(400).json({
+            message: "Hai raggiunto il limite massimo di 10 partecipazioni a missioni segrete. Riprova domani.",
+          });
+          return;
+        }
       }
     }
-  }
 
-  next();
-}
+    next();
+  }
 };
 
 export default dailyUserActions;
