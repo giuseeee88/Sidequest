@@ -1,6 +1,6 @@
-# SideQuest
+# Sidequest
 
-**SideQuest** è una web-app che permette alle persone di tutto il mondo di connettersi attraverso la pubblicazione e la partecipazione a sfide (*missioni*), sia ordinarie sia segrete a tempo, articolate in uno o più obiettivi (*task*).
+**Sidequest** è una web-app che permette alle persone di tutto il mondo di connettersi attraverso la pubblicazione e la partecipazione a sfide (*missioni*), sia ordinarie sia segrete a tempo, articolate in uno o più obiettivi (*task*).
 
 ---
 
@@ -12,8 +12,6 @@ Prima di avviare il progetto, creare il file `backend/.env` a partire dal templa
 cd backend
 cp dummy_env.env .env
 ```
-
-*(Su Windows PowerShell: `Copy-Item dummy_env.env .env`)*
 
 ### Avvio con Container Docker (consigliato)
 
@@ -78,8 +76,6 @@ Per popolare il database con dati di esempio pronti all'uso (inclusi account dim
   npm run seed
   ```
 
-> **Nota**: lo script esegue `database.sync({ force: true })`, ricrea le tabelle e popola il database con utenti (incluso un amministratore), missioni (ordinarie, segrete a tempo, sospese e rimosse), task, partecipazioni, prove, report e ricorsi dimostrativi, stampando in console le credenziali generate. Per autenticarsi da Swagger UI (`http://localhost:3000/api-docs`), eseguire `POST /auth/login`: il cookie `HttpOnly` `access_token` viene impostato automaticamente.
-
 ### Comandi utili per la gestione del database in Docker
 - Per azzerare e ricostruire da zero il database locale (rimuovendo il volume PostgreSQL):
   ```bash
@@ -103,7 +99,7 @@ File `backend/.env`:
 | `DB_CONNECTION_URI` | **Sì** *(in assenza di Docker)* | Impostata da `compose.yaml` | URI di connessione PostgreSQL utilizzata da Sequelize. |
 | `DIALECT` | No | `postgres` | Dialetto SQL utilizzato da Sequelize. |
 | `JWT_SECRET` | Consigliata *(32–128 caratteri)* | `dev-secret` | Chiave segreta per firmare e verificare i token JWT. |
-| `NOMINATIM_USER_AGENT` | **Sì** | — | User-Agent richiesto dalle policy di OpenStreetMap Nominatim (es. `SideQuest/1.0`). |
+| `NOMINATIM_USER_AGENT` | **Sì** | — | User-Agent richiesto dalle policy di OpenStreetMap Nominatim (es. `Sidequest/1.0`). |
 | `FRONTEND_ORIGIN` | No | `http://localhost:5173` | Origine del frontend usata per comporre i link di recupero password (già configurata in `compose.yaml`). |
 | `SMTP_HOST` | No | `mailpit` *(in Docker)* / `localhost` | Host del server SMTP per l'invio delle email di reset password (in Docker è già configurato verso `mailpit`, con Web UI su `http://localhost:8026`). |
 | `SMTP_PORT` | No | `1025` | Porta del server SMTP (in Docker `1025` per Mailpit; Web UI su `http://localhost:8026`). |

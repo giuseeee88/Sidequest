@@ -50,7 +50,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{MutedGray}SideQuest --- Report Tecnico di Progetto}
+\fancyhead[L]{\footnotesize\color{MutedGray}Sidequest --- Report Tecnico di Progetto}
 \fancyhead[R]{\footnotesize\color{MutedGray}Gruppo 2627\_012 \,|\, Ingegneria del Software + Tecnologie Web}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{BorderGray}\leaders\hrule height \headrulewidth\hfill}}
@@ -87,7 +87,7 @@
 \color{BodyText}
 
 \begin{center}
-  {\huge\bfseries\color{HeadingDark}\textsc{SideQuest}}\\[2pt]
+  {\huge\bfseries\color{HeadingDark}\textsc{Sidequest}}\\[2pt]
   {\normalsize\color{RuleGray}\textsc{Sistema di Gestione Missioni} --- \textnormal{\color{MutedGray}Report Sintetico di Progetto}}\\[1pt]
   {\footnotesize\color{MutedGray}Consegna anticipata (versione preliminare del back-end) \;\textbullet\; Anno Accademico 2026--2027}
 \end{center}
@@ -125,7 +125,7 @@
 \end{tcolorbox}
 
 \section{Panoramica e Architettura del Sistema}
-\textbf{SideQuest} è una web-app che consente agli utenti di pubblicare, esplorare e completare sfide (\textit{missioni}), ordinarie oppure segrete a tempo, articolate in uno o più obiettivi (\textit{task}). Il back-end adotta un'architettura stratificata containerizzata con Docker Compose (\texttt{server}, \texttt{db} PostgreSQL e \texttt{mailpit} SMTP), strutturata in quattro livelli:
+\textbf{Sidequest} è una web-app che consente agli utenti di pubblicare, esplorare e completare sfide (\textit{missioni}), ordinarie oppure segrete a tempo, articolate in uno o più obiettivi (\textit{task}). Il back-end adotta un'architettura stratificata containerizzata con Docker Compose (\texttt{server}, \texttt{db} PostgreSQL e \texttt{mailpit} SMTP), strutturata in quattro livelli:
 \begin{itemize}\footnotesize
   \item \textbf{Routing e Documentazione:} moduli Express 5 dedicati alle risorse REST e annotati con specifiche OpenAPI 3.1 (\texttt{@swagger}).
   \item \textbf{Middleware di Controllo:} autenticazione JWT in cookie \texttt{HttpOnly}, controllo ruoli (RBAC), stato account, rate limiting e limiti giornalieri.
