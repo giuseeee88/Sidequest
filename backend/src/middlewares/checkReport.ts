@@ -3,11 +3,7 @@ import { authService } from '../services/authService.ts';
 import { getReportById } from '../services/reportService.ts';
 import { parseId } from '../utils/parseId.ts';
 
-export async function checkReportOwnerOrAdmin(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
+export async function checkReportOwnerOrAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
   const userId = res.locals.userId as number | undefined;
   if (typeof userId !== 'number') {
     res.status(401).json({ message: 'Utente non autenticato.' });

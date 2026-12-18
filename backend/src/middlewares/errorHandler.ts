@@ -1,13 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { ConnectionError, ValidationError } from "sequelize";
 
-export function errorHandler(
-  err: unknown,
-  _req: Request,
-  res: Response,
-  _next: NextFunction
-): void {
-  
+export function errorHandler(err: unknown, _req: Request,res: Response, _next: NextFunction): void {
   console.error(err);
 
   if (err instanceof SyntaxError && "status" in err && (err as { status?: number }).status === 400) {

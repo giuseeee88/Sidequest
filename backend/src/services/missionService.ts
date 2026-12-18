@@ -16,18 +16,14 @@ async function resolveCoordinates(
   lat: number | null | undefined,
   lng: number | null | undefined
 ): Promise<{ lat: number | null; lng: number | null }> {
-  if (lat != null && lng != null) {
-    return { lat, lng };
-  }
-  if (!location) {
-    return { lat: null, lng: null };
-  }
+
+  if (lat != null && lng != null) return { lat, lng };
+  if (!location) return { lat: null, lng: null };
   try {
     const geocoded = await forwardGeocode(location);
-    if (geocoded) {
-      return { lat: geocoded.lat, lng: geocoded.lng };
-    }
-  } catch {
+    if (geocoded) return { lat: geocoded.lat, lng: geocoded.lng };
+  } catch (error) {
+    console.warn(`Geocoding fallito per la località "${location}":`, error);
   }
   return { lat: null, lng: null };
 }
@@ -71,15 +67,10 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
     status: "active",
   };
 
-  if (filters.category) {
-    where.category = filters.category;
-  }
+  if (filters.category) where.category = filters.category;
 
-  if (filters.type === "ordinary") {
-    where.timer = { [Op.is]: null };
-  } else if (filters.type === "timed") {
-    where.timer = { [Op.not]: null };
-  }
+  if (filters.type === "ordinary") where.timer = { [Op.is]: null };
+  else if (filters.type === "timed") where.timer = { [Op.not]: null };
 
   if (filters.q) {
     where[Op.or] = [
@@ -94,19 +85,12 @@ export async function getAllMissions(filters: SearchMissionsQueryDTO = {}): Prom
 export async function getAllMissionsAdmin(filters: AdminSearchMissionsQueryDTO = {}): Promise<Mission[]> {
   const where: Record<string | symbol, unknown> = {};
 
-  if (filters.status) {
-    where.status = filters.status;
-  }
+  if (filters.status) where.status = filters.status;
 
-  if (filters.category) {
-    where.category = filters.category;
-  }
+  if (filters.category) where.category = filters.category;
 
-  if (filters.type === "ordinary") {
-    where.timer = { [Op.is]: null };
-  } else if (filters.type === "timed") {
-    where.timer = { [Op.not]: null };
-  }
+  if (filters.type === "ordinary") where.timer = { [Op.is]: null };
+  else if (filters.type === "timed")where.timer = { [Op.not]: null };
 
   if (filters.q) {
     where[Op.or] = [
@@ -122,10 +106,7 @@ export async function findMissionById(id: string): Promise<Mission | null> {
   return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
-export async function updateMission(
-  updates: UpdateMissionDTO,
-  mission: Mission
-): Promise<Mission> {
+export async function updateMission(updates: UpdateMissionDTO, mission: Mission): Promise<Mission> {
   const payload: Partial<Mission> = {};
 
   if (updates.name !== undefined) payload.name = updates.name;
@@ -191,6 +172,7 @@ export async function checkIfAlreadyParticipated(userId: number, missionId: numb
     });
     return existing !== null;
 }
+
 export async function getMissionsByUserId(userId: number): Promise<MissionListDTO> {
   const missions = await Mission.findAll({
     where: { FkUserId: userId },
@@ -259,8 +241,6 @@ export async function adminDeleteMission(mission: Mission): Promise<void> {
 
 export async function getMissionByIdTask(taskId: number): Promise<Mission | null> {
     const task = await Task.findByPk(taskId);
-    if (!task) {
-        return null;
-    }
+    if (!task) return null;
     return Mission.findByPk(task.FkMissionId);
 }

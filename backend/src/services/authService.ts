@@ -176,6 +176,4 @@ async checkCredentialsById(id: number, email: string, password: string): Promise
     await user.update({ password: newPassword });
     return true;
   },
-
-
 }

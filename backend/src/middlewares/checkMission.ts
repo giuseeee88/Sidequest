@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { checkIfMissionHasActiveParticipations, findMissionById, getMissionEvenIfNotVisible } from '../services/missionService.ts';
+import * as missionService from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
 import participationService  from '../services/participationService.ts';
 import { authService } from '../services/authService.ts';
@@ -19,7 +19,7 @@ export async function checkMissionOwner(req: Request, res: Response, next: Funct
         return;
     }
 
-    const mission = await findMissionById(String(missionId));
+    const mission = await missionService.findMissionById(String(missionId));
 
     if (!mission) {
         res.status(404).json({ error: 'Missione non trovata' });
@@ -40,13 +40,13 @@ export async function checkMissionHasActiveParticipations(req: Request, res: Res
         res.status(400).json({ error: 'ID della missione non valido.' });
         return;
     }
-    const missionexists = await findMissionById(String(missionId));
+    const missionexists = await missionService.findMissionById(String(missionId));
 
     if (!missionexists) {
         res.status(404).json({ error: 'Missione non trovata' });
         return;
     }
-    const hasParticipations = await checkIfMissionHasActiveParticipations(missionexists.id);
+    const hasParticipations = await missionService.checkIfMissionHasActiveParticipations(missionexists.id);
     
     if (hasParticipations) {
         res.status(400).json({ error: 'La missione ha partecipazioni e non può essere eliminata.' });
@@ -61,7 +61,7 @@ export async function checkMissionIsVisible(req: Request, res: Response, next: F
         res.status(400).json({ error: 'ID della missione non valido.' });
         return;
     }
-    const missionexists = await findMissionById(String(missionId));
+    const missionexists = await missionService.findMissionById(String(missionId));
 
     if (!missionexists) {
         res.status(404).json({ error: 'Missione non trovata' });
@@ -83,7 +83,7 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
     return;
   }
 
-  const mission = await getMissionEvenIfNotVisible(String(missionId));
+  const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
   if (!mission) {
     res.status(404).json({ error: "Missione non trovata." });
     return;
