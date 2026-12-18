@@ -1,36 +1,35 @@
 # Sidequest
 
-**Sidequest** è una web-app che permette alle persone di tutto il mondo di connettersi attraverso la pubblicazione e la partecipazione a sfide (*missioni*), sia ordinarie sia segrete a tempo, articolate in uno o più obiettivi (*task*).
+**Sidequest** è una Single-Page-Application che permette alle persone di tutto il mondo di connettersi attraverso la pubblicazione e la partecipazione a sfide (*missioni*), sia ordinarie sia segrete a tempo, articolate in uno o più obiettivi (*task*).
 
 ---
 
 ## Prerequisiti & Comandi di avvio
 
-Prima di avviare il progetto, creare il file `backend/.env` a partire dal template `backend/dummy_env.env` e popolare le variabili richieste (vedi [Configurazione](#configurazione)):
+Prima di avviare il progetto, creare il file `backend/.env` a partire dal template `backend/dummy_env.env` e popolare le variabili richieste (vedi [Configurazione](#configurazione) e [Seed](#seed)):
 
 ```bash
 cd backend
 cp dummy_env.env .env
 ```
 
-### Avvio con Container Docker (consigliato)
+### Avvio con Container Docker (Fortemente Consigliato)
 
 #### Requisiti
 - Docker Engine
 - Docker Compose v2
 
-#### Comandi di avvio (dalla cartella `backend/`)
+#### Comandi di avvio
 ```bash
 cd backend
 docker compose up --build --watch
 ```
-
-Per avviare i container in background (utile per eseguire subito i comandi di seed o `psql` dallo stesso terminale):
+È inoltre possibile avviare il container in background così da poter utilizzare il file `seed.ts` (vedi [Database di esempio](#seed))
 ```bash
 docker compose up --build -d
 ```
 
-Per fermare i container (aggiungere `-v` per azzerare il volume del database PostgreSQL):
+Per fermare i container in esecuzione utilizzare il seguente comando:
 ```bash
 docker compose down
 ```
@@ -54,18 +53,15 @@ npm run build && npm start
 ```
 
 ### Servizi disponibili dopo l'avvio
-- **Backend API**: `http://localhost:3000`
-- **Swagger UI** *(con `NODE_ENV=development`)*: `http://localhost:3000/api-docs`
-- **Specifica OpenAPI JSON** *(con `NODE_ENV=development`)*: `http://localhost:3000/api-docs.json`
-- **Mailpit Web UI** *(con Docker Compose, porta host `8026`, per consultare le email di reset password)*: `http://localhost:8026`
+- **Server SideQuest**: disponibile nel path `http://localhost:3000`
+- **Swagger UI** a patto di avere `NODE_ENV=development` nel proprio file `.env` disponibile nel path `http://localhost:3000/api-docs`
+- **Specifica OpenAPI JSON** a patto di avere `NODE_ENV=development` nel proprio file `.env` disponibile nel path  `http://localhost:3000/api-docs.json`
+- **Mailpit Web UI** disponibile se si utilizza Docker Compose, il servizio è accessibile nel path `http://localhost:8026`
 
----
 
-## Database di esempio (Seed)
+## Seed e Database di esempio
 
-All'avvio del server, Sequelize crea e sincronizza automaticamente lo schema relazionale tramite `initDatabase()` (`database.sync()`).
-
-Per popolare il database con dati di esempio pronti all'uso (inclusi account dimostrativi e un account amministratore), eseguire dalla cartella `backend/` con i container avviati (in un secondo terminale se Docker è stato avviato senza `-d`):
+All'avvio del server è possibile avviare un file che popola il database chiamato `seed.ts` (Bisogna prestare attenzione in quanto questo file svuota il database per ricostruirlo) con il seguente comando:
 
 - **Con Docker**:
   ```bash
@@ -77,7 +73,7 @@ Per popolare il database con dati di esempio pronti all'uso (inclusi account dim
   ```
 
 ### Comandi utili per la gestione del database in Docker
-- Per azzerare e ricostruire da zero il database locale (rimuovendo il volume PostgreSQL):
+- Per azzerare e ricostruire da zero il database locale:
   ```bash
   docker compose down -v
   ```
@@ -95,14 +91,14 @@ File `backend/.env`:
 | Variabile | Obbligatoria | Default | Descrizione |
 | --- | --- | --- | --- |
 | `PORT` | No | `3000` | Porta su cui ascolta il server Express. |
-| `NODE_ENV` | No | `development` *(in Docker)* | In modalità `development` abilita Swagger UI su `http://localhost:3000/api-docs` e la specifica OpenAPI JSON su `/api-docs.json`. |
-| `DB_CONNECTION_URI` | **Sì** *(in assenza di Docker)* | Impostata da `compose.yaml` | URI di connessione PostgreSQL utilizzata da Sequelize. |
+| `NODE_ENV` | No | `development`  | In modalità `development` abilita Swagger UI su `http://localhost:3000/api-docs` e la specifica OpenAPI JSON su `/api-docs.json`. |
+| `DB_CONNECTION_URI` | Sì, in assenza di Docker | Impostata da `compose.yaml` | URI di connessione PostgreSQL utilizzata da Sequelize. |
 | `DIALECT` | No | `postgres` | Dialetto SQL utilizzato da Sequelize. |
-| `JWT_SECRET` | Consigliata *(32–128 caratteri)* | `dev-secret` | Chiave segreta per firmare e verificare i token JWT. |
-| `NOMINATIM_USER_AGENT` | **Sì** | — | User-Agent richiesto dalle policy di OpenStreetMap Nominatim (es. `Sidequest/1.0`). |
-| `FRONTEND_ORIGIN` | No | `http://localhost:5173` | Origine del frontend usata per comporre i link di recupero password (già configurata in `compose.yaml`). |
-| `SMTP_HOST` | No | `mailpit` *(in Docker)* / `localhost` | Host del server SMTP per l'invio delle email di reset password (in Docker è già configurato verso `mailpit`, con Web UI su `http://localhost:8026`). |
-| `SMTP_PORT` | No | `1025` | Porta del server SMTP (in Docker `1025` per Mailpit; Web UI su `http://localhost:8026`). |
+| `JWT_SECRET` | Sì, consigliata dai 32 ai 128 caratteri | `dev-secret` | Chiave segreta per firmare e verificare i token JWT. |
+| `NOMINATIM_USER_AGENT` | Sì | — | User-Agent richiesto dalle policy di OpenStreetMap Nominatim, ovvero  `Sidequest/1.0`. |
+| `FRONTEND_ORIGIN` | No | `http://localhost:5173` | Origine del frontend usata per comporre i link di recupero password presente nel file `compose.yaml` |
+| `SMTP_HOST` | No | `mailpit` (utilizzando Docker) / `localhost` | Host del server SMTP per l'invio delle email di reset password (in Docker è già configurato verso `mailpit`, con Web UI su `http://localhost:8026`). |
+| `SMTP_PORT` | No | `1025` | Porta del server SMTP (in Docker `1025` per Mailpit, con UI accessibile al path `http://localhost:8026`). |
 
 ---
 
@@ -119,7 +115,7 @@ File `backend/.env`:
   - Aggiornamento parziale del proprio profilo (email, nickname, password)
   - Sospensione temporanea a data futura, ban permanente o riattivazione di un account da parte degli amministratori
 - **Missioni & Task**
-  - Consultazione e ricerca pubblica delle missioni visibili con filtri per parola chiave, categoria e tipologia (ordinaria o a tempo)
+  - Consultazione e ricerca pubblica delle missioni visibili con filtri per parola chiave, categoria e tipologia (ordinaria o segrete a tempo)
   - Area personale autore per le proprie missioni e vista completa di moderazione con filtro per stato
   - Creazione, modifica parziale e soft-delete di missioni ordinarie o segrete a tempo (durata da 60 secondi a 30 giorni), con limiti giornalieri e blocco delle modifiche in presenza di partecipanti attivi
   - Gestione completa dei task con segretezza degli obiettivi delle missioni a tempo fino alla partecipazione (eccetto autore e amministratori) e vincolo di almeno un task per missione
@@ -132,7 +128,7 @@ File `backend/.env`:
   - Invio di segnalazioni motivate su missioni o utenti, consultazione riservata a mittente e amministratori e decisione motivata con eventuali azioni di sospensione, rimozione o ban
   - Invio di ricorsi di ban (per utenti sospesi o bannati) o su missioni oscurate, consultazione dei propri ricorsi e revisione da parte degli amministratori con riattivazione automatica all'approvazione di un ricorso di ban
 - **Geolocalizzazione**
-  - Forward geocoding (da indirizzo a coordinate) e reverse geocoding (da coordinate a indirizzo) tramite OpenStreetMap (Nominatim) con rate limiting, caching, throttling e attribuzione
+  - Forward geocoding (da indirizzo a coordinate) e reverse geocoding (da coordinate a indirizzo) tramite OpenStreetMap  con rate limiter
 - **Sicurezza & Documentazione**
   - CORS e rate limiting globale e dedicato su autenticazione e geocoding
   - Validazione runtime degli input con Zod 4 e controllo dei metodi HTTP non consentiti
