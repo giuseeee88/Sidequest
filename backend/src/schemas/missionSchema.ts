@@ -119,3 +119,22 @@ export type MissionListDTO = z.infer<typeof missionListResponseSchema>;
 export type CreateMissionDTO = z.infer<typeof createMissionSchema>;
 export type UpdateMissionDTO = z.infer<typeof updateMissionSchema>;
 export type ModerateMissionDTO = z.infer<typeof moderateMissionSchema>;
+
+
+export interface MissionDTOProps {
+  id: number;
+  name: string;
+  description: string;
+  FkUserId: number;
+  timer?: number | null;
+  preconditions?: string | null;
+  location?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  category?: MissionCategory;
+  isVisible?: boolean;
+  status?: MissionStatus;
+  moderationReason?: string | null;
+  createdAt?: Date | null;
+  updatedAt?: Date | null;
+}
