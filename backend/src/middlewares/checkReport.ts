@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { authService } from '../services/authService.ts';
+import { checkIsAdmin } from '../services/authService.ts';
 import { getReportById } from '../services/reportService.ts';
 import { parseId } from '../utils/parseId.ts';
 
@@ -22,7 +22,7 @@ export async function checkReportOwnerOrAdmin(req: Request, res: Response, next:
     return;
   }
 
-  const isAdmin = await authService.checkIsAdmin(userId);
+  const isAdmin = await checkIsAdmin(userId);
   const isOwner = report.fkUserIdReporter === userId;
 
   if (!isAdmin && !isOwner) {

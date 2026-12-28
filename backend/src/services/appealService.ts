@@ -1,4 +1,5 @@
 import { Appeal, User, Participation, Mission } from '../models/Database.ts';
+import type { CreateAppealDTO } from '../schemas/appealSchema.ts';
 import { getMissionEvenIfNotVisible } from './missionService.ts';
 
 export async function getAllAppeals(): Promise<Appeal[]> {
@@ -13,8 +14,8 @@ export async function getAllOwnedAppeals(userId: number): Promise<Appeal[]> {
   });
 }
 
-export async function createAppeal(newAppeal: {description: string; FkUserId: number; FkMissionId?: number | null;}): Promise<Appeal | null> {
-  const missionId = newAppeal.FkMissionId ?? null;
+export async function createAppeal(userId: number, dto: CreateAppealDTO): Promise<Appeal | null> {
+  const missionId = dto.FkMissionId;
 
   if (missionId !== null) {
     const mission = await getMissionEvenIfNotVisible(String(missionId));
@@ -22,9 +23,9 @@ export async function createAppeal(newAppeal: {description: string; FkUserId: nu
     if (!mission)
       throw new Error("Missione non trovata.");
 
-    const isOwner = mission.FkUserId === newAppeal.FkUserId;
+    const isOwner = mission.FkUserId === userId;
     const participation = isOwner ? null : await Participation.findOne({
-        where: { FkUserId: newAppeal.FkUserId, FkMissionId: missionId },
+        where: { FkUserId: userId, FkMissionId: missionId },
       });
 
     if (!isOwner && !participation)
@@ -33,7 +34,7 @@ export async function createAppeal(newAppeal: {description: string; FkUserId: nu
 
   const existingAppeal = await Appeal.findOne({
     where: {
-      FkUserId: newAppeal.FkUserId,
+      FkUserId: userId,
       FkMissionId: missionId,
       status: "pending",
     },
@@ -42,11 +43,11 @@ export async function createAppeal(newAppeal: {description: string; FkUserId: nu
   if (existingAppeal) return null;
 
   return Appeal.create({
-    description: newAppeal.description,
-    FkUserId: newAppeal.FkUserId,
-    FkMissionId: missionId,
+    ...dto,
+    FkUserId: userId,
   });
 }
+
 export async function getAppealById(appealId: number): Promise<Appeal | null> {
   return await Appeal.findByPk(appealId);
 }
@@ -75,6 +76,3 @@ export async function unsuspendUser(userId: number): Promise<void> {
     { where: { id: userId } }
   );
 }
-
-
-

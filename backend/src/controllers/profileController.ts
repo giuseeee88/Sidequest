@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { authService } from '../services/authService.ts';
+import * as authService from '../services/authService.ts';
 import { formatProfile, updateProfileSchema, updateSuspensionSchema } from '../schemas/profileSchema.ts';
 import { parseId } from '../utils/parseId.ts';
 

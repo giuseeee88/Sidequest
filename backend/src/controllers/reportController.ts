@@ -7,7 +7,7 @@ import {
     getAllReports,
 } from '../services/reportService.ts';
 import * as missionService from '../services/missionService.ts';
-import { authService } from '../services/authService.ts';
+import { checkIsAdmin, getUserById } from '../services/authService.ts';
 import { createReportSchema, adminReportDecisionSchema } from '../schemas/reportSchema.ts';
 import type { Report } from '../models/Report.ts';
 
@@ -43,7 +43,7 @@ export const reportController = {
                 res.status(400).json({ error: 'Non puoi segnalare te stesso.' });
                 return;
             }
-            const reportedUser = await authService.getUserById(fkUserIdReported);
+            const reportedUser = await getUserById(fkUserIdReported);
             if (!reportedUser) {
                 res.status(404).json({ error: 'Utente segnalato non trovato.' });
                 return;
@@ -59,7 +59,7 @@ export const reportController = {
     },
     getReports: async (req: Request, res: Response): Promise<void> => {
         const userId = res.locals.userId as number;
-        const isAdmin = await authService.checkIsAdmin(userId);
+        const isAdmin = await checkIsAdmin(userId);
         let reports = null;
         if(isAdmin) 
             reports = await getAllReports();

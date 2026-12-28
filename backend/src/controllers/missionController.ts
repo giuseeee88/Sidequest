@@ -1,5 +1,5 @@
 import * as missionService from '../services/missionService.ts';
-import { authService } from '../services/authService.ts';
+import { checkIsAdmin } from '../services/authService.ts';
 import type { Request, Response } from 'express';
 import { parseId } from '../utils/parseId.ts';
 import {
@@ -121,7 +121,7 @@ export async function getSingleMissionController(req: Request<{ id: string }>, r
     if (!mission.isVisible) {
         const requesterId = res.locals.userId as number | undefined;
         const isAuthor = typeof requesterId === 'number' && mission.FkUserId === requesterId;
-        const isAdmin = typeof requesterId === 'number' ? await authService.checkIsAdmin(requesterId) : false;
+        const isAdmin = typeof requesterId === 'number' ? await checkIsAdmin(requesterId) : false;
 
         if (!isAuthor && !isAdmin) {
             res.status(404).json({ message: 'Missione non trovata.' });

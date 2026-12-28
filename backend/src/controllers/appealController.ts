@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as appealService from '../services/appealService.ts';
 import { parseId } from '../utils/parseId.ts';
-import { authService } from "../services/authService.ts";
+import { checkIsBanned } from "../services/authService.ts";
 import { getSingleObscuredMission } from "../services/missionService.ts";
 import { createAppealSchema, updateAppealStatusSchema } from "../schemas/appealSchema.ts";
 
@@ -25,8 +25,8 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         return;
     }
 
-    const { description, FkMissionId: missionId } = parsed.data;
-    const isBanned = await authService.checkIsBanned(userId);
+    const missionId = parsed.data.FkMissionId;
+    const isBanned = await checkIsBanned(userId);
 
     if (missionId === null && !isBanned) {
         res.status(400).json({ error: "Non sei bannato, non puoi inviare un ricorso di ban." });
@@ -38,11 +38,7 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         return;
     }
     try {
-    const appeal = await appealService.createAppeal({
-        description,
-        FkUserId: userId,
-        FkMissionId: missionId,
-    });
+    const appeal = await appealService.createAppeal(userId, parsed.data);
 
     if (!appeal) {
         const errorMessage = missionId != null

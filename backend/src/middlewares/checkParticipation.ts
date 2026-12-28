@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import * as missionService from '../services/missionService.ts';
-import participationService from '../services/participationService.ts';
+import { getSingleParticipation } from '../services/participationService.ts';
 import { createParticipationSchema } from '../schemas/participationSchema.ts';
 
 export const checkParticipation = {
@@ -32,7 +32,7 @@ export const checkParticipation = {
                 return;
             }
 
-            const existingParticipation = await participationService.getSingleParticipation(userId, missionId);
+            const existingParticipation = await getSingleParticipation(userId, missionId);
 
             if (existingParticipation) {
                 if (singleMission.timer !== null) {

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import participationService from '../services/participationService.ts';
+import * as participationService from '../services/participationService.ts';
 import { getRemainingTime } from '../utils/parseTimer.ts';
 import { parseId } from '../utils/parseId.ts';
 import { createParticipationSchema, updateParticipationStatusSchema } from '../schemas/participationSchema.ts';
