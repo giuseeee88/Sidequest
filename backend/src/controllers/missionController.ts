@@ -144,11 +144,7 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
         return;
     }
 
-    const updatedMission = await missionService.updateMissionVisibility(
-        mission,
-        parsed.data.status,
-        parsed.data.moderationReason
-    );
+    const updatedMission = await missionService.updateMissionVisibility(mission, parsed.data);
 
     res.status(200).json(updatedMission);
 }

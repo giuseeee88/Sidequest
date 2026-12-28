@@ -4,6 +4,7 @@ import type {
   AdminSearchMissionsQueryDTO,
   CreateMissionDTO,
   MissionListDTO,
+  ModerateMissionDTO,
   SearchMissionsQueryDTO,
   UpdateMissionDTO,
 } from "../schemas/missionSchema.ts";
@@ -23,7 +24,7 @@ export async function createMission(userId: number, dto: CreateMissionDTO): Prom
   });
 
   for (const task of tasks) {
-    await createTask(task.description, mission.id);
+    await createTask(task, mission.id);
   }
 
   return mission;
@@ -121,16 +122,11 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
     return mission.FkUserId;
 }
 
-export async function updateMissionVisibility(
-  mission: Mission,
-  status: "active" | "suspended" | "removed",
-  moderationReason: string
-): Promise<Mission> {
-    return mission.update({
-      isVisible: status === "active",
-      status,
-      moderationReason,
-    });
+export async function updateMissionVisibility(mission: Mission, dto: ModerateMissionDTO): Promise<Mission> {
+  return mission.update({
+    ...dto,
+    isVisible: dto.status === "active",
+  });
 }
 
 export async function checkIfAlreadyParticipated(userId: number, missionId: number): Promise<boolean> {

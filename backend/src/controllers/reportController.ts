@@ -19,7 +19,7 @@ export const reportController = {
             return;
         }
 
-        const { FkMissionId, fkUserIdReported, reason } = parsed.data;
+        const { FkMissionId, fkUserIdReported } = parsed.data;
         const fkUserIdReporter = res.locals.userId as number;
 
         if (FkMissionId !== null) {
@@ -54,7 +54,7 @@ export const reportController = {
             }
         }
 
-        const report = await createReportService(FkMissionId, fkUserIdReporter, fkUserIdReported, reason);
+        const report = await createReportService(fkUserIdReporter, parsed.data);
         res.status(201).json(report);
     },
     getReports: async (req: Request, res: Response): Promise<void> => {
@@ -91,13 +91,11 @@ export const reportController = {
             return;
         }
 
-        const { decision, decisionReason, missionAction, banUser } = parsed.data;
-
-        if (decision === 'approve') {
-            const updatedReport = await adminApproveReport(report, decisionReason, { missionAction, banUser });
+        if (parsed.data.decision === 'approve') {
+            const updatedReport = await adminApproveReport(report, parsed.data);
             res.status(200).json({ message: 'Report approvato e azioni intraprese.', report: updatedReport });
         } else {
-            const updatedReport = await adminRejectReport(report, decisionReason);
+            const updatedReport = await adminRejectReport(report, parsed.data.decisionReason);
             res.status(200).json({ message: 'Report respinto.', report: updatedReport });
         }
     },

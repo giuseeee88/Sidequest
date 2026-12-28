@@ -1,6 +1,6 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { Mission, User } from "../models/Database.ts";
-import type { AuthCredentialsDTO, SignUpDTO } from "../schemas/authSchema.ts";
+import type { AuthCredentialsDTO, ResetPasswordDTO, SignUpDTO } from "../schemas/authSchema.ts";
 import type { UpdateProfileDTO } from "../schemas/profileSchema.ts";
 
 export async function checkCredentials(dto: AuthCredentialsDTO): Promise<boolean> {
@@ -143,8 +143,8 @@ export async function createPasswordResetToken(email: string): Promise<string | 
   return jwt.sign({ id: user.id, purpose: "password_reset" }, resetSecret, { expiresIn: "15m" });
 }
 
-export async function resetPassword(token: string, newPassword: string): Promise<boolean> {
-  const decoded = jwt.decode(token);
+export async function resetPassword(dto: ResetPasswordDTO): Promise<boolean> {
+  const decoded = jwt.decode(dto.token);
   if (!decoded || typeof decoded === "string" || typeof decoded.id !== "number" || decoded.purpose !== "password_reset") {
     return false;
   }
@@ -156,14 +156,14 @@ export async function resetPassword(token: string, newPassword: string): Promise
   const resetSecret = `${baseSecret}:${user.password}`;
 
   try {
-    const verified = jwt.verify(token, resetSecret);
-    if (typeof verified === "string" || verified.id !== user.id || verified.purpose !== "password_reset") {
-      return false;
-    }
-  } catch {
+    const verified = jwt.verify(dto.token, resetSecret);
+    if (typeof verified === "string" || verified.id !== user.id || verified.purpose !== "password_reset") return false;
+  }
+  catch (error) {
+    console.warn("Verifica token di reset password fallita:", error);
     return false;
   }
 
-  await user.update({ password: newPassword });
+  await user.update({ password: dto.newPassword });
   return true;
 }

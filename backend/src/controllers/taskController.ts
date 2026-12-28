@@ -102,7 +102,7 @@ export async function createTask(req: Request<{ id: string }>, res: Response): P
         return;
     }
 
-    const task = await taskService.createTask(parsed.data.description, missionId);
+    const task = await taskService.createTask(parsed.data, missionId);
     if (!task) {
         res.status(400).json({ error: 'Impossibile creare il task.' });
         return;

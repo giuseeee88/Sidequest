@@ -119,8 +119,7 @@ const authController = {
       return;
     }
 
-    const { token, newPassword } = parsed.data;
-    const updated = await authService.resetPassword(token, newPassword);
+    const updated = await authService.resetPassword(parsed.data);
 
     if (!updated) {
       res.status(400).json({ error: "Token non valido o scaduto." });
