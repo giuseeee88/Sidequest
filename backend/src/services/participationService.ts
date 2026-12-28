@@ -69,10 +69,7 @@ export async function participateInMission(userId: number, missionId: number): P
   }
 }
 
-export async function deleteParticipation(
-  userId: number,
-  missionId: number
-): Promise<"abandoned" | "expired" | "not_pending" | "not_found"> {
+export async function deleteParticipation(userId: number, missionId: number): Promise<"abandoned" | "expired" | "not_pending" | "not_found"> {
   try {
     const participation = await Participation.findOne({
       where: {
@@ -151,10 +148,7 @@ export async function getSingleParticipation(userId: number, missionId: number):
   }
 }
 
-export async function updateParticipationStatus(
-  participation: Participation,
-  newStatus: ParticipationStatus
-): Promise<Participation> {
+export async function updateParticipationStatus(participation: Participation, newStatus: ParticipationStatus): Promise<Participation> {
   try {
     const updatedParticipation = await participation.update({ status: newStatus });
     return updatedParticipation;

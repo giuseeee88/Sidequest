@@ -9,24 +9,7 @@ import type {
 } from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
-import { forwardGeocode } from './openStreetMapService.ts';
-
-async function resolveCoordinates(
-  location: string | null | undefined,
-  lat: number | null | undefined,
-  lng: number | null | undefined
-): Promise<{ lat: number | null; lng: number | null }> {
-
-  if (lat != null && lng != null) return { lat, lng };
-  if (!location) return { lat: null, lng: null };
-  try {
-    const geocoded = await forwardGeocode(location);
-    if (geocoded) return { lat: geocoded.lat, lng: geocoded.lng };
-  } catch (error) {
-    console.warn(`Geocoding fallito per la località "${location}":`, error);
-  }
-  return { lat: null, lng: null };
-}
+import { resolveCoordinates } from './openStreetMapService.ts';
 
 export async function createMission(userId: number, dto: CreateMissionDTO): Promise<Mission> {
   const { tasks, ...missionData } = dto;
@@ -129,7 +112,6 @@ export async function deleteMissionOwnUser(mission: Mission): Promise<void> {
 export async function getSingleMission(id: string): Promise<Mission | null> {
     return Mission.findOne({where: { isVisible: true, id: id}});
 }
-
 
 export async function getCreatorId(missionId: number): Promise<number | null> {
     const mission = await Mission.findByPk(missionId);
