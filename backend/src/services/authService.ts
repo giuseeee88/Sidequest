@@ -1,16 +1,18 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { Mission, User } from "../models/Database.ts";
+import type { AuthCredentialsDTO, SignUpDTO } from "../schemas/authSchema.ts";
+import type { UpdateProfileDTO } from "../schemas/profileSchema.ts";
 
-export async function checkCredentials(email: string, password: string): Promise<boolean> {
-  const found = await User.findOne({ where: { email } });
+export async function checkCredentials(dto: AuthCredentialsDTO): Promise<boolean> {
+  const found = await User.findOne({ where: { email: dto.email } });
   if (!found) return false;
-  return User.verifyPassword(password, found.password);
+  return User.verifyPassword(dto.password, found.password);
 }
 
-export async function checkCredentialsById(id: number, email: string, password: string): Promise<boolean> {
-  const found = await User.findOne({ where: { id, email } });
+export async function checkCredentialsById(id: number, dto: AuthCredentialsDTO): Promise<boolean> {
+  const found = await User.findOne({ where: { id, email: dto.email } });
   if (!found) return false;
-  return User.verifyPassword(password, found.password);
+  return User.verifyPassword(dto.password, found.password);
 }
 
 export function issueToken(id: number): string {
@@ -19,32 +21,25 @@ export function issueToken(id: number): string {
   return token;
 }
 
-export async function login(id: number, email: string, password: string): Promise<string | null> {
-  const isValid = await checkCredentials(email, password);
+export async function login(id: number, dto: AuthCredentialsDTO): Promise<string | null> {
+  const isValid = await checkCredentials(dto);
   if (!isValid) return null;
   return issueToken(id);
 }
 
-export async function signUp(newUser: {
-  email: string;
-  nickname: string;
-  password: string;
-  isAdmin?: boolean;
-  isActive?: boolean;
-  dataSuspended?: string | null;
-}): Promise<User | null> {
-  const existingEmail = await User.findOne({ where: { email: newUser.email } });
+export async function signUp(dto: SignUpDTO): Promise<User | null> {
+  const existingEmail = await User.findOne({ where: { email: dto.email } });
   if (existingEmail) return null;
 
-  const existingNickname = await User.findOne({ where: { nickname: newUser.nickname } });
+  const existingNickname = await User.findOne({ where: { nickname: dto.nickname } });
   if (existingNickname) return null;
 
   return await User.create({
-    email: newUser.email,
-    nickname: newUser.nickname,
-    password: newUser.password,
-    isAdmin: newUser.isAdmin ?? false,
-    dataSuspended: newUser.dataSuspended ?? null,
+    email: dto.email,
+    nickname: dto.nickname,
+    password: dto.password,
+    isAdmin: false,
+    dataSuspended: null,
   });
 }
 
@@ -107,24 +102,21 @@ export async function checkIsBanned(id: number): Promise<Date | "permanent" | nu
   return null;
 }
 
-export async function updateUser(
-  id: number,
-  updates: { email?: string; nickname?: string; password?: string }
-): Promise<User | null> {
+export async function updateUser(id: number, dto: UpdateProfileDTO): Promise<User | null> {
   const user = await User.findByPk(id);
   if (!user) return null;
 
-  if (updates.email && updates.email !== user.email) {
-    const existingEmail = await User.findOne({ where: { email: updates.email } });
+  if (dto.email && dto.email !== user.email) {
+    const existingEmail = await User.findOne({ where: { email: dto.email } });
     if (existingEmail) return null;
   }
 
-  if (updates.nickname && updates.nickname !== user.nickname) {
-    const existingNickname = await User.findOne({ where: { nickname: updates.nickname } });
+  if (dto.nickname && dto.nickname !== user.nickname) {
+    const existingNickname = await User.findOne({ where: { nickname: dto.nickname } });
     if (existingNickname) return null;
   }
 
-  await user.update(updates);
+  await user.update(dto);
   return getUserById(id);
 }
 

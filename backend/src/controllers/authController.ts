@@ -22,15 +22,13 @@ const authController = {
       res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
       return;
     }
-    const { email, password } = parsed.data;
-
-    const id = await authService.getUserIdByEmail(email);
+    const id = await authService.getUserIdByEmail(parsed.data.email);
     
     if (id === null) {
       res.status(401).json({ error: "Credenziali non valide." });
       return;
     }
-    const token = await authService.login(id, email, password);
+    const token = await authService.login(id, parsed.data);
 
     if (!token) {
       res.status(401).json({ error: "Credenziali non valide." });
@@ -46,22 +44,13 @@ const authController = {
   },
   
   async signUp(req: Request, res: Response): Promise<void> {
-    const isAdmin = false;
     const parsed = signUpSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email, nickname e password sono obbligatori." });
       return;
     }
-    const { email, nickname, password } = parsed.data;
-    
-    const user = await authService.signUp({
-      email,
-      nickname,
-      password,
-      isAdmin,
-      isActive: true,
-      dataSuspended: null
-    });
+
+    const user = await authService.signUp(parsed.data);
     
     if (!user) {
       res.status(400).json({ error: "Email o nickname già utilizzati." });
@@ -78,9 +67,7 @@ const authController = {
       res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
       return;
     }
-    const { email, password } = parsed.data;
-
-    const isValid = await authService.checkCredentialsById(targetId, email, password);
+    const isValid = await authService.checkCredentialsById(targetId, parsed.data);
     if (!isValid) {
       res.status(401).json({ error: "Credenziali non valide." });
       return;
