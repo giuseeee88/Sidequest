@@ -18,26 +18,13 @@ export async function createMissionController(req: Request, res: Response): Prom
         return;
     }
 
-    const FkUserId = res.locals.userId as number | undefined;
-    if (typeof FkUserId !== 'number') {
+    const userId = res.locals.userId as number | undefined;
+    if (typeof userId !== 'number') {
         res.status(401).json({ message: 'Utente non autenticato.' });
         return;
     }
 
-    const { name, description, tasks, timer, preconditions, location, lat, lng, category } = parsed.data;
-
-    const mission = await missionService.createMission({
-        name,
-        description,
-        tasks,
-        FkUserId,
-        timer,
-        preconditions,
-        location,
-        lat,
-        lng,
-        category,
-    });
+    const mission = await missionService.createMission(userId, parsed.data);
     res.status(201).json(mission);
 }
 

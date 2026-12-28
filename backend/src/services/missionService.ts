@@ -1,11 +1,11 @@
 import { Mission, Participation, Task } from '../models/Database.ts';
-import {
-  missionListResponseSchema,
-  type AdminSearchMissionsQueryDTO,
-  type MissionCategory,
-  type MissionListDTO,
-  type SearchMissionsQueryDTO,
-  type UpdateMissionDTO,
+import { missionListResponseSchema } from "../schemas/missionSchema.ts";
+import type {
+  AdminSearchMissionsQueryDTO,
+  CreateMissionDTO,
+  MissionListDTO,
+  SearchMissionsQueryDTO,
+  UpdateMissionDTO,
 } from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
@@ -28,33 +28,18 @@ async function resolveCoordinates(
   return { lat: null, lng: null };
 }
 
-export async function createMission(newMission: {
-  name: string;
-  description: string;
-  tasks: Array<{ description: string }>;
-  FkUserId: number;
-  timer?: number | null;
-  preconditions?: string | null;
-  location?: string | null;
-  lat?: number | null;
-  lng?: number | null;
-  category?: MissionCategory;
-}): Promise<Mission> {
-  const coords = await resolveCoordinates(newMission.location, newMission.lat, newMission.lng);
+export async function createMission(userId: number, dto: CreateMissionDTO): Promise<Mission> {
+  const { tasks, ...missionData } = dto;
+  const coords = await resolveCoordinates(missionData.location, missionData.lat, missionData.lng);
 
   const mission = await Mission.create({
-    name: newMission.name,
-    description: newMission.description,
-    FkUserId: newMission.FkUserId,
-    timer: newMission.timer ?? null,
-    preconditions: newMission.preconditions ?? null,
-    location: newMission.location ?? null,
+    ...missionData,
+    FkUserId: userId,
     lat: coords.lat,
     lng: coords.lng,
-    category: newMission.category ?? "other",
   });
 
-  for (const task of newMission.tasks) {
+  for (const task of tasks) {
     await createTask(task.description, mission.id);
   }
 
