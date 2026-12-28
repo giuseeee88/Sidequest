@@ -2,7 +2,6 @@ node_modules/
 .env
 dist/
 restarter.js
-.github/
 report_sidequest.*
 !report_sidequest.tex
 !report_sidequest.pdf
