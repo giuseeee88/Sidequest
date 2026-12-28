@@ -7,8 +7,7 @@ import {
     createMissionSchema,
     moderateMissionSchema,
     searchMissionsQuerySchema,
-    updateMissionSchema,
-    type MissionListDTO,
+    updateMissionSchema
 } from '../schemas/missionSchema.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
@@ -147,24 +146,4 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
     const updatedMission = await missionService.updateMissionVisibility(mission, parsed.data);
 
     res.status(200).json(updatedMission);
-}
-
-export async function getMissionsByUserIdController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>): Promise<void> {
-    const userId = parseId(req.params.userId);
-    if (userId === null) {
-        res.status(400).json({ error: "ID utente non valido." });
-        return;
-    }
-    const userMissions = await missionService.getMissionsByUserId(userId);
-    res.status(200).json(userMissions);
-}
-
-export async function getMissionsByUserIdTodayController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>): Promise<void> {
-    const userId = parseId(req.params.userId);
-    if (userId === null) {
-        res.status(400).json({ error: "ID utente non valido." });
-        return;
-    }
-    const userMissionsToday = await missionService.getMissionsByUserIdToday(userId);
-    res.status(200).json(userMissionsToday);
 }

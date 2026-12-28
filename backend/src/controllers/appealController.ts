@@ -20,6 +20,7 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
     const userId = res.locals.userId as number;
 
     const parsed = createAppealSchema.safeParse(req.body ?? {});
+
     if (!parsed.success) {
         res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dati del ricorso non validi." });
         return;
@@ -37,36 +38,31 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
         res.status(404).json({ error: "Missione non trovata." });
         return;
     }
-    try {
-    const appeal = await appealService.createAppeal(userId, parsed.data);
-
-    if (!appeal) {
-        const errorMessage = missionId != null
-        ? "Esiste già un ricorso per questa missione."
-        : "Esiste già un ricorso di ban per questo utente.";
-        res.status(409).json({ error: errorMessage });
+    
+    const result = await appealService.createAppeal(userId, parsed.data);
+    if (!result.ok) {
+        res.status(result.status).json({ error: result.error });
         return;
     }
-    
-    res.status(201).json(appeal);
-    }
-    catch (error) {
-        if(error instanceof Error)
-         res.status(400).json({ error: error.message });
-    }
+
+    res.status(201).json(result.appeal);
 }
 
 export async function updateAppealStatus(req: Request<{ id: string }>, res: Response): Promise<void> {
     const appealId = parseId(req.params.id);
+
     if (appealId === null) {
         res.status(400).json({ error: "ID del ricorso non valido." });
         return;
     }
+
     const appeal = await appealService.getAppealById(appealId);
+
     if (!appeal) {
         res.status(404).json({ error: "Ricorso non trovato." });
         return;
     }
+    
     if (appeal.status !== "pending") {
         res.status(400).json({ error: "Lo stato del ricorso non può essere modificato perché non è più in attesa." });
         return;

@@ -15,10 +15,7 @@ const reverseQuerySchema = z.object({
   lng: z.coerce.number().finite().min(-180).max(180),
 });
 
-export async function handleForwardGeocode(
-  req: Request,
-  res: Response
-): Promise<void> {
+export async function handleForwardGeocode(req: Request, res: Response): Promise<void> {
   const parsed = forwardQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     res

@@ -21,10 +21,7 @@ export async function getAllTaskByMissionId(req: Request<{ id: string }>, res: R
     res.status(200).json(tasks);
 }
 
-export async function getSingleTaskById(
-    req: Request<{ id: string; idTask: string }>,
-    res: Response
-): Promise<void> {
+export async function getSingleTaskById(req: Request<{ id: string; idTask: string }>, res: Response): Promise<void> {
     const missionId = parseId(req.params.id);
     const idTask = parseId(req.params.idTask);
 
@@ -109,5 +106,3 @@ export async function createTask(req: Request<{ id: string }>, res: Response): P
     }
     res.status(201).json(task);
 }
-
-//Bisogna impedire di fare la get delle task di una missione sospesa

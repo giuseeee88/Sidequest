@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import reportController from '../controllers/reportController.ts';
+import * as reportController from '../controllers/reportController.ts';
 import { userAuth } from '../middlewares/userAuth.ts';
 import { checkReportOwnerOrAdmin } from '../middlewares/checkReport.ts';
 import { reportMethod, reportIdMethod } from '../middlewares/checkMethod.ts';

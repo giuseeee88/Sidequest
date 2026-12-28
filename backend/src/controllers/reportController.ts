@@ -1,4 +1,4 @@
-import { type Request, type Response } from 'express';
+import type { Request, Response } from 'express';
 import {
     createReport as createReportService,
     getReportsByUserId,
@@ -11,94 +11,90 @@ import { checkIsAdmin, getUserById } from '../services/authService.ts';
 import { createReportSchema, adminReportDecisionSchema } from '../schemas/reportSchema.ts';
 import type { Report } from '../models/Report.ts';
 
-export const reportController = {
-    createReport: async (req: Request, res: Response): Promise<void> => {
-        const parsed = createReportSchema.safeParse(req.body ?? {});
-        if (!parsed.success) {
-            res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati del report non validi.' });
+export async function createReport(req: Request, res: Response): Promise<void> {
+    const parsed = createReportSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Dati del report non validi.' });
+        return;
+    }
+
+    const { FkMissionId, fkUserIdReported } = parsed.data;
+    const fkUserIdReporter = res.locals.userId as number;
+
+    if (FkMissionId !== null) {
+        const mission = await missionService.getMissionEvenIfNotVisible(String(FkMissionId));
+        if (!mission) {
+            res.status(404).json({ error: 'Missione non trovata.' });
             return;
         }
-
-        const { FkMissionId, fkUserIdReported } = parsed.data;
-        const fkUserIdReporter = res.locals.userId as number;
-
-        if (FkMissionId !== null) {
-            const mission = await missionService.getMissionEvenIfNotVisible(String(FkMissionId));
-            if (!mission) {
-                res.status(404).json({ error: 'Missione non trovata.' });
-                return;
-            }
-            if (!mission.isVisible) {
-                res.status(400).json({ error: 'La missione non è più visibile e non può essere segnalata.' });
-                return;
-            }
-            if (mission.FkUserId === fkUserIdReporter) {
-                res.status(400).json({ error: 'Non puoi segnalare una tua missione.' });
-                return;
-            }
-        }
-
-        if (fkUserIdReported !== null) {
-            if (fkUserIdReported === fkUserIdReporter) {
-                res.status(400).json({ error: 'Non puoi segnalare te stesso.' });
-                return;
-            }
-            const reportedUser = await getUserById(fkUserIdReported);
-            if (!reportedUser) {
-                res.status(404).json({ error: 'Utente segnalato non trovato.' });
-                return;
-            }
-            if (reportedUser.isAdmin) {
-                res.status(403).json({ error: 'Non puoi segnalare un amministratore.' });
-                return;
-            }
-        }
-
-        const report = await createReportService(fkUserIdReporter, parsed.data);
-        res.status(201).json(report);
-    },
-    getReports: async (req: Request, res: Response): Promise<void> => {
-        const userId = res.locals.userId as number;
-        const isAdmin = await checkIsAdmin(userId);
-        let reports = null;
-        if(isAdmin) 
-            reports = await getAllReports();
-        else 
-            reports = await getReportsByUserId(userId);
-        if (!isAdmin && reports.length === 0) {
-            res.status(404).json({ message: 'Non possiedi alcun report' });
-        } else if (isAdmin && reports.length === 0) {
-            res.status(404).json({ message: 'Non ci sono report da visualizzare' });
-        } else {
-            res.status(200).json({ reports });
-        }
-    },
-    getReport: async (req: Request, res: Response): Promise<void> => {
-        const report = res.locals.report as Report;
-        res.status(200).json({ report });
-    },
-    adminReport: async (req: Request, res: Response): Promise<void> => {
-        const report = res.locals.report as Report;
-
-        if (report.status !== 'pending') {
-            res.status(400).json({ error: 'Il report è già stato gestito.' });
+        if (!mission.isVisible) {
+            res.status(400).json({ error: 'La missione non è più visibile e non può essere segnalata.' });
             return;
         }
-
-        const parsed = adminReportDecisionSchema.safeParse(req.body ?? {});
-        if (!parsed.success) {
-            res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Decisione non valida. Deve essere "approve" o "reject".' });
+        if (mission.FkUserId === fkUserIdReporter) {
+            res.status(400).json({ error: 'Non puoi segnalare una tua missione.' });
             return;
         }
+    }
 
-        if (parsed.data.decision === 'approve') {
-            const updatedReport = await adminApproveReport(report, parsed.data);
-            res.status(200).json({ message: 'Report approvato e azioni intraprese.', report: updatedReport });
-        } else {
-            const updatedReport = await adminRejectReport(report, parsed.data.decisionReason);
-            res.status(200).json({ message: 'Report respinto.', report: updatedReport });
+    if (fkUserIdReported !== null) {
+        if (fkUserIdReported === fkUserIdReporter) {
+            res.status(400).json({ error: 'Non puoi segnalare te stesso.' });
+            return;
         }
-    },
-};
+        const reportedUser = await getUserById(fkUserIdReported);
+        if (!reportedUser) {
+            res.status(404).json({ error: 'Utente segnalato non trovato.' });
+            return;
+        }
+        if (reportedUser.isAdmin) {
+            res.status(403).json({ error: 'Non puoi segnalare un amministratore.' });
+            return;
+        }
+    }
 
-export default reportController;
+    const report = await createReportService(fkUserIdReporter, parsed.data);
+    res.status(201).json(report);
+}
+
+export async function getReports(_req: Request, res: Response): Promise<void> {
+    const userId = res.locals.userId as number;
+    const isAdmin = await checkIsAdmin(userId);
+    const reports = isAdmin ? await getAllReports() : await getReportsByUserId(userId);
+
+    if (!isAdmin && reports.length === 0) {
+        res.status(404).json({ message: 'Non possiedi alcun report' });
+    } else if (isAdmin && reports.length === 0) {
+        res.status(404).json({ message: 'Non ci sono report da visualizzare' });
+    } else {
+        res.status(200).json({ reports });
+    }
+}
+
+export async function getReport(_req: Request, res: Response): Promise<void> {
+    const report = res.locals.report as Report;
+    res.status(200).json({ report });
+}
+
+export async function adminReport(req: Request, res: Response): Promise<void> {
+    const report = res.locals.report as Report;
+
+    if (report.status !== 'pending') {
+        res.status(400).json({ error: 'Il report è già stato gestito.' });
+        return;
+    }
+
+    const parsed = adminReportDecisionSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Decisione non valida. Deve essere "approve" o "reject".' });
+        return;
+    }
+
+    if (parsed.data.decision === 'approve') {
+        const updatedReport = await adminApproveReport(report, parsed.data);
+        res.status(200).json({ message: 'Report approvato e azioni intraprese.', report: updatedReport });
+    } else {
+        const updatedReport = await adminRejectReport(report, parsed.data.decisionReason);
+        res.status(200).json({ message: 'Report respinto.', report: updatedReport });
+    }
+}

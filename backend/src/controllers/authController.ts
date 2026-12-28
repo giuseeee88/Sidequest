@@ -15,120 +15,115 @@ const cookieOptions = {
   sameSite: "lax" as const,
 };
 
-const authController = {
-  async login(req: Request, res: Response): Promise<void> {
-    const parsed = loginSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
-      return;
-    }
-    const id = await authService.getUserIdByEmail(parsed.data.email);
-    
-    if (id === null) {
-      res.status(401).json({ error: "Credenziali non valide." });
-      return;
-    }
-    const token = await authService.login(id, parsed.data);
+export async function login(req: Request, res: Response): Promise<void> {
+  const parsed = loginSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
+    return;
+  }
+  const id = await authService.getUserIdByEmail(parsed.data.email);
 
-    if (!token) {
-      res.status(401).json({ error: "Credenziali non valide." });
-      return;
-    }
+  if (id === null) {
+    res.status(401).json({ error: "Credenziali non valide." });
+    return;
+  }
+  const token = await authService.login(id, parsed.data);
 
-    res.cookie("access_token", token, {
-      ...cookieOptions,
-      maxAge: 24 * 60 * 60 * 1000,
-    });
-    
-    res.status(200).json({ message: "Login effettuato con successo." });
-  },
-  
-  async signUp(req: Request, res: Response): Promise<void> {
-    const parsed = signUpSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email, nickname e password sono obbligatori." });
-      return;
-    }
+  if (!token) {
+    res.status(401).json({ error: "Credenziali non valide." });
+    return;
+  }
 
-    const user = await authService.signUp(parsed.data);
-    
-    if (!user) {
-      res.status(400).json({ error: "Email o nickname già utilizzati." });
-      return;
-    }
-    res.status(201).json({ message: "Utente registrato con successo." });
-  },
+  res.cookie("access_token", token, {
+    ...cookieOptions,
+    maxAge: 24 * 60 * 60 * 1000,
+  });
 
-  async deleteAccount(req: Request<{ id: string }>, res: Response): Promise<void> {
-    const targetId = Number(req.params.id);
+  res.status(200).json({ message: "Login effettuato con successo." });
+}
 
-    const parsed = deleteAccountSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
-      return;
-    }
-    const isValid = await authService.checkCredentialsById(targetId, parsed.data);
-    if (!isValid) {
-      res.status(401).json({ error: "Credenziali non valide." });
-      return;
-    }
+export async function signUp(req: Request, res: Response): Promise<void> {
+  const parsed = signUpSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email, nickname e password sono obbligatori." });
+    return;
+  }
 
-    const deleted = await authService.deleteAccount(targetId);
-    if (!deleted) {
-      res.status(404).json({ error: "Utente non trovato." });
-      return;
-    }
+  const user = await authService.signUp(parsed.data);
 
-    res.clearCookie("access_token", cookieOptions);
-    res.status(200).json({ message: "Utente eliminato con successo." });
-  },
+  if (!user) {
+    res.status(400).json({ error: "Email o nickname già utilizzati." });
+    return;
+  }
+  res.status(201).json({ message: "Utente registrato con successo." });
+}
 
-  async logout(req: Request, res: Response): Promise<void> {
-    res.clearCookie("access_token", cookieOptions);
-    res.status(200).json({ message: 'Logout effettuato con successo.' });  
-  },
-  
-  async getAllUsers(_req: Request, res: Response): Promise<void> {
-    const users = await authService.getAllUsers();
-    res.status(200).json(users);
-  },
+export async function deleteAccount(req: Request<{ id: string }>, res: Response): Promise<void> {
+  const targetId = Number(req.params.id);
 
-  async requestPasswordReset(req: Request, res: Response): Promise<void> {
-    const parsed = requestPasswordResetSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email non valida." });
-      return;
-    }
+  const parsed = deleteAccountSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email e password sono obbligatorie." });
+    return;
+  }
+  const isValid = await authService.checkCredentialsById(targetId, parsed.data);
+  if (!isValid) {
+    res.status(401).json({ error: "Credenziali non valide." });
+    return;
+  }
 
-    const { email } = parsed.data;
-    const token = await authService.createPasswordResetToken(email);
+  const deleted = await authService.deleteAccount(targetId);
+  if (!deleted) {
+    res.status(404).json({ error: "Utente non trovato." });
+    return;
+  }
 
-    if (token) {
-      await sendPasswordResetEmail(email, token);
-    }
+  res.clearCookie("access_token", cookieOptions);
+  res.status(200).json({ message: "Utente eliminato con successo." });
+}
 
-    res.status(202).json({
-      message: "Se l'email è registrata, riceverai le istruzioni per reimpostare la password.",
-    });
-  },
+export async function logout(_req: Request, res: Response): Promise<void> {
+  res.clearCookie("access_token", cookieOptions);
+  res.status(200).json({ message: "Logout effettuato con successo." });
+}
 
-  async resetPassword(req: Request, res: Response): Promise<void> {
-    const parsed = resetPasswordSchema.safeParse(req.body ?? {});
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." });
-      return;
-    }
+export async function getAllUsers(_req: Request, res: Response): Promise<void> {
+  const users = await authService.getAllUsers();
+  res.status(200).json(users);
+}
 
-    const updated = await authService.resetPassword(parsed.data);
+export async function requestPasswordReset(req: Request, res: Response): Promise<void> {
+  const parsed = requestPasswordResetSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Email non valida." });
+    return;
+  }
 
-    if (!updated) {
-      res.status(400).json({ error: "Token non valido o scaduto." });
-      return;
-    }
+  const { email } = parsed.data;
+  const token = await authService.createPasswordResetToken(email);
 
-    res.status(200).json({ message: "Password aggiornata con successo." });
-  },
-  
-};
+  if (token) {
+    await sendPasswordResetEmail(email, token);
+  }
 
-export default authController;
+  res.status(202).json({
+    message: "Se l'email è registrata, riceverai le istruzioni per reimpostare la password.",
+  });
+}
+
+export async function resetPassword(req: Request, res: Response): Promise<void> {
+  const parsed = resetPasswordSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Dati non validi." });
+    return;
+  }
+
+  const updated = await authService.resetPassword(parsed.data);
+
+  if (!updated) {
+    res.status(400).json({ error: "Token non valido o scaduto." });
+    return;
+  }
+
+  res.status(200).json({ message: "Password aggiornata con successo." });
+}
