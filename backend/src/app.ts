@@ -14,9 +14,17 @@ const rateLimiter = rateLimit({
   message: { error: "Troppe richieste, riprova più tardi." },
 });
 
+const allowedOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173';
+
 const app = express();
+app.disable('x-powered-by');
 app.use(morgan('dev'));
-app.use(cors());
+
+app.use(cors({
+  origin: allowedOrigin,
+  credentials: true,
+}));
+
 app.use(cookieParser());
 app.use(express.json());
 app.use(rateLimiter);
