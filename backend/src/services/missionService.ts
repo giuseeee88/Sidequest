@@ -1,61 +1,30 @@
 import { Mission, Participation, Task } from '../models/Database.ts';
-import {
-  missionListResponseSchema,
-  type AdminSearchMissionsQueryDTO,
-  type MissionCategory,
-  type MissionListDTO,
-  type SearchMissionsQueryDTO,
-  type UpdateMissionDTO,
+import { missionListResponseSchema } from "../schemas/missionSchema.ts";
+import type {
+  AdminSearchMissionsQueryDTO,
+  CreateMissionDTO,
+  MissionListDTO,
+  ModerateMissionDTO,
+  SearchMissionsQueryDTO,
+  UpdateMissionDTO,
 } from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
 import { createTask } from './taskService.ts';
-import { forwardGeocode } from './openStreetMapService.ts';
+import { resolveCoordinates } from './openStreetMapService.ts';
 
-async function resolveCoordinates(
-  location: string | null | undefined,
-  lat: number | null | undefined,
-  lng: number | null | undefined
-): Promise<{ lat: number | null; lng: number | null }> {
-
-  if (lat != null && lng != null) return { lat, lng };
-  if (!location) return { lat: null, lng: null };
-  try {
-    const geocoded = await forwardGeocode(location);
-    if (geocoded) return { lat: geocoded.lat, lng: geocoded.lng };
-  } catch (error) {
-    console.warn(`Geocoding fallito per la località "${location}":`, error);
-  }
-  return { lat: null, lng: null };
-}
-
-export async function createMission(newMission: {
-  name: string;
-  description: string;
-  tasks: Array<{ description: string }>;
-  FkUserId: number;
-  timer?: number | null;
-  preconditions?: string | null;
-  location?: string | null;
-  lat?: number | null;
-  lng?: number | null;
-  category?: MissionCategory;
-}): Promise<Mission> {
-  const coords = await resolveCoordinates(newMission.location, newMission.lat, newMission.lng);
+export async function createMission(userId: number, dto: CreateMissionDTO): Promise<Mission> {
+  const { tasks, ...missionData } = dto;
+  const coords = await resolveCoordinates(missionData.location, missionData.lat, missionData.lng);
 
   const mission = await Mission.create({
-    name: newMission.name,
-    description: newMission.description,
-    FkUserId: newMission.FkUserId,
-    timer: newMission.timer ?? null,
-    preconditions: newMission.preconditions ?? null,
-    location: newMission.location ?? null,
+    ...missionData,
+    FkUserId: userId,
     lat: coords.lat,
     lng: coords.lng,
-    category: newMission.category ?? "other",
   });
 
-  for (const task of newMission.tasks) {
-    await createTask(task.description, mission.id);
+  for (const task of tasks) {
+    await createTask(task, mission.id);
   }
 
   return mission;
@@ -145,7 +114,6 @@ export async function getSingleMission(id: string): Promise<Mission | null> {
     return Mission.findOne({where: { isVisible: true, id: id}});
 }
 
-
 export async function getCreatorId(missionId: number): Promise<number | null> {
     const mission = await Mission.findByPk(missionId);
     if (!mission) {
@@ -154,16 +122,11 @@ export async function getCreatorId(missionId: number): Promise<number | null> {
     return mission.FkUserId;
 }
 
-export async function updateMissionVisibility(
-  mission: Mission,
-  status: "active" | "suspended" | "removed",
-  moderationReason: string
-): Promise<Mission> {
-    return mission.update({
-      isVisible: status === "active",
-      status,
-      moderationReason,
-    });
+export async function updateMissionVisibility(mission: Mission, dto: ModerateMissionDTO): Promise<Mission> {
+  return mission.update({
+    ...dto,
+    isVisible: dto.status === "active",
+  });
 }
 
 export async function checkIfAlreadyParticipated(userId: number, missionId: number): Promise<boolean> {

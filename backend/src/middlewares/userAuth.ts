@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { authService } from "../services/authService.ts";
+import * as authService from "../services/authService.ts";
 import { parseId } from "../utils/parseId.ts";
 
 export const userAuth = {

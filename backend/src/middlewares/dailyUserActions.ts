@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import * as missionService from "../services/missionService.ts";
-import participationService from "../services/participationService.ts";
+import {
+  getAllSecretMissionParticipationsToday,
+  getAllSelfParticipationsToday,
+} from "../services/participationService.ts";
 
 const dailyUserActions = {
   async checkMissions(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -34,7 +37,7 @@ const dailyUserActions = {
 
   async checkParticipations(req: Request, res: Response, next: NextFunction): Promise<void> {
     const userId = res.locals.userId as number;
-    const participations = await participationService.getAllSelfParticipationsToday(userId);
+    const participations = await getAllSelfParticipationsToday(userId);
 
     if (participations.length >= 20) {
       res.status(400).json({
@@ -48,7 +51,7 @@ const dailyUserActions = {
       const targetMission = await missionService.getSingleMission(String(missionId));
 
       if (targetMission && targetMission.timer !== null) { 
-        const secretMissions = await participationService.getAllSecretMissionParticipationsToday(userId);
+        const secretMissions = await getAllSecretMissionParticipationsToday(userId);
         if (secretMissions.length >= 10) {
           res.status(400).json({
             message: "Hai raggiunto il limite massimo di 10 partecipazioni a missioni segrete. Riprova domani.",

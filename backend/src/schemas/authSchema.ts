@@ -1,12 +1,14 @@
 import { z } from "zod";
 
-export const loginSchema = z.object({
+export const authCredentialsSchema = z.object({
   // Deve essere una stringa, rimuove spazi iniziali/finali (.trim), converte in minuscolo 
   // e passa il risultato a z.email() per verificare che abbia un formato email valido
   email: z.string().trim().toLowerCase().pipe(z.email("Email non valida.")),
   // Deve essere una stringa di almeno 8 caratteri
   password: z.string().min(8, "La password deve avere almeno 8 caratteri."),
 });
+
+export const loginSchema = authCredentialsSchema;
 
 export const signUpSchema = z.object({
   // Stringa ripulita da spazi e normalizzata in minuscolo, poi validata come indirizzo email
@@ -19,8 +21,8 @@ export const signUpSchema = z.object({
   termsAccepted: z.literal(true)
 });
 
-// Schema per l'eliminazione account richiedele stesse credenziali del login
-export const deleteAccountSchema = loginSchema;
+// Schema per l'eliminazione account richiede le stesse credenziali del login
+export const deleteAccountSchema = authCredentialsSchema;
 
 // Schema Zod per la richiesta di reset password (POST /auth/password-resets)
 export const requestPasswordResetSchema = z.object({
@@ -36,8 +38,7 @@ export const resetPasswordSchema = z.object({
   newPassword: z.string().min(8, "La nuova password deve avere almeno 8 caratteri."),
 });
 
-export type LoginDTO = z.infer<typeof loginSchema>;
+export type AuthCredentialsDTO = z.infer<typeof authCredentialsSchema>;
 export type SignUpDTO = z.infer<typeof signUpSchema>;
-export type DeleteAccountDTO = z.infer<typeof deleteAccountSchema>;
 export type RequestPasswordResetDTO = z.infer<typeof requestPasswordResetSchema>;
 export type ResetPasswordDTO = z.infer<typeof resetPasswordSchema>;

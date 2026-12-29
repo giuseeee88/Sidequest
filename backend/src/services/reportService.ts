@@ -1,16 +1,10 @@
 import { Mission, Report, User } from "../models/Database.ts";
+import type { AdminReportDecisionDTO, CreateReportDTO } from "../schemas/reportSchema.ts";
 
-export async function createReport(
-    fkMissionId: number | null,
-    fkUserIdReporter: number,
-    fkUserIdReported: number | null,
-    reason: string
-): Promise<Report> {
+export async function createReport(fkUserIdReporter: number, dto: CreateReportDTO): Promise<Report> {
     return await Report.create({
-        FkMissionId: fkMissionId,
-        fkUserIdReporter: fkUserIdReporter,
-        fkUserIdReported: fkUserIdReported,
-        reason: reason,
+        ...dto,
+        fkUserIdReporter,
     });
 }
 
@@ -40,20 +34,16 @@ export async function getReportById(reportId: number): Promise<Report | null> {
     });
 }
 
-export async function adminApproveReport(
-    report: Report,
-    decisionReason: string,
-    options: { missionAction: "suspend" | "remove"; banUser: boolean }
-): Promise<Report> {
+export async function adminApproveReport(report: Report, dto: AdminReportDecisionDTO): Promise<Report> {
     await report.update({
         status: "accepted",
-        decisionReason,
+        decisionReason: dto.decisionReason,
     });
 
     if (report.FkMissionId !== null) {
-        const newMissionStatus = options.missionAction === "remove" ? "removed" : "suspended";
+        const newMissionStatus = dto.missionAction === "remove" ? "removed" : "suspended";
         await Mission.update(
-            { isVisible: false, status: newMissionStatus, moderationReason: decisionReason },
+            { isVisible: false, status: newMissionStatus, moderationReason: dto.decisionReason },
             { where: { id: report.FkMissionId } }
         );
     }
@@ -61,7 +51,7 @@ export async function adminApproveReport(
     if (report.fkUserIdReported !== null) {
         const reportedUser = await User.findByPk(report.fkUserIdReported);
         if (reportedUser && !reportedUser.isAdmin) {
-            if (options.banUser) {
+            if (dto.banUser) {
                 await reportedUser.update({ isBanned: true, dataSuspended: null });
             } else if (!reportedUser.isBanned) {
                 const suspendUntil = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -80,6 +70,7 @@ export async function adminRejectReport(report: Report, decisionReason: string):
         status: "rejected",
         decisionReason,
     });
+    
     return report;
 }
 

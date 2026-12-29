@@ -1,5 +1,5 @@
 import * as missionService from '../services/missionService.ts';
-import { authService } from '../services/authService.ts';
+import { checkIsAdmin } from '../services/authService.ts';
 import type { Request, Response } from 'express';
 import { parseId } from '../utils/parseId.ts';
 import {
@@ -7,8 +7,7 @@ import {
     createMissionSchema,
     moderateMissionSchema,
     searchMissionsQuerySchema,
-    updateMissionSchema,
-    type MissionListDTO,
+    updateMissionSchema
 } from '../schemas/missionSchema.ts';
 
 export async function createMissionController(req: Request, res: Response): Promise<void> {
@@ -18,26 +17,13 @@ export async function createMissionController(req: Request, res: Response): Prom
         return;
     }
 
-    const FkUserId = res.locals.userId as number | undefined;
-    if (typeof FkUserId !== 'number') {
+    const userId = res.locals.userId as number | undefined;
+    if (typeof userId !== 'number') {
         res.status(401).json({ message: 'Utente non autenticato.' });
         return;
     }
 
-    const { name, description, tasks, timer, preconditions, location, lat, lng, category } = parsed.data;
-
-    const mission = await missionService.createMission({
-        name,
-        description,
-        tasks,
-        FkUserId,
-        timer,
-        preconditions,
-        location,
-        lat,
-        lng,
-        category,
-    });
+    const mission = await missionService.createMission(userId, parsed.data);
     res.status(201).json(mission);
 }
 
@@ -121,7 +107,7 @@ export async function getSingleMissionController(req: Request<{ id: string }>, r
     if (!mission.isVisible) {
         const requesterId = res.locals.userId as number | undefined;
         const isAuthor = typeof requesterId === 'number' && mission.FkUserId === requesterId;
-        const isAdmin = typeof requesterId === 'number' ? await authService.checkIsAdmin(requesterId) : false;
+        const isAdmin = typeof requesterId === 'number' ? await checkIsAdmin(requesterId) : false;
 
         if (!isAuthor && !isAdmin) {
             res.status(404).json({ message: 'Missione non trovata.' });
@@ -157,31 +143,7 @@ export async function updateMissionVisibilityController(req: Request<{ id: strin
         return;
     }
 
-    const updatedMission = await missionService.updateMissionVisibility(
-        mission,
-        parsed.data.status,
-        parsed.data.moderationReason
-    );
+    const updatedMission = await missionService.updateMissionVisibility(mission, parsed.data);
 
     res.status(200).json(updatedMission);
-}
-
-export async function getMissionsByUserIdController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>): Promise<void> {
-    const userId = parseId(req.params.userId);
-    if (userId === null) {
-        res.status(400).json({ error: "ID utente non valido." });
-        return;
-    }
-    const userMissions = await missionService.getMissionsByUserId(userId);
-    res.status(200).json(userMissions);
-}
-
-export async function getMissionsByUserIdTodayController(req: Request<{ userId: string }>, res: Response<MissionListDTO | { error: string }>): Promise<void> {
-    const userId = parseId(req.params.userId);
-    if (userId === null) {
-        res.status(400).json({ error: "ID utente non valido." });
-        return;
-    }
-    const userMissionsToday = await missionService.getMissionsByUserIdToday(userId);
-    res.status(200).json(userMissionsToday);
 }

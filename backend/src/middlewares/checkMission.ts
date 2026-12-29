@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import * as missionService from '../services/missionService.ts';
 import { parseId } from '../utils/parseId.ts';
-import participationService  from '../services/participationService.ts';
-import { authService } from '../services/authService.ts';
+import { checkIfUserParticipatedInMission } from '../services/participationService.ts';
+import { checkIsAdmin } from '../services/authService.ts';
 
 export async function checkMissionOwner(req: Request, res: Response, next: Function) {
     const userId = res.locals.userId as number | undefined;
@@ -90,7 +90,7 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
   }
 
   const userId = res.locals.userId as number | undefined;
-  const isAdmin = typeof userId === "number" ? await authService.checkIsAdmin(userId) : false;
+  const isAdmin = typeof userId === "number" ? await checkIsAdmin(userId) : false;
   const isAuthor = typeof userId === "number" && mission.FkUserId === userId;
 
   if (!mission.isVisible && !isAdmin && !isAuthor) {
@@ -108,7 +108,7 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
     return;
   }
 
-  const isUserParticipating = await participationService.checkIfUserParticipatedInMission(userId, missionId);
+  const isUserParticipating = await checkIfUserParticipatedInMission(userId, missionId);
 
   if (!isAdmin && !isAuthor && !isUserParticipating) {
     res.status(403).json({

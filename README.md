@@ -6,7 +6,7 @@
 
 ## Prerequisiti & Comandi di avvio
 
-Prima di avviare il progetto, creare il file `backend/.env` a partire dal template `backend/dummy_env.env` e popolare le variabili richieste (vedi [Configurazione](#configurazione) e [Seed](#seed)):
+Prima di avviare il progetto, creare il file `backend/.env` a partire dal template `backend/dummy_env.env` e popolare le variabili richieste (vedi [Configurazione](#configurazione) e [Seed](#seed-e-database-di-esempio)):
 
 ```bash
 cd backend
@@ -24,7 +24,7 @@ cp dummy_env.env .env
 cd backend
 docker compose up --build --watch
 ```
-È inoltre possibile avviare il container in background così da poter utilizzare il file `seed.ts` (vedi [Database di esempio](#seed))
+È inoltre possibile avviare il container in background così da poter utilizzare il file `seed.ts` (vedi [Database di esempio](#seed-e-database-di-esempio))
 ```bash
 docker compose up --build -d
 ```
@@ -53,7 +53,7 @@ npm run build && npm start
 ```
 
 ### Servizi disponibili dopo l'avvio
-- **Server SideQuest**: disponibile nel path `http://localhost:3000`
+- **Server Sidequest**: disponibile nel path `http://localhost:3000`
 - **Swagger UI** a patto di avere `NODE_ENV=development` nel proprio file `.env` disponibile nel path `http://localhost:3000/api-docs`
 - **Specifica OpenAPI JSON** a patto di avere `NODE_ENV=development` nel proprio file `.env` disponibile nel path  `http://localhost:3000/api-docs.json`
 - **Mailpit Web UI** disponibile se si utilizza Docker Compose, il servizio è accessibile nel path `http://localhost:8026`

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
 import { profileMethod, profileSuspensionMethod } from '../middlewares/checkMethod.ts';
-import profileController from '../controllers/profileController.ts';
+import * as profileController from '../controllers/profileController.ts';
 
 const profileRouter: Router = Router();
 

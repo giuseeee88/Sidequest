@@ -38,14 +38,14 @@ const cache = new Map<string, GeocodeOutput | null>();
 let nextAllowedRequestAt = 0;
 
 function getUserAgent(): string {
-  const ua = process.env.NOMINATIM_USER_AGENT?.trim();
-  if (!ua) {
+  const userAgent = process.env.NOMINATIM_USER_AGENT?.trim();
+  if (!userAgent) {
     throw new GeocodingApiError(
       500,
       "Variabile NOMINATIM_USER_AGENT mancante nel file .env"
     );
   }
-  return ua;
+  return userAgent;
 }
 
 async function throttleNominatim(): Promise<void> {
@@ -138,4 +138,20 @@ export async function reverseGeocode(
   const result = data.error ? null : mapPlace(data);
   cache.set(cacheKey, result);
   return result;
+}
+
+export async function resolveCoordinates(
+  location: string | null | undefined,
+  lat: number | null | undefined,
+  lng: number | null | undefined
+): Promise<{ lat: number | null; lng: number | null }> {
+  if (lat != null && lng != null) return { lat, lng };
+  if (!location) return { lat: null, lng: null };
+  try {
+    const geocoded = await forwardGeocode(location);
+    if (geocoded) return { lat: geocoded.lat, lng: geocoded.lng };
+  } catch (error) {
+    console.warn(`Geocoding fallito per la località "${location}":`, error);
+  }
+  return { lat: null, lng: null };
 }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { userAuth } from '../middlewares/userAuth.ts';
-import participationController from '../controllers/participationController.ts';
+import * as participationController from '../controllers/participationController.ts';
 import { checkParticipation } from '../middlewares/checkParticipation.ts';
 import { participationMethod } from '../middlewares/checkMethod.ts';
 import { checkMissionOwner } from '../middlewares/checkMission.ts';
