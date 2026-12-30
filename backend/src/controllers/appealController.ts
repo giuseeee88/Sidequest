@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import * as appealService from '../services/appealService.ts';
-import { parseId } from '../utils/parseId.ts';
-import { checkIsBanned } from "../services/authService.ts";
-import { getSingleObscuredMission } from "../services/missionService.ts";
+import * as appealService from "../services/appealService.ts";
+import * as authService from "../services/authService.ts";
+import * as missionService from "../services/missionService.ts";
+import { parseId } from "../utils/parseId.ts";
 import { createAppealSchema, updateAppealStatusSchema } from "../schemas/appealSchema.ts";
 
 export async function getAllAppeals(req: Request, res: Response): Promise<void> {
@@ -27,14 +27,14 @@ export async function createAppeal(req: Request, res: Response): Promise<void> {
     }
 
     const missionId = parsed.data.FkMissionId;
-    const isBanned = await checkIsBanned(userId);
+    const isBanned = await authService.checkIsBanned(userId);
 
     if (missionId === null && !isBanned) {
         res.status(400).json({ error: "Non sei bannato, non puoi inviare un ricorso di ban." });
         return;
     }
 
-    if (missionId !== null && !(await getSingleObscuredMission(missionId.toString()))) {
+    if (missionId !== null && !(await missionService.getSingleObscuredMission(missionId.toString()))) {
         res.status(404).json({ error: "Missione non trovata." });
         return;
     }

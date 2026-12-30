@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { userAuth } from '../middlewares/userAuth.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
 import * as participationController from '../controllers/participationController.ts';
-import { checkParticipation } from '../middlewares/checkParticipation.ts';
-import { participationMethod } from '../middlewares/checkMethod.ts';
-import { checkMissionOwner } from '../middlewares/checkMission.ts';
-import dailyUserActions from '../middlewares/dailyUserActions.ts';
+import * as checkParticipation from '../middlewares/checkParticipation.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
+import * as checkMission from '../middlewares/checkMission.ts';
+import * as dailyUserActions from '../middlewares/dailyUserActions.ts';
 
-const participationRouter: Router = Router();
+export const participationRouter: Router = Router();
 
 /**
  * @swagger
@@ -103,7 +103,7 @@ const participationRouter: Router = Router();
  *           example: approved
  */
 
-participationRouter.all('/', participationMethod);
+participationRouter.all('/', checkMethod.participationMethod);
 
 /**
  * @swagger
@@ -298,7 +298,7 @@ participationRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, user
  *             example:
  *               error: Errore durante l'accettazione della partecipazione.
  */
-participationRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, participationController.updateUserParticipation);
+participationRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, participationController.updateUserParticipation);
 
 /**
  * @swagger
@@ -368,5 +368,3 @@ participationRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, 
  *               error: Errore durante l'eliminazione della partecipazione.
  */
 participationRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, participationController.deleteParticipation);
-
-export default participationRouter;

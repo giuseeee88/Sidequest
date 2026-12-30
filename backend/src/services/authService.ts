@@ -59,7 +59,8 @@ export function checkToken(token: string): string | JwtPayload | null {
   try {
     return jwt.verify(token, secret);
   } catch (error) {
-    throw new Error("Token non valido o scaduto.");
+    console.warn("Verifica token fallita:", error);
+    return null;
   }
 }
 

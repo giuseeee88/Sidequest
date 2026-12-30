@@ -1,3 +1,5 @@
+import { AppError } from "../utils/AppError.ts";
+
 const NOMINATIM_BASE = "https://nominatim.openstreetmap.org";
 
 export interface GeocodeOutput {
@@ -26,11 +28,10 @@ type NominatimPlace = {
   error?: string;
 };
 
-export class GeocodingApiError extends Error {
-  statusCode: number;
+export class GeocodingApiError extends AppError {
   constructor(statusCode: number, message: string) {
-    super(message);
-    this.statusCode = statusCode;
+    super(statusCode, message);
+    this.name = "GeocodingApiError";
   }
 }
 

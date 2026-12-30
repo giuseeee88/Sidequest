@@ -1,13 +1,13 @@
 import { Router } from 'express';
-import { userAuth } from '../middlewares/userAuth.ts';
-import { taskIdMethod } from '../middlewares/checkMethod.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
 import * as taskController from '../controllers/taskController.ts';
-import * as missionMiddlewares from '../middlewares/checkMission.ts';
-import { checkTaskOwner } from '../middlewares/checkTask.ts';
+import * as checkMission from '../middlewares/checkMission.ts';
+import * as checkTask from '../middlewares/checkTask.ts';
 
-const taskRouter: Router = Router({ mergeParams: true });
+export const taskRouter: Router = Router({ mergeParams: true });
 
-taskRouter.use('/', taskIdMethod);
+taskRouter.use('/', checkMethod.taskIdMethod);
 
 /**
  * @swagger
@@ -74,7 +74,7 @@ taskRouter.use('/', taskIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
+taskRouter.get('/', userAuth.optionalAuth, checkMission.checkViewTasksSecretMissions, taskController.getAllTaskByMissionId);
 
 /**
  * @swagger
@@ -145,7 +145,7 @@ taskRouter.get('/', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecr
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.get('/:idTask', userAuth.optionalAuth, missionMiddlewares.checkViewTasksSecretMissions, taskController.getSingleTaskById);
+taskRouter.get('/:idTask', userAuth.optionalAuth, checkMission.checkViewTasksSecretMissions, taskController.getSingleTaskById);
 
 /**
  * @swagger
@@ -218,7 +218,7 @@ taskRouter.get('/:idTask', userAuth.optionalAuth, missionMiddlewares.checkViewTa
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, missionMiddlewares.checkMissionOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.createTask);
+taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, checkMission.checkMissionHasActiveParticipations, taskController.createTask);
 
 /**
  * @swagger
@@ -297,7 +297,7 @@ taskRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.chec
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.updateTask);
+taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTask.checkTaskOwner, checkMission.checkMissionHasActiveParticipations, taskController.updateTask);
 
 /**
  * @swagger
@@ -372,6 +372,4 @@ taskRouter.patch('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userA
  *             example:
  *               error: Errore interno del server.
  */
-taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTaskOwner, missionMiddlewares.checkMissionHasActiveParticipations, taskController.deleteTask);
-
-export default taskRouter;
+taskRouter.delete('/:idTask', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkTask.checkTaskOwner, checkMission.checkMissionHasActiveParticipations, taskController.deleteTask);

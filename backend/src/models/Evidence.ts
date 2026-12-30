@@ -83,5 +83,3 @@ export class Evidence extends Model<InferAttributes<Evidence>, InferCreationAttr
     );
   }
 }
-
-export default Evidence;

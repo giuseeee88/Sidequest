@@ -1,6 +1,6 @@
-import { Appeal, User, Participation, Mission } from '../models/Database.ts';
-import type { CreateAppealDTO } from '../schemas/appealSchema.ts';
-import { getMissionEvenIfNotVisible } from './missionService.ts';
+import { Appeal, User, Participation, Mission } from "../models/Database.ts";
+import type { CreateAppealDTO } from "../schemas/appealSchema.ts";
+import * as missionService from "./missionService.ts";
 
 export async function getAllAppeals(): Promise<Appeal[]> {
   return await Appeal.findAll();
@@ -22,7 +22,7 @@ export async function createAppeal(userId: number, dto: CreateAppealDTO): Promis
   const missionId = dto.FkMissionId;
 
   if (missionId !== null) {
-    const mission = await getMissionEvenIfNotVisible(String(missionId));
+    const mission = await missionService.getMissionEvenIfNotVisible(String(missionId));
 
     if (!mission) {
       return { ok: false, status: 404, error: "Missione non trovata." };

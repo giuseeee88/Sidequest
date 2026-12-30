@@ -77,5 +77,3 @@ export class Participation extends Model<InferAttributes<Participation>, InferCr
     );
   }
 }
-
-export default Participation;

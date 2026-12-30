@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { appealMethod } from '../middlewares/checkMethod.ts';
-import { userAuth } from '../middlewares/userAuth.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
 import * as appealController from '../controllers/appealController.ts';
 
-const appealRouter: Router = Router();
+export const appealRouter: Router = Router();
 
 /**
  * @swagger
@@ -65,7 +65,7 @@ const appealRouter: Router = Router();
  *           example: approved
  */
 
-appealRouter.all('/', appealMethod);
+appealRouter.all('/', checkMethod.appealMethod);
 
 /**
  * @swagger
@@ -305,5 +305,3 @@ appealRouter.post('/', userAuth.checkAuth, userAuth.checkIsNotAdmin, appealContr
  *               error: Errore interno del server.
  */
 appealRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsAdmin, appealController.updateAppealStatus);
-
-export default appealRouter;

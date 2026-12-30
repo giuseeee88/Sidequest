@@ -2,7 +2,7 @@ import express from 'express';
 import cookieParser from "cookie-parser";
 import swaggerUI from 'swagger-ui-express';
 import swaggerJSDoc from 'swagger-jsdoc';
-import router from './routes/router.ts';
+import { router } from './routes/router.ts';
 import morgan from 'morgan';
 import cors from 'cors';
 import { errorHandler } from './middlewares/errorHandler.ts';
@@ -16,7 +16,7 @@ const rateLimiter = rateLimit({
 
 const allowedOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173';
 
-const app = express();
+export const app = express();
 app.disable('x-powered-by');
 app.use(morgan('dev'));
 
@@ -49,5 +49,3 @@ if (process.env.NODE_ENV === 'development') {
 
 app.use(router);
 app.use(errorHandler);
-
-export default app;

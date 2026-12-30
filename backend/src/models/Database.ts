@@ -3,7 +3,7 @@ import { User } from "./User.ts";
 import { Mission } from "./Mission.ts";
 import { Appeal } from "./Appeal.ts";
 import { Report } from "./Report.ts";
-import Participation from "./Participation.ts";
+import { Participation } from "./Participation.ts";
 import { Task } from "./Task.ts";
 import { Evidence } from "./Evidence.ts";
 

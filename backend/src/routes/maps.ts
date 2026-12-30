@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { handleForwardGeocode, handleReverseGeocode } from "../controllers/mapsControllers.ts";
-import mapsRateLimiter from "../middlewares/rateLimiterMaps.ts";
+import * as mapsController from "../controllers/mapsControllers.ts";
+import { mapsRateLimiter } from "../middlewares/rateLimiterMaps.ts";
 
-const geocodingRouter: Router = Router();
+export const mapsRouter: Router = Router();
 
 /**
  * @swagger
@@ -40,7 +40,7 @@ const geocodingRouter: Router = Router();
  *           example: Data © OpenStreetMap contributors, ODbL 1.0
  */
 
-geocodingRouter.use(mapsRateLimiter);
+mapsRouter.use(mapsRateLimiter);
 
 /**
  * @swagger
@@ -99,7 +99,7 @@ geocodingRouter.use(mapsRateLimiter);
  *             example:
  *               error: Errore interno durante il geocoding.
  */
-geocodingRouter.get("/forward", handleForwardGeocode);
+mapsRouter.get("/forward", mapsController.handleForwardGeocode);
 
 /**
  * @swagger
@@ -170,6 +170,4 @@ geocodingRouter.get("/forward", handleForwardGeocode);
  *             example:
  *               error: Errore interno durante il reverse geocoding.
  */
-geocodingRouter.get("/reverse", handleReverseGeocode);
-
-export default geocodingRouter;
+mapsRouter.get("/reverse", mapsController.handleReverseGeocode);

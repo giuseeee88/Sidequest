@@ -1,10 +1,6 @@
 import type { Request, Response } from "express";
-import * as z from "zod";
-import {
-  forwardGeocode,
-  reverseGeocode,
-  GeocodingApiError,
-} from "../services/openStreetMapService.ts";
+import { z } from "zod";
+import * as openStreetMapService from "../services/openStreetMapService.ts";
 
 const forwardQuerySchema = z.object({
   address: z.string().trim().min(2),
@@ -24,23 +20,16 @@ export async function handleForwardGeocode(req: Request, res: Response): Promise
     return;
   }
 
-  try {
-    const result = await forwardGeocode(parsed.data.address);
-    if (!result) {
-      res.status(404).json({ error: "Nessuna coordinata trovata per questo indirizzo." });
-      return;
-    }
-    res.status(200).json(result);
-  } catch (err: unknown) {
-    if (err instanceof GeocodingApiError) {
-      res.status(err.statusCode).json({ error: err.message });
-      return;
-    }
-    res.status(500).json({ error: "Errore interno durante il geocoding." });
+  const result = await openStreetMapService.forwardGeocode(parsed.data.address);
+  if (!result) {
+    res.status(404).json({ error: "Nessuna coordinata trovata per questo indirizzo." });
+    return;
   }
+
+  res.status(200).json(result);
 }
 
-export async function handleReverseGeocode(req: Request,res: Response): Promise<void> {
+export async function handleReverseGeocode(req: Request, res: Response): Promise<void> {
   const parsed = reverseQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     res
@@ -49,18 +38,11 @@ export async function handleReverseGeocode(req: Request,res: Response): Promise<
     return;
   }
 
-  try {
-    const result = await reverseGeocode(parsed.data.lat, parsed.data.lng);
-    if (!result) {
-      res.status(404).json({ error: "Nessun indirizzo trovato per queste coordinate." });
-      return;
-    }
-    res.status(200).json(result);
-  } catch (err: unknown) {
-    if (err instanceof GeocodingApiError) {
-      res.status(err.statusCode).json({ error: err.message });
-      return;
-    }
-    res.status(500).json({ error: "Errore interno durante il reverse geocoding." });
+  const result = await openStreetMapService.reverseGeocode(parsed.data.lat, parsed.data.lng);
+  if (!result) {
+    res.status(404).json({ error: "Nessun indirizzo trovato per queste coordinate." });
+    return;
   }
+
+  res.status(200).json(result);
 }

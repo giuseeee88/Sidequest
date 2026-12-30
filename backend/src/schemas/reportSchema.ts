@@ -2,7 +2,6 @@ import { z } from "zod";
 
 // Enum Zod di tutti gli stati possibili di un report nel database
 export const reportStatusSchema = z.enum(["pending", "accepted", "rejected"]);
-export default reportStatusSchema;
 export type ReportStatus = z.infer<typeof reportStatusSchema>;
 // Schema Zod per la creazione di un report (POST /reports): valida req.body con .safeParse() e rimuove campi extra
 export const createReportSchema = z

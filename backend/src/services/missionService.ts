@@ -9,12 +9,12 @@ import type {
   UpdateMissionDTO,
 } from "../schemas/missionSchema.ts";
 import { Op } from "sequelize";
-import { createTask } from './taskService.ts';
-import { resolveCoordinates } from './openStreetMapService.ts';
+import * as taskService from "./taskService.ts";
+import * as openStreetMapService from "./openStreetMapService.ts";
 
 export async function createMission(userId: number, dto: CreateMissionDTO): Promise<Mission> {
   const { tasks, ...missionData } = dto;
-  const coords = await resolveCoordinates(missionData.location, missionData.lat, missionData.lng);
+  const coords = await openStreetMapService.resolveCoordinates(missionData.location, missionData.lat, missionData.lng);
 
   const mission = await Mission.create({
     ...missionData,
@@ -24,7 +24,7 @@ export async function createMission(userId: number, dto: CreateMissionDTO): Prom
   });
 
   for (const task of tasks) {
-    await createTask(task, mission.id);
+    await taskService.createTask(task, mission.id);
   }
 
   return mission;
@@ -87,7 +87,7 @@ export async function updateMission(updates: UpdateMissionDTO, mission: Mission)
   if (updates.location !== undefined) {
     payload.location = updates.location;
     if (updates.lat === undefined && updates.lng === undefined) {
-      const coords = await resolveCoordinates(updates.location, null, null);
+      const coords = await openStreetMapService.resolveCoordinates(updates.location, null, null);
       payload.lat = coords.lat;
       payload.lng = coords.lng;
     }

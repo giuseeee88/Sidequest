@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import * as authService from "../services/authService.ts";
-import { sendPasswordResetEmail } from "../services/mailService.ts";
+import * as mailService from "../services/mailService.ts";
 import {
   loginSchema,
   signUpSchema,
@@ -103,7 +103,7 @@ export async function requestPasswordReset(req: Request, res: Response): Promise
   const token = await authService.createPasswordResetToken(email);
 
   if (token) {
-    await sendPasswordResetEmail(email, token);
+    await mailService.sendPasswordResetEmail(email, token);
   }
 
   res.status(202).json({

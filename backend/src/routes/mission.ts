@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { userAuth } from '../middlewares/userAuth.ts';
-import { missionMethod, missionIdMethod, missionGetOnlyMethod } from '../middlewares/checkMethod.ts';
-import { checkMissionHasActiveParticipations, checkMissionOwner } from '../middlewares/checkMission.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
+import * as checkMission from '../middlewares/checkMission.ts';
 import * as missionController from '../controllers/missionController.ts';
-import dailyUserActions from '../middlewares/dailyUserActions.ts';
-import taskRouter from './task.ts';
+import * as dailyUserActions from '../middlewares/dailyUserActions.ts';
+import { taskRouter } from './task.ts';
 
-const missionRouter: Router = Router();
+export const missionRouter: Router = Router();
 
 /**
  * @swagger
@@ -265,7 +265,7 @@ const missionRouter: Router = Router();
  *           example: Contenuto non conforme alle linee guida della piattaforma.
  */
 
-missionRouter.all('/', missionMethod);
+missionRouter.all('/', checkMethod.missionMethod);
 
 /**
  * @swagger
@@ -330,7 +330,7 @@ missionRouter.all('/', missionMethod);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.get('/', missionController.getAllMissionsController);
+missionRouter.get('/', missionController.getAllMissions);
 
 /**
  * @swagger
@@ -388,9 +388,9 @@ missionRouter.get('/', missionController.getAllMissionsController);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, dailyUserActions.checkMissions, missionController.createMissionController);
+missionRouter.post('/', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsNotAdmin, dailyUserActions.checkMissions, missionController.createMission);
 
-missionRouter.all('/owned', missionGetOnlyMethod);
+missionRouter.all('/owned', checkMethod.missionGetOnlyMethod);
 
 /**
  * @swagger
@@ -436,9 +436,9 @@ missionRouter.all('/owned', missionGetOnlyMethod);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.getOwnedMissionsController);
+missionRouter.get('/owned', userAuth.checkAuth, userAuth.checkIsNotAdmin, missionController.getOwnedMissions);
 
-missionRouter.all('/admin', missionGetOnlyMethod);
+missionRouter.all('/admin', checkMethod.missionGetOnlyMethod);
 
 /**
  * @swagger
@@ -532,9 +532,9 @@ missionRouter.all('/admin', missionGetOnlyMethod);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.get('/admin', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.getAllMissionsAdminController);
+missionRouter.get('/admin', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.getAllMissionsAdmin);
 
-missionRouter.all('/:id', missionIdMethod);
+missionRouter.all('/:id', checkMethod.missionIdMethod);
 
 /**
  * @swagger
@@ -586,7 +586,7 @@ missionRouter.all('/:id', missionIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMissionController);
+missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMission);
 
 /**
  * @swagger
@@ -659,7 +659,7 @@ missionRouter.get('/:id', userAuth.optionalAuth, missionController.getSingleMiss
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibilityController);
+missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin, missionController.updateMissionVisibility);
 
 /**
  * @swagger
@@ -732,7 +732,7 @@ missionRouter.patch('/:id/visibility', userAuth.checkAuth, userAuth.checkIsAdmin
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionOwner, checkMissionHasActiveParticipations, missionController.patchMissionController);
+missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionOwner, checkMission.checkMissionHasActiveParticipations, missionController.patchMission);
 
 /**
  * @swagger
@@ -801,8 +801,6 @@ missionRouter.patch('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAu
  *             example:
  *               error: Errore interno del server.
  */
-missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMissionHasActiveParticipations, checkMissionOwner, missionController.deleteMissionController);
+missionRouter.delete('/:id', userAuth.checkAuth, userAuth.checkIsNotAdmin, userAuth.checkNotBanned, checkMission.checkMissionHasActiveParticipations, checkMission.checkMissionOwner, missionController.deleteMission);
 
 missionRouter.use('/:id/tasks', taskRouter);
-
-export default missionRouter;

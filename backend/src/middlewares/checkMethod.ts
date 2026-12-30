@@ -1,6 +1,6 @@
-import type { Request, Response } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 
-export function missionMethod(req: Request, res: Response, next: Function) {
+export function missionMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "POST")
         next();
     else{
@@ -8,7 +8,7 @@ export function missionMethod(req: Request, res: Response, next: Function) {
         return;
     }
 }
-export function missionGetOnlyMethod(req: Request, res: Response, next: Function) {
+export function missionGetOnlyMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -16,7 +16,7 @@ export function missionGetOnlyMethod(req: Request, res: Response, next: Function
         return;
     }
 }
-export function missionIdMethod(req: Request, res: Response, next: Function) {
+export function missionIdMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "PATCH" || req.method === "DELETE")
         next();
     else{
@@ -25,12 +25,12 @@ export function missionIdMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function authAllMethod(req: Request, res: Response, next: Function) {
+export function authAllMethod(req: Request, res: Response, next: NextFunction) {
     res.status(405).json({ message: `Metodo ${req.method} non consentito.` });
 }
     
 
-export function authLoginMethod(req: Request, res: Response, next: Function) {
+export function authLoginMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -39,7 +39,7 @@ export function authLoginMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function authLogoutMethod(req: Request, res: Response, next: Function) {
+export function authLogoutMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -48,7 +48,7 @@ export function authLogoutMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function authSignUpMethod(req: Request, res: Response, next: Function) {
+export function authSignUpMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -57,7 +57,7 @@ export function authSignUpMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function authPasswordResetsMethod(req: Request, res: Response, next: Function) {
+export function authPasswordResetsMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -66,7 +66,7 @@ export function authPasswordResetsMethod(req: Request, res: Response, next: Func
     }
 }
 
-export function authPasswordMethod(req: Request, res: Response, next: Function) {
+export function authPasswordMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -75,7 +75,7 @@ export function authPasswordMethod(req: Request, res: Response, next: Function) 
     }
 }
 
-export function authMethod(req: Request, res: Response, next: Function) {
+export function authMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD" || req.method === "PATCH"){
         next();
     }
@@ -85,7 +85,7 @@ export function authMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function authIdMethod(req: Request, res: Response, next: Function) {
+export function authIdMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -94,7 +94,7 @@ export function authIdMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function appealMethod(req: Request, res: Response, next: Function) {
+export function appealMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -103,7 +103,7 @@ export function appealMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function userMethod(req: Request, res: Response, next: Function) {
+export function userMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -112,7 +112,7 @@ export function userMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function profileMethod(req: Request, res: Response, next: Function) {
+export function profileMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -121,7 +121,7 @@ export function profileMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function profileSuspensionMethod(req: Request, res: Response, next: Function) {
+export function profileSuspensionMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -130,7 +130,7 @@ export function profileSuspensionMethod(req: Request, res: Response, next: Funct
     }
 }
 
-export function participationMethod(req: Request, res: Response, next: Function) {
+export function participationMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "POST" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -139,7 +139,7 @@ export function participationMethod(req: Request, res: Response, next: Function)
     }
 }
 
-export function taskIdMethod(req: Request, res: Response, next: Function) {
+export function taskIdMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "POST" || req.method === "PATCH" || req.method === "DELETE" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -148,7 +148,7 @@ export function taskIdMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function reportMethod(req: Request, res: Response, next: Function) {
+export function reportMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "POST" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{
@@ -157,7 +157,7 @@ export function reportMethod(req: Request, res: Response, next: Function) {
     }
 }
 
-export function reportIdMethod(req: Request, res: Response, next: Function) {
+export function reportIdMethod(req: Request, res: Response, next: NextFunction) {
     if(req.method === "GET" || req.method === "PATCH" || req.method === "OPTIONS" || req.method === "HEAD")
         next();
     else{

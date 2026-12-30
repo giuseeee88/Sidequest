@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { userAuth } from '../middlewares/userAuth.ts';
-import { profileMethod, profileSuspensionMethod } from '../middlewares/checkMethod.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
 import * as profileController from '../controllers/profileController.ts';
 
-const profileRouter: Router = Router();
+export const profileRouter: Router = Router();
 
 /**
  * @swagger
@@ -116,7 +116,7 @@ const profileRouter: Router = Router();
  *           description: Data di fine sospensione (YYYY-MM-DD oppure DD-MM-YYYY, successiva a oggi), "ban" per ban permanente (isBanned = true), oppure null per rimuovere sospensione e ban.
  */
 
-profileRouter.all('/suspension', profileSuspensionMethod);
+profileRouter.all('/suspension', checkMethod.profileSuspensionMethod);
 
 /**
  * @swagger
@@ -184,7 +184,7 @@ profileRouter.all('/suspension', profileSuspensionMethod);
  */
 profileRouter.patch('/suspension', userAuth.checkAuth, userAuth.checkIsAdmin, profileController.handleBanUser);
 
-profileRouter.all('/:id', profileMethod);
+profileRouter.all('/:id', checkMethod.profileMethod);
 
 /**
  * @swagger
@@ -328,5 +328,3 @@ profileRouter.get('/:id', userAuth.checkAuth, profileController.getProfile);
  *               error: Errore interno del server.
  */
 profileRouter.patch('/:id', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkSelf, profileController.patchUserProfile);
-
-export default profileRouter;

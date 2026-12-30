@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import * as authController from '../controllers/authController.ts';
 import * as checkMethod from '../middlewares/checkMethod.ts';
-import { userAuth } from '../middlewares/userAuth.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
 import { authRateLimiter } from "../middlewares/rateLimiterAuth.ts";
 
-const routerAuthentication: Router = Router();
+export const authRouter: Router = Router();
 
 /**
  * @swagger
@@ -139,13 +139,13 @@ const routerAuthentication: Router = Router();
  *           type: string
  */
 
-routerAuthentication.all('/', checkMethod.authAllMethod);
-routerAuthentication.all('/users', checkMethod.userMethod);
-routerAuthentication.all('/login', checkMethod.authLoginMethod);
-routerAuthentication.all('/logout', checkMethod.authLogoutMethod);
-routerAuthentication.all('/sign-up', checkMethod.authSignUpMethod);
-routerAuthentication.all('/password-resets', checkMethod.authPasswordResetsMethod);
-routerAuthentication.all('/password', checkMethod.authPasswordMethod);
+authRouter.all('/', checkMethod.authAllMethod);
+authRouter.all('/users', checkMethod.userMethod);
+authRouter.all('/login', checkMethod.authLoginMethod);
+authRouter.all('/logout', checkMethod.authLogoutMethod);
+authRouter.all('/sign-up', checkMethod.authSignUpMethod);
+authRouter.all('/password-resets', checkMethod.authPasswordResetsMethod);
+authRouter.all('/password', checkMethod.authPasswordMethod);
 
 /**
  * @swagger
@@ -191,7 +191,7 @@ routerAuthentication.all('/password', checkMethod.authPasswordMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, authController.getAllUsers);
+authRouter.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, userAuth.checkIsAdmin, authController.getAllUsers);
 
 /**
  * @swagger
@@ -254,7 +254,7 @@ routerAuthentication.get('/users', userAuth.checkAuth, userAuth.checkNotBanned, 
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/login', authRateLimiter, authController.login);
+authRouter.post('/login', authRateLimiter, authController.login);
 
 /**
  * @swagger
@@ -304,7 +304,7 @@ routerAuthentication.post('/login', authRateLimiter, authController.login);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
+authRouter.post('/sign-up', authRateLimiter, authController.signUp);
 
 /**
  * @swagger
@@ -355,7 +355,7 @@ routerAuthentication.post('/sign-up', authRateLimiter, authController.signUp);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
+authRouter.post('/logout', userAuth.checkAuth, authRateLimiter, authController.logout);
 
 /**
  * @swagger
@@ -405,7 +405,7 @@ routerAuthentication.post('/logout', userAuth.checkAuth, authRateLimiter, authCo
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.post('/password-resets', authRateLimiter, authController.requestPasswordReset);
+authRouter.post('/password-resets', authRateLimiter, authController.requestPasswordReset);
 
 /**
  * @swagger
@@ -455,9 +455,9 @@ routerAuthentication.post('/password-resets', authRateLimiter, authController.re
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.patch('/password', authRateLimiter, authController.resetPassword);
+authRouter.patch('/password', authRateLimiter, authController.resetPassword);
 
-routerAuthentication.all('/:id', checkMethod.authIdMethod);
+authRouter.all('/:id', checkMethod.authIdMethod);
 
 /**
  * @swagger
@@ -545,7 +545,4 @@ routerAuthentication.all('/:id', checkMethod.authIdMethod);
  *             example:
  *               error: Errore interno del server.
  */
-routerAuthentication.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);
-
-
-export default routerAuthentication;
+authRouter.delete('/:id', userAuth.checkAuth, userAuth.checkSelf, authRateLimiter, authController.deleteAccount);

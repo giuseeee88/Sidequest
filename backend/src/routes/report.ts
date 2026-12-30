@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import * as reportController from '../controllers/reportController.ts';
-import { userAuth } from '../middlewares/userAuth.ts';
-import { checkReportOwnerOrAdmin } from '../middlewares/checkReport.ts';
-import { reportMethod, reportIdMethod } from '../middlewares/checkMethod.ts';
+import * as userAuth from '../middlewares/userAuth.ts';
+import * as checkReport from '../middlewares/checkReport.ts';
+import * as checkMethod from '../middlewares/checkMethod.ts';
 
-const reportRouter: Router = Router();
+export const reportRouter: Router = Router();
 
 /**
  * @swagger
@@ -131,8 +131,8 @@ const reportRouter: Router = Router();
  *           $ref: '#/components/schemas/Report'
  */
 
-reportRouter.all('/', reportMethod);
-reportRouter.all('/:id', reportIdMethod);
+reportRouter.all('/', checkMethod.reportMethod);
+reportRouter.all('/:id', checkMethod.reportIdMethod);
 
 reportRouter.use(userAuth.checkAuth);
 
@@ -311,7 +311,7 @@ reportRouter.post('/', userAuth.checkIsNotAdmin, userAuth.checkNotBanned, report
  *             example:
  *               error: Errore interno del server.
  */
-reportRouter.get('/:id', checkReportOwnerOrAdmin, reportController.getReport);
+reportRouter.get('/:id', checkReport.checkReportOwnerOrAdmin, reportController.getReport);
 
 /**
  * @swagger
@@ -384,6 +384,4 @@ reportRouter.get('/:id', checkReportOwnerOrAdmin, reportController.getReport);
  *             example:
  *               error: Errore interno del server.
  */
-reportRouter.patch('/:id', userAuth.checkIsAdmin, checkReportOwnerOrAdmin, reportController.adminReport);
-
-export default reportRouter;
+reportRouter.patch('/:id', userAuth.checkIsAdmin, checkReport.checkReportOwnerOrAdmin, reportController.adminReport);

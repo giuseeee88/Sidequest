@@ -1,82 +1,82 @@
-import type { Request, Response } from 'express';
-import * as missionService from '../services/missionService.ts';
-import { parseId } from '../utils/parseId.ts';
-import { checkIfUserParticipatedInMission } from '../services/participationService.ts';
-import { checkIsAdmin } from '../services/authService.ts';
+import type { Request, Response, NextFunction } from "express";
+import * as missionService from "../services/missionService.ts";
+import * as participationService from "../services/participationService.ts";
+import * as authService from "../services/authService.ts";
+import { parseId } from "../utils/parseId.ts";
 
-export async function checkMissionOwner(req: Request, res: Response, next: Function) {
-    const userId = res.locals.userId as number | undefined;
+export async function checkMissionOwner(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const userId = res.locals.userId as number | undefined;
 
-    if (typeof userId !== 'number') {
-        res.status(401).json({ error: 'Utente non autenticato.' });
-        return;
-    }
+  if (typeof userId !== "number") {
+    res.status(401).json({ error: "Utente non autenticato." });
+    return;
+  }
 
-    const missionId = parseId(req.params.id);
-    
-    if (missionId === null) {
-        res.status(400).json({ error: 'ID della missione non valido.' });
-        return;
-    }
+  const missionId = parseId(req.params.id);
 
-    const mission = await missionService.findMissionById(String(missionId));
+  if (missionId === null) {
+    res.status(400).json({ error: "ID della missione non valido." });
+    return;
+  }
 
-    if (!mission) {
-        res.status(404).json({ error: 'Missione non trovata' });
-        return;
-    }
+  const mission = await missionService.findMissionById(String(missionId));
 
-    if (mission.FkUserId !== Number(userId)) {
-        res.status(403).json({ error: 'Non sei l\'autore di questa missione' });
-        return;
-    }
+  if (!mission) {
+    res.status(404).json({ error: "Missione non trovata" });
+    return;
+  }
 
-    next();
+  if (mission.FkUserId !== Number(userId)) {
+    res.status(403).json({ error: "Non sei l'autore di questa missione" });
+    return;
+  }
+
+  next();
 }
 
-export async function checkMissionHasActiveParticipations(req: Request, res: Response, next: Function) {
-    const missionId = parseId(req.params.id);
-    if (missionId === null) {
-        res.status(400).json({ error: 'ID della missione non valido.' });
-        return;
-    }
-    const missionexists = await missionService.findMissionById(String(missionId));
+export async function checkMissionHasActiveParticipations(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const missionId = parseId(req.params.id);
+  if (missionId === null) {
+    res.status(400).json({ error: "ID della missione non valido." });
+    return;
+  }
+  const missionexists = await missionService.findMissionById(String(missionId));
 
-    if (!missionexists) {
-        res.status(404).json({ error: 'Missione non trovata' });
-        return;
-    }
-    const hasParticipations = await missionService.checkIfMissionHasActiveParticipations(missionexists.id);
-    
-    if (hasParticipations) {
-        res.status(400).json({ error: 'La missione ha partecipazioni e non può essere eliminata.' });
-        return;
-    }
-    next();
+  if (!missionexists) {
+    res.status(404).json({ error: "Missione non trovata" });
+    return;
+  }
+  const hasParticipations = await missionService.checkIfMissionHasActiveParticipations(missionexists.id);
+
+  if (hasParticipations) {
+    res.status(400).json({ error: "La missione ha partecipazioni e non può essere eliminata." });
+    return;
+  }
+  next();
 }
 
-export async function checkMissionIsVisible(req: Request, res: Response, next: Function) {
-    const missionId = parseId(req.params.id);
-    if (missionId === null) {
-        res.status(400).json({ error: 'ID della missione non valido.' });
-        return;
-    }
-    const missionexists = await missionService.findMissionById(String(missionId));
+export async function checkMissionIsVisible(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const missionId = parseId(req.params.id);
+  if (missionId === null) {
+    res.status(400).json({ error: "ID della missione non valido." });
+    return;
+  }
+  const missionexists = await missionService.findMissionById(String(missionId));
 
-    if (!missionexists) {
-        res.status(404).json({ error: 'Missione non trovata' });
-        return;
-    }
+  if (!missionexists) {
+    res.status(404).json({ error: "Missione non trovata" });
+    return;
+  }
 
-    if (!missionexists.isVisible) {
-        res.status(400).json({ error: 'La missione non è visibile.' });
-        return;
-    }
+  if (!missionexists.isVisible) {
+    res.status(400).json({ error: "La missione non è visibile." });
+    return;
+  }
 
-    next();
+  next();
 }
 
-export async function checkViewTasksSecretMissions(req: Request, res: Response, next: Function): Promise<void> {
+export async function checkViewTasksSecretMissions(req: Request, res: Response, next: NextFunction): Promise<void> {
   const missionId = parseId(req.params.id);
   if (missionId === null) {
     res.status(400).json({ error: "ID della missione non valido." });
@@ -90,7 +90,7 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
   }
 
   const userId = res.locals.userId as number | undefined;
-  const isAdmin = typeof userId === "number" ? await checkIsAdmin(userId) : false;
+  const isAdmin = typeof userId === "number" ? await authService.checkIsAdmin(userId) : false;
   const isAuthor = typeof userId === "number" && mission.FkUserId === userId;
 
   if (!mission.isVisible && !isAdmin && !isAuthor) {
@@ -108,7 +108,7 @@ export async function checkViewTasksSecretMissions(req: Request, res: Response, 
     return;
   }
 
-  const isUserParticipating = await checkIfUserParticipatedInMission(userId, missionId);
+  const isUserParticipating = await participationService.checkIfUserParticipatedInMission(userId, missionId);
 
   if (!isAdmin && !isAuthor && !isUserParticipating) {
     res.status(403).json({
